@@ -1,11 +1,11 @@
 <#
-Télécharge une snapshot du site en ligne (déployé par le créateur original)
+Télécharge une snapshot du site en ligne
 dans scripts\..\_live-snapshot\, SANS toucher au code de travail local,
 puis affiche un diff pour permettre une fusion manuelle et volontaire.
 #>
 
 param(
-    [string]$BaseUrl = "https://oree-flight.vekamelgaming.chatgpt.site"
+    [string]$BaseUrl = "https://noctiloom-studio.github.io/Outer-Reach"
 )
 
 $root = Split-Path -Parent $PSScriptRoot

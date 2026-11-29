@@ -651,12 +651,12 @@ pour la convention complète.
 ### Ajouté
 
 - Récupération complète du code source du jeu depuis le déploiement en
-  ligne (`https://oree-flight.vekamelgaming.chatgpt.site`), aucun
+  ligne (l'ancien site de déploiement), aucun
   dépôt source n'étant connu jusque-là : HTML, CSS, 16 modules JS et
   tous les assets (sprites, icônes, police pixel).
 - Dépôt Git local puis dépôt GitHub privé
-  ([`oree-flight`](https://github.com/ResmoSyssla/oree-flight)), avec
-  Imtherean invité comme collaborateur.
+  (`oree-flight`), avec
+  un collaborateur invité.
 - Serveur de développement local (PowerShell, sans dépendance externe)
   avec raccourcis Bureau « Démarrer »/« Arrêter ».
 - Script `scripts/sync-from-live.ps1` pour comparer le code local à la
