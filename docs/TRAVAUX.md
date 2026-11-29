@@ -34,7 +34,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
-| 29 nov. 2026 | `npm test` (workflow Netlify, branche `dev`) | Non rejoué après les changements du 29 nov. | À relancer |
+| 29 nov. 2026 | `npm test` via `tests.yml` (branche `ci-tests`) | 1 échec sur 80 : `tests/trade.test.js` « échange : branché sur la présence… » cherchait la documentation des règles dans `README.md`, retirée lors de la réécriture du README | Documentation déplacée dans `docs/FONCTIONS-EN-LIGNE.md`, test pointé vers ce fichier (assertions inchangées) |
 
 ## Journal
 

@@ -110,7 +110,7 @@ test('échange : branché sur la présence, l’Équipage, le tchat et la sauveg
  assert.match(read('render.js'),/mooringArm\(/);
  // Cap assisté vers le coéquipier (onglet Groupe « Rejoindre », menu du coéquipier).
  assert.match(social,/label:'Rejoindre'/);assert.match(app,/followMate\?joinGoal/);assert.match(app,/mateGoal\(w,w\.teammate,w\.mateElsewhere\)/);assert.match(read('render.js'),/drawCompass\(/);assert.match(app,/onJoinMate:/);
- const readme=read('README.md');assert.match(readme,/match \/trades\/\{pairKey\}/);assert.match(readme,/'groupId','portId','lastSeen','avatar'/);
+ const readme=read('docs/FONCTIONS-EN-LIGNE.md');assert.match(readme,/match \/trades\/\{pairKey\}/);assert.match(readme,/'groupId','portId','lastSeen','avatar'/);
 });
 
 test('échange : module reçu déjà possédé remboursé à son prix',()=>{
