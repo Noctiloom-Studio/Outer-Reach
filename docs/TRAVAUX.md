@@ -25,7 +25,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | Priorité | Sujet | Détail | Qui |
 | --- | --- | --- | --- |
 | 1 | Relancer les tests | `npm test` après le remplacement de noms dans `tests/chat.test.js` et `tests/social.test.js` (29 nov. 2026) | ChatGPT / Claude |
-| 2 | Contrôle automatique des tests sur `main` | `npm test` ne tourne que sur `dev` dans le workflow Netlify ; ajouter un contrôle sur `main` et avant la publication Pages | Claude |
+| 2 | ~~Contrôle automatique des tests sur `main`~~ | **Fait sur la branche `ci-tests`, à fusionner sur `main` sur ordre du propriétaire** | Claude |
 | 3 | Fichiers en ligne non utilisés | `auth.js`, `chat.js`, `social.js`, `trade.js`, `presence.js`, `squad-live.js`, `firebase-config.js`, workflow Netlify : décider de les garder ou de les retirer ; ne pas rouvrir les fonctions en ligne sans revue de sécurité et de confidentialité | Propriétaire |
 
 ## Tests
@@ -42,4 +42,5 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 29 nov. 2026 | Claude | **Workflows modifiés (annoncé ici)** : nouveau `tests.yml` (`npm test` sur toutes les branches) ; `pages.yml` : job `tests` bloquant avant la publication (`needs: tests`) ; test d'échange corrigé (documentation des règles en ligne restaurée dans `docs/FONCTIONS-EN-LIGNE.md`) | `tests.yml` : 80 tests sur 80 au vert sur la branche `ci-tests` (commit suivant) | `pages.yml` : le blocage ne peut être éprouvé qu'après fusion sur `main` (sur ordre du propriétaire) |
 | 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |
