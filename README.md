@@ -9,6 +9,8 @@
 </p>
 <p align="center"><em>Chaque système cache une route. Chaque astéroïde, une possibilité.</em></p>
 
+<p align="center"><strong><a href="https://noctiloom-studio.github.io/Outer-Reach/">▶ Jouer en ligne, gratuitement</a></strong> — ou depuis la <a href="https://noctiloom-studio.github.io">boutique Noctiloom Studio</a></p>
+
 <p align="center">
   <a href="OFFLINE.md"><img src="https://img.shields.io/badge/▶_JOUER-EN_LOCAL-b99af0?style=for-the-badge&labelColor=17172c" alt="Jouer à Outer Reach en local"></a>
   &nbsp;
@@ -80,13 +82,13 @@ C’est le premier pas dans un univers appelé à grandir : de nouveaux système
 
 Une route vous semble imprécise ? Un astéroïde refuse de livrer son minerai ? Vous avez une théorie, une trouvaille à montrer ou une suggestion pour améliorer l’expédition ?
 
-Pour signaler un problème technique ou proposer une idée, vous pouvez utiliser les [issues du dépôt](https://github.com/Vaekiel/Outer-Reach/issues), en indiquant le navigateur, l’appareil et les étapes nécessaires pour reproduire le problème.
+Pour signaler un problème technique ou proposer une idée, vous pouvez utiliser les [issues du dépôt](https://github.com/Noctiloom-Studio/Outer-Reach/issues), en indiquant le navigateur, l’appareil et les étapes nécessaires pour reproduire le problème.
 
 Préservons la découverte des autres pilotes : évitez de révéler les solutions ou les lieux secrets dans les titres des discussions.
 
 ## ✦ Un jeu indépendant, gratuit et en évolution
 
-**OUTER REACH** est développé par **Vaekiel**. Le jeu est **entièrement gratuit** et ne propose aucun achat en argent réel.
+**OUTER REACH** est développé par **Noctiloom Studio**. Le jeu est **entièrement gratuit** et ne propose aucun achat en argent réel.
 
 Le projet est encore en développement : les illustrations, l’interface, les systèmes, les équilibrages et les activités continueront d’évoluer. Les retours des joueurs nous aident à étendre la frontière tout en gardant intact le plaisir d’explorer.
 
@@ -98,11 +100,11 @@ npm test
 
 ## 📜 Droits et utilisation
 
-© 2026 **Vaekiel** — Tous droits réservés.
+© 2026 **Noctiloom Studio** — Tous droits réservés. Voir le fichier [LICENSE](LICENSE).
 
-Le dépôt est public pour consultation et développement. La réutilisation du code, des illustrations, des sons, des polices ou des contenus du jeu doit respecter les droits de leurs auteurs et les conditions applicables au dépôt.
+Le dépôt est public pour consultation, mais **Outer Reach n'est pas un logiciel libre** : le code, les illustrations, les textes et les contenus du jeu ne peuvent être copiés, redistribués ni réutilisés sans autorisation écrite (voir [LICENSE](LICENSE)).
 
 ---
 
 <p align="center"><em>« Au-delà de la dernière balise, chaque pilote écrit sa propre carte. »</em></p>
-<p align="center"><sub>✦ OUTER REACH · Prospecteurs des Marches d’Orée · Vaekiel ✦</sub></p>
+<p align="center"><sub>✦ OUTER REACH · Prospecteurs des Marches d’Orée · Noctiloom Studio ✦</sub></p>

@@ -1,0 +1,42 @@
+# Publie le jeu sur GitHub Pages à chaque mise à jour de main.
+# Seuls les fichiers nécessaires pour jouer sont publiés (ni tests, ni documentation, ni scripts).
+name: Déployer sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Préparer le site
+        run: |
+          set -euo pipefail
+          mkdir _site
+          rsync -a \
+            --exclude='.git' --exclude='.github' --exclude='_site' \
+            --exclude='tests' --exclude='scripts' --exclude='design' --exclude='docs' \
+            --exclude='*.md' --exclude='package.json' --exclude='.gitignore' \
+            ./ _site/
+          test -f _site/index.html && test -f _site/app.js && test -f _site/sw.js && test -f _site/manifest.webmanifest
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,18 @@
+{
+  "name": "Outer Reach",
+  "short_name": "Outer Reach",
+  "description": "Prospection et minage spatial en pixel art, par Noctiloom Studio",
+  "id": "/Outer-Reach/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10191d",
+  "theme_color": "#10191d",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
