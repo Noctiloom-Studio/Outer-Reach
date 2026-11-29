@@ -16,4 +16,4 @@ La carte des Marches d’Orée doit rester jouable sur téléphone, tablette et 
 
 Le déploiement de `dev` est lancé par GitHub Actions et non directement par l’intégration Git de Netlify. Ainsi, l’auteur du push n’a pas besoin d’être membre du compte Netlify.
 
-Le secret `NETLIFY_AUTH_TOKEN` doit toutefois être un jeton valide d’un compte ayant accès au site Netlify cible. Si le site appartient à Resmo, Resmo doit créer ou renouveler ce jeton et mettre à jour le secret GitHub une seule fois. Ensuite les pushs des deux collaborateurs peuvent être publiés par le même workflow.
+Le secret `NETLIFY_AUTH_TOKEN` doit toutefois être un jeton valide d’un compte ayant accès au site Netlify cible. Si le site appartient à un autre compte, son propriétaire doit créer ou renouveler ce jeton et mettre à jour le secret GitHub une seule fois. Ensuite les pushs des deux collaborateurs peuvent être publiés par le même workflow.

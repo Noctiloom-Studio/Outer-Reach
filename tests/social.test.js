@@ -92,7 +92,7 @@ test('équipage : identifiant d’amitié identique dans les deux sens et trié'
 });
 
 test('équipage : clé de recherche du pseudo (casse et espaces)',()=>{
- assert.equal(pseudoKey('  Resmo Syssla '),'resmo syssla');
+ assert.equal(pseudoKey('  Aldric Test '),'aldric test');
  assert.equal(pseudoKey('VEKAMEL'),pseudoKey('vekamel'));
  assert.equal(pseudoKey(null),'');
 });

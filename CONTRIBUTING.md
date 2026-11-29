@@ -1,8 +1,8 @@
 # Contribuer à ORÉE
 
-## Message pour Imtherean (et son assistant ChatGPT)
+## Message pour l'équipe qui développe avec ChatGPT
 
-Salut ! De notre côté (Resmo, avec Claude), on a remonté le code du
+Salut ! De notre côté (avec Claude), on a remonté le code du
 jeu depuis le site en ligne dans ce dépôt Git pour pouvoir développer
 dessus proprement et à plusieurs. Pour que nos deux historiques de
 changements restent clairs et compréhensibles dans les deux sens —
@@ -54,4 +54,4 @@ cours) avant de continuer — plutôt que d'écraser ou d'ignorer le
 travail de l'autre en silence.
 
 Merci, et bonne suite du développement d'ORÉE !
-— Resmo & Claude
+— Claude

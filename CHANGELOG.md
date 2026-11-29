@@ -8,7 +8,7 @@ versions numérotées selon [SemVer](https://semver.org/lang/fr/)
 (`majeure.mineure.corrective`).
 
 Merci d'ajouter une entrée ici à chaque changement notable, côté
-Resmo/Claude **ou** côté Imtherean/ChatGPT — voir `CONTRIBUTING.md`
+côté Claude **ou** côté ChatGPT — voir `CONTRIBUTING.md`
 pour la convention complète.
 
 ## [Non publié]
@@ -378,7 +378,7 @@ pour la convention complète.
 - Déploiement Netlify automatique sur `dev`, quel que soit qui pousse,
   et sans clic manuel. Le plan Netlify gratuit ne construit que les
   pushs du contributeur Git reconnu (le propriétaire du dépôt) — les
-  commits d'Imtherean échouaient silencieusement (« Unrecognized Git
+  commits de l'autre contributeur échouaient silencieusement (« Unrecognized Git
   contributor »). Une GitHub Action
   (`.github/workflows/netlify-deploy.yml`) appelle un Build Hook
   Netlify à chaque push sur `dev`, ce qui contourne cette vérification
