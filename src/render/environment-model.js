@@ -9,5 +9,5 @@ export function environmentBlend(y,height){
 export function tileOffset(camera,parallax,size){
  if(!Number.isFinite(camera)||!Number.isFinite(parallax)||!Number.isFinite(size)||size<=0)return 0;
  const wrapped=((Math.floor(camera*parallax)%size)+size)%size;
- return -wrapped;
+ return wrapped===0?0:-wrapped;
 }
