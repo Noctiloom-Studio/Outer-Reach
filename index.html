@@ -12,7 +12,7 @@
  </div>
  <div class="oro-radar" id="radar" role="img" aria-label="Radar : orientation et contacts proches"><span class="radar-n">N</span><span class="player" id="radar-player"></span><span class="blip station-blip" id="radar-contact" data-station="0"></span><span class="blip station-blip" data-station="1"></span><span class="blip station-blip" data-station="2"></span><span class="blip rock-blip" data-rock="0"></span><span class="blip rock-blip" data-rock="1"></span><span class="blip rock-blip" data-rock="2"></span><span class="blip rock-blip" data-rock="3"></span></div>
  </header>
-<div id="status" role="status">Prototype de navigation</div>
+<div id="status" role="status">Prototype de navigation</div><div id="mining-hint" aria-label="État du minage"></div>
  <aside id="mission" class="oro-panel"><button id="mission-toggle" type="button" aria-expanded="true" aria-controls="mission-content"><span>OBJECTIF D’ESSAI</span><span id="mission-chevron" aria-hidden="true">−</span></button><div id="mission-content"><strong>Pilotage libre</strong><div class="mission-line"><span id="flight-check" aria-hidden="true">□</span><span id="flight-objective">Tester les commandes</span></div><small>Mission de démonstration</small></div></aside>
  <div id="actions" aria-label="Commandes contextuelles">
  <button class="context-action" data-action="dock" type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
@@ -20,7 +20,7 @@
  <button class="context-action" data-action="scan" type="button" title="Scanner les gisements à 400 u (R)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
  <button class="context-action" data-action="mine" type="button" aria-pressed="false" data-ready="false" aria-describedby="mining-hint" title="Approcher un gisement puis miner (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
  </div>
-<div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div><div class="flight-info"><span id="speed">0 u/s</span><small id="mining-hint"></small><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress><small>Flèches · ZQSD · WASD</small></div></div>
+<div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div><div class="flight-info"><span id="speed">0 u/s</span><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress><small>Flèches · ZQSD · WASD</small></div></div>
 <nav class="oro-nav" id="nav" aria-label="Navigation principale">
 <button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/map.svg" alt=""><span>Carte</span></button>
 <button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>Vaisseau</span></button>
