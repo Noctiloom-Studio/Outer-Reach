@@ -1,3 +1,4 @@
+import {travel} from "./core/navigation.js";
 import {createWorld,step,advance} from "./core/simulation.js";
 import {createInput} from "./input/controller.js";
 import {createRenderer} from "./render/space.js";
@@ -8,7 +9,14 @@ const canvas=document.querySelector("#world"),launch=document.querySelector("#la
 const enabled=()=>started&&!paused&&!document.hidden;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);
 const renderer=createRenderer(canvas,world,hudState);
-const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;});
+function requestJump(){
+ if(!enabled())return;
+ const result=travel(world);
+ if(result.ok){input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();}
+ else document.querySelector("#status").textContent=result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
+}
+const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump);
+window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.key.toLowerCase()==="e"){event.preventDefault();requestJump();}});
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 document.querySelector("#play").addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();});

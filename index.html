@@ -3,7 +3,7 @@
 <body class="oro-kit"><main id="game" aria-label="Outer Reach Online">
 <canvas id="world" aria-label="Espace de pilotage"></canvas>
 <header id="hud">
- <div class="oro-panel location" id="location"><div class="pilot-emblem"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>01</span></div><div class="location-copy"><strong>Les Marches d’Orée</strong><small><img class="oro-icon" src="assets/ui/icons/sector.svg" alt=""> Zone d’essai</small></div></div>
+ <div class="oro-panel location" id="location"><div class="pilot-emblem"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>01</span></div><div class="location-copy"><strong>Les Marches d’Orée</strong><small><img class="oro-icon" src="assets/ui/icons/sector.svg" alt=""><span id="sector-name">Zone d’essai A</span></small></div></div>
  <div id="vitals" class="oro-panel" aria-label="État du vaisseau, valeurs de prototype">
  <div class="vital" data-vital="hull" style="--fill:var(--oro-hull)"><img class="oro-icon" src="assets/ui/icons/hull.svg" alt=""><div class="vital-track"><div class="vital-label"><span>Coque</span><output>100%</output></div><progress aria-label="Coque" max="100" value="100"></progress></div></div>
  <div class="vital" data-vital="shield" style="--fill:var(--oro-cyan)"><img class="oro-icon" src="assets/ui/icons/shield.svg" alt=""><div class="vital-track"><div class="vital-label"><span>Bouclier</span><output>100%</output></div><progress aria-label="Bouclier" max="100" value="100"></progress></div></div>
@@ -16,6 +16,7 @@
  <aside id="mission" class="oro-panel"><button id="mission-toggle" type="button" aria-expanded="true" aria-controls="mission-content"><span>OBJECTIF D’ESSAI</span><span id="mission-chevron" aria-hidden="true">−</span></button><div id="mission-content"><strong>Pilotage libre</strong><div class="mission-line"><span id="flight-check" aria-hidden="true">□</span><span id="flight-objective">Tester les commandes</span></div><small>Mission de démonstration</small></div></aside>
  <div id="actions" aria-label="Commandes contextuelles">
  <button class="context-action" data-action="dock" type="button" aria-disabled="true" title="Amarrage non disponible dans ce prototype"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
+ <button class="context-action" data-action="jump" type="button" hidden disabled title="Approchez-vous de la porte"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/gate.svg" alt=""></span><span>Sauter</span></button>
  <button class="context-action" data-action="scan" type="button" aria-pressed="false" title="Afficher les repères visuels"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
  <button class="context-action" data-action="mine" type="button" aria-disabled="true" title="Extraction non disponible dans ce prototype"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span>Miner</span></button>
  </div>
@@ -28,5 +29,5 @@
 <button class="oro-tab" type="button" data-window="comms" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/comms.png" alt=""><span>Comms</span></button>
 </nav>
 <dialog id="panel" class="oro-window" aria-labelledby="panel-title"><header><h2 id="panel-title" class="oro-heading"></h2><button id="panel-close" class="oro-button" type="button" aria-label="Fermer">×</button></header><div id="panel-body"></div></dialog>
-<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><small>Prototype technique · v0.10.0</small></div></section>
+<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><small>Prototype technique · v0.11.0</small></div></section>
 </main><script type="module" src="src/main.js"></script></body></html>

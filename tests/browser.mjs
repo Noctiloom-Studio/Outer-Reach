@@ -37,6 +37,21 @@ try{
   const stick=await page.locator("#stick").boundingBox();await page.mouse.move(stick.x+stick.width*.8,stick.y+stick.height*.5);await page.mouse.down();await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)>30);await page.mouse.up();
   for(const id of ["map","ship","inventory","missions","comms"]){await page.locator('[data-window="'+id+'"]').click();await page.waitForFunction(()=>document.querySelector("#panel").open);const box=await page.locator("#panel").boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5);await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="paused");if(id==="ship"){assert.equal(await page.locator(".ship-preview").count(),4);await page.waitForFunction(()=>[...document.querySelectorAll(".ship-preview img")].every(i=>i.complete&&i.naturalWidth===48));}await page.locator("#panel-close").click();await page.waitForFunction(()=>!document.querySelector("#panel").open);}
   await page.emulateMedia({reducedMotion:"reduce"});await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="reduced");await scanner.click();await scanner.click();assert.equal(await page.locator("#world").getAttribute("data-scan-effect"),"idle");
+  assert.equal(await page.locator("#sector-name").textContent(),"Zone d’essai A");
   assert.deepEqual(errors,[],"Erreurs navigateur "+width+"x"+height);await context.close();console.log(width+"x"+height+" OK");
  }
+ // Exercise a real round trip with controls in a fresh mobile viewport.
+ const navContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const navPage=await navContext.newPage(),navErrors=[];navPage.on("pageerror",e=>navErrors.push(e.message));navPage.on("console",m=>{if(m.type()==="error")navErrors.push(m.text());});
+ await navPage.goto(base);await navPage.locator("#play").tap();
+ await navPage.waitForFunction(()=>document.querySelector("#world").dataset.sector==="oree-a");
+ const jump=navPage.locator('[data-action="jump"]');
+ assert.equal(await jump.isVisible(),false);await navPage.keyboard.press("e");assert.equal(await navPage.locator("#status").textContent(),"Approchez-vous de la porte");
+ await navPage.keyboard.down("ArrowRight");await navPage.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)>=1360);await navPage.keyboard.up("ArrowRight");await jump.waitFor({state:"visible"});await navPage.waitForFunction(()=>!document.querySelector('[data-action="jump"]').disabled);
+ await jump.tap();await navPage.waitForFunction(()=>document.querySelector("#world").dataset.sector==="oree-b");
+ assert.equal(await navPage.locator("#sector-name").textContent(),"Zone d’essai B");assert.equal(await jump.isVisible(),false);
+ await navPage.keyboard.press("e");assert.equal(await navPage.locator("#status").textContent(),"Approchez-vous de la porte");
+ await navPage.keyboard.down("ArrowLeft");await navPage.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=745);await navPage.keyboard.up("ArrowLeft");await navPage.waitForFunction(()=>!document.querySelector('[data-action="jump"]').disabled&&!document.querySelector('[data-action="jump"]').hidden);
+ await navPage.keyboard.press("e");await navPage.waitForFunction(()=>document.querySelector("#world").dataset.sector==="oree-a");assert.equal(await navPage.locator("#sector-name").textContent(),"Zone d’essai A");
+ assert.deepEqual(navErrors,[]);await navContext.close();console.log("Navigation aller-retour OK");
 }finally{if(browser)await browser.close();server.kill();}

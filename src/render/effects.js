@@ -1,4 +1,4 @@
-import {createEffectsState,advanceEffects,pulse,scanVisual} from "./effects-model.js";
+import {SCAN_DURATION,createEffectsState,advanceEffects,pulse,scanVisual} from "./effects-model.js";
 export function createEffects(canvas){
  const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
  const state=createEffectsState();let reduced=preference.matches;
@@ -18,5 +18,5 @@ export function createEffects(canvas){
  }ctx.restore();}
  function drawStations(ctx,visible){ctx.save();for(const s of visible){const r=s.size/2;ctx.globalAlpha=reduced?.5:.28+.35*pulse(state.time,2);ctx.fillStyle="#FFCA5C";ctx.fillRect(Math.round(s.x)-1,Math.round(s.y-r*.79)-1,3,3);}ctx.restore();}
  function drawScan(ctx){if(reduced)return;const v=scanVisual(state.scanAge);if(!v)return;ctx.save();ring(ctx,state.scanX,state.scanY,v.radius,"#60E1FF",v.alpha);ctx.restore();}
- return {update,drawStructures,drawStations,drawScan,get time(){return state.time;},get reduced(){return reduced;}};
+ return {resetScan(serial){state.seenScan=serial;state.scanAge=SCAN_DURATION;},update,drawStructures,drawStations,drawScan,get time(){return state.time;},get reduced(){return reduced;}};
 }

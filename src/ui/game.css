@@ -39,3 +39,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050914}bod
 
 /* Structure radar symbols supplement color with shape. */
 .oro-radar .structure-blip{width:7px;height:7px;background:var(--structure-color);transform:translate(-50%,-50%)}.oro-radar .structure-ring{background:transparent;border:1px solid var(--structure-color);border-radius:50%}.oro-radar .structure-triangle{clip-path:polygon(50% 0,100% 100%,0 100%)}.oro-radar .structure-square{background:transparent;border:1px solid var(--structure-color)}.oro-radar .blip[hidden]{display:none}
+
+/* The jump action replaces the unavailable dock slot only near a gate. */
+#actions .context-action[hidden]{display:none}#actions .context-action:disabled .action-shape{background-image:url(../../assets/ui/frames/action-disabled.svg);opacity:.85}#actions .context-action:disabled{color:var(--oro-muted)}

@@ -12,7 +12,10 @@ export function createRenderer(canvas,world,hudState){
  let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world),structures=createStructureRenderer(canvas,world),effects=createEffects(canvas);
  function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+ let previousNavigation=world.navigationSerial;
  function draw(elapsed=0,active=false){
+  if(previousNavigation!==world.navigationSerial){previousNavigation=world.navigationSerial;effects.resetScan(hudState.scanSerial);}
+  canvas.dataset.sector=world.sectorId;canvas.dataset.playerX=String(Math.round(world.player.x));canvas.dataset.playerY=String(Math.round(world.player.y));
   effects.update(elapsed,active,hudState.scanSerial,world.player);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
