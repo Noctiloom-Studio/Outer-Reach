@@ -9,5 +9,5 @@ export function displayPercent(value,max=100){
  return Number.isFinite(value)&&Number.isFinite(max)&&max>0?Math.round(Math.max(0,Math.min(1,value/max))*100):0;
 }
 export function createHudState(){
- return {hull:100,shield:100,cargo:0,energy:100,markers:true,flightTested:false};
+ return {hull:100,shield:100,cargo:0,energy:100,markers:true,scanSerial:0,flightTested:false};
 }

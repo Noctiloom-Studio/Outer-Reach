@@ -14,5 +14,5 @@ for(const el of overlays)el.inert=true;
 document.querySelector("#play").addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();});
 let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();});
-function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>step(world,input.read(),dt));else clock.accumulator=0;renderer.draw();hud.render();requestAnimationFrame(frame);}
+function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>step(world,input.read(),dt));else clock.accumulator=0;renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

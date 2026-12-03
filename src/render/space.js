@@ -5,20 +5,24 @@ import {createShipRenderer} from "./ships.js";
 import {createResourceRenderer} from "./resources.js";
 import {createStructureRenderer} from "./structures.js";
 import {getResourceType} from "../world/resources.js";
+import {createEffects} from "./effects.js";
 // World units remain independent of CSS and DPR.
 export function createRenderer(canvas,world,hudState){
  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Canvas 2D indisponible");
- let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world),structures=createStructureRenderer(canvas,world);
+ let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world),structures=createStructureRenderer(canvas,world),effects=createEffects(canvas);
  function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
- function draw(){
+ function draw(elapsed=0,active=false){
+  effects.update(elapsed,active,hudState.scanSerial,world.player);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
   const visibleDeposits=resources.draw(ctx,c,width,height);
   const visibleStations=stations.draw(ctx,c,width,height);
   const visibleStructures=structures.draw(ctx,c,width,height);
-  const p=world.player;ships.draw(ctx,p);
+  effects.drawStations(ctx,visibleStations);effects.drawStructures(ctx,visibleStructures);
+  if(hudState.markers)effects.drawScan(ctx);
+  const p=world.player;ships.draw(ctx,p,effects.time,effects.reduced);
   if(hudState.markers){
     const corners=(x,y,r)=>{ctx.beginPath();for(const sx of [-1,1])for(const sy of [-1,1]){ctx.moveTo(x+sx*(r-8),y+sy*r);ctx.lineTo(x+sx*r,y+sy*r);ctx.lineTo(x+sx*r,y+sy*(r-8));}ctx.stroke();};
     ctx.strokeStyle="#60E1FF";ctx.lineWidth=1;ctx.globalAlpha=.75;corners(p.x,p.y,24);
