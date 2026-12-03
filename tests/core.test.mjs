@@ -82,10 +82,10 @@ test("volume : extraction partielle et arrêt avec espace résiduel, puis vente"
 });
 test("réapparition : conserve le minerai autorisé et son volume dans le secteur",()=>{const w=createWorld(),d=w.rocks[1],type=d.type;d.remaining=0;assert.equal(updateRespawns(w,()=>.5),1);assert.equal(d.type,type);assert.equal(w.sectorId,START_SECTOR);assert.equal(new Set(w.rocks.map(r=>r.type)).size,2);});
 
-test("sécurité : réseau réciproque, découverte et diversité des cartes hostiles",()=>{
+test("ORION : réseau réciproque, découverte et diversité des cartes hostiles",()=>{
  const defs=SECTOR_DEFS;
- assert.deepEqual(defs.map(s=>s.security),[1,.3,0,-.8]);
- for(let i=0;i<defs.length;i++){const d=defs[i],s=createSector(d.id);assert.equal(new Set(s.rocks.map(r=>r.type)).size,2);assert.deepEqual([...new Set(s.rocks.map(r=>r.type))],d.minerals);if(i)assert.ok(d.security<defs[i-1].security);
+ assert.deepEqual(defs.map(s=>s.danger),[1,3,4,5]);
+ for(let i=0;i<defs.length;i++){const d=defs[i],s=createSector(d.id);assert.equal(new Set(s.rocks.map(r=>r.type)).size,2);assert.deepEqual([...new Set(s.rocks.map(r=>r.type))],d.minerals);if(i)assert.ok(d.danger>defs[i-1].danger);
  for(const gate of s.structures.filter(o=>o.type==="jump-gate")){const target=createSector(gate.destination);assert.ok(target.structures.some(o=>o.destination===s.id));const arrival={x:gate.x+ARRIVAL_OFFSET,y:gate.y};assert.ok(arrival.x<s.width-16);for(const o of [...s.stations,...s.rocks,...s.structures].filter(o=>o!==gate))assert.ok(Math.hypot(arrival.x-o.x,arrival.y-o.y)>(o.r??o.size/2)+16);}
  }
  assert.deepEqual(defs[2].minerals,["cobalt","noctyrite"]);assert.deepEqual(defs[3].minerals,["silica","vesperite"]);assert.deepEqual(defs[2].gases,["helium","nebulium"]);assert.deepEqual(defs[3].gases,["xenon","umbrium"]);
@@ -93,4 +93,16 @@ test("sécurité : réseau réciproque, découverte et diversité des cartes hos
 });
 test("volume : unités décimales exactes et capacité des minerais avancés",()=>{
  const cargo=createCargo();assert.equal(formatVolume(cargo.capacity),"3,00");cargo.items.noctyrite=3;cargo.items.vesperite=1;cargo.items.nebulium=1;assert.equal(formatVolume(cargoUsed(cargo)),"2,92");assert.equal(cargoFree(cargo),8);assert.equal(cargoFit(cargo,"ferrite"),0);assert.equal(cargoFit(cargo,"helium"),2);
+});
+
+import {ORION_GRADES,getOrionGrade,formatOrion,orionColor} from "../src/world/orion.js";
+test("ORION : référentiel officiel, profils et suppression de l'indice décimal",()=>{
+ assert.deepEqual(ORION_GRADES.map(g=>g.name),["Havre","Vigie","Brèche","Rupture","Abysse"]);
+ assert.deepEqual(ORION_GRADES.map(g=>g.roman),["I","II","III","IV","V"]);
+ assert.equal(new Set(ORION_GRADES.map(g=>g.color)).size,5);
+ assert.equal(getOrionGrade(0),null);
+ assert.equal(formatOrion(4),"ORION IV · Rupture");
+ assert.equal(orionColor(5),"#f05c77");
+ for(const p of DANGER_PROFILES)assert.equal(p.label,getOrionGrade(p.level).name);
+ for(const d of SECTOR_DEFS){assert.equal(Object.hasOwn(d,"security"),false);assert.equal(Object.hasOwn(createSector(d.id),"security"),false);}
 });
