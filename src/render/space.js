@@ -3,11 +3,12 @@ import {createEnvironment} from "./environment.js";
 import {createStationRenderer} from "./stations.js";
 import {createShipRenderer} from "./ships.js";
 import {createResourceRenderer} from "./resources.js";
+import {createStructureRenderer} from "./structures.js";
 import {getResourceType} from "../world/resources.js";
 // World units remain independent of CSS and DPR.
 export function createRenderer(canvas,world,hudState){
  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Canvas 2D indisponible");
- let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world);
+ let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world),structures=createStructureRenderer(canvas,world);
  function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  function draw(){
@@ -16,12 +17,14 @@ export function createRenderer(canvas,world,hudState){
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
   const visibleDeposits=resources.draw(ctx,c,width,height);
   const visibleStations=stations.draw(ctx,c,width,height);
+  const visibleStructures=structures.draw(ctx,c,width,height);
   const p=world.player;ships.draw(ctx,p);
   if(hudState.markers){
     const corners=(x,y,r)=>{ctx.beginPath();for(const sx of [-1,1])for(const sy of [-1,1]){ctx.moveTo(x+sx*(r-8),y+sy*r);ctx.lineTo(x+sx*r,y+sy*r);ctx.lineTo(x+sx*r,y+sy*(r-8));}ctx.stroke();};
     ctx.strokeStyle="#60E1FF";ctx.lineWidth=1;ctx.globalAlpha=.75;corners(p.x,p.y,24);
     ctx.strokeStyle="#FFCA5C";ctx.font="11px system-ui";ctx.fillStyle="#FFCA5C";for(const st of visibleStations){const r=st.size/2+3;corners(st.x,st.y,r);ctx.textAlign="center";ctx.fillText(st.label,st.x,st.y-r-5);}ctx.textAlign="start";
     for(const r of visibleDeposits){if(Math.hypot(r.x-p.x,r.y-p.y)<300){const type=getResourceType(r.type);ctx.strokeStyle=type?.color||"#60E1FF";ctx.fillStyle=type?.color||"#9DB5C8";corners(r.x,r.y,r.r+6);ctx.textAlign="center";ctx.fillText(type?.label||"Astéroïde",r.x,r.y-r.r-10);}}ctx.textAlign="start";
+    for(const s of visibleStructures){if(Math.hypot(s.x-p.x,s.y-p.y)<=400){const r=s.size/2+5;ctx.strokeStyle=s.color;ctx.fillStyle=s.color;corners(s.x,s.y,r);ctx.textAlign="center";ctx.fillText(s.label,s.x,s.y-r-5);}}ctx.textAlign="start";
     ctx.globalAlpha=1;
   }
   ctx.restore();

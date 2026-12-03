@@ -11,6 +11,10 @@ try{
   await page.waitForFunction(()=>document.querySelector("#world").dataset.stations==="ready"&&Number(document.querySelector("#world").dataset.stationSprites)>0);
   await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.ships==="ready"&&d.shipDrawn==="pathfinder"&&d.shipFrame==="0"&&d.shipPropulsion==="idle";});
   await page.waitForFunction(()=>document.querySelector("#world").dataset.resources==="ready");
+  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.structures==="ready"&&Number(d.structureSprites)>0;});
+  const structureAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/structures/")&&e.name.endsWith(".png")).length);assert.equal(structureAssets,3,"Structures chargées");
+  assert.equal(await page.locator("[data-structure]").count(),3);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),3);
+  assert.equal(await page.locator(".structure-ring").count(),1);assert.equal(await page.locator(".structure-triangle").count(),1);assert.equal(await page.locator(".structure-square").count(),1);
   const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,4,"Gisements chargés");
   assert.equal(await page.locator("[data-rock]").count(),4);
   const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,[[32,32],[32,32],[32,32],[32,32]]);

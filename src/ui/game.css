@@ -36,3 +36,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050914}bod
 @container(max-width:310px){#location{grid-template-columns:1fr;justify-items:center;text-align:center}.pilot-emblem{width:22px;height:22px}.pilot-emblem .oro-icon{width:16px;height:16px}.location-copy small{justify-content:center}.vital{grid-template-columns:11px minmax(0,1fr);gap:2px}.vital>.oro-icon{width:11px;height:11px}}
 
 .ship-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}.ship-preview{min-width:0;display:grid;justify-items:center;gap:2px;text-align:center;padding:4px;background:#090F1D;border:1px solid var(--oro-metal)}.ship-preview img{width:48px;height:48px;image-rendering:pixelated}.ship-preview strong{font-size:11px;overflow-wrap:anywhere}.ship-preview small{font-size:9px;color:var(--oro-muted);overflow-wrap:anywhere}
+
+/* Structure radar symbols supplement color with shape. */
+.oro-radar .structure-blip{width:7px;height:7px;background:var(--structure-color);transform:translate(-50%,-50%)}.oro-radar .structure-ring{background:transparent;border:1px solid var(--structure-color);border-radius:50%}.oro-radar .structure-triangle{clip-path:polygon(50% 0,100% 100%,0 100%)}.oro-radar .structure-square{background:transparent;border:1px solid var(--structure-color)}.oro-radar .blip[hidden]{display:none}

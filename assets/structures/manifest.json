@@ -1,0 +1,55 @@
+{
+  "version": "0.9.0",
+  "source": "pixel art raster procédural, vue de dessus, PNG indexé transparent",
+  "assets": [
+    {
+      "id": "jump-gate",
+      "path": "assets/structures/jump-gate.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16720,
+      "sha": "594384d6aa04d505981489d2c0231af9e4c528cd",
+      "worldSize": 112,
+      "label": "Porte de saut",
+      "radarSymbol": "ring",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "navigation-beacon",
+      "path": "assets/structures/navigation-beacon.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16720,
+      "sha": "666abeee26ab2527ad3450e24718b4729ac21d80",
+      "worldSize": 48,
+      "label": "Balise de navigation",
+      "radarSymbol": "triangle",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "derelict",
+      "path": "assets/structures/derelict.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16720,
+      "sha": "b42cc0659df65398c24064be3d51fae245a8ebd2",
+      "worldSize": 96,
+      "label": "Structure abandonnée",
+      "radarSymbol": "square",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "validation": "validation graphique en jeu requise"
+}

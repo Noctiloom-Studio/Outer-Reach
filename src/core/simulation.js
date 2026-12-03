@@ -1,9 +1,10 @@
+import {createStructures} from "../world/structures.js";
 import {createDeposits} from "../world/resources.js";
 import {STARTER_SHIP} from "../world/ships.js";
 import {createStations} from "../world/stations.js";
 export function normalize(x,y){const n=Math.hypot(x,y);return n>1?{x:x/n,y:y/n}:{x,y};}
 
-export function createWorld(){const stations=createStations();return {width:2400,height:3600,player:{shipType:STARTER_SHIP,x:1200,y:1800,vx:0,vy:0,heading:0},station:stations[0],stations,rocks:createDeposits()};}
+export function createWorld(){const stations=createStations();return {width:2400,height:3600,player:{shipType:STARTER_SHIP,x:1200,y:1800,vx:0,vy:0,heading:0},station:stations[0],stations,rocks:createDeposits(),structures:createStructures()};}
 
 export function step(world,input,dt){if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);const p=world.player,d=normalize(Number.isFinite(input.x)?input.x:0,Number.isFinite(input.y)?input.y:0),max=220,blend=1-Math.exp(-9*dt);p.vx+=(d.x*max-p.vx)*blend;p.vy+=(d.y*max-p.vy)*blend;if(Math.hypot(p.vx,p.vy)>.5)p.heading=Math.atan2(p.vy,p.vx)+Math.PI/2;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;p.x=Math.max(16,Math.min(world.width-16,nx));p.y=Math.max(16,Math.min(world.height-16,ny));if(p.x!==nx)p.vx=0;if(p.y!==ny)p.vy=0;}
 
