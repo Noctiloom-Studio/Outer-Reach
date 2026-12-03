@@ -78,4 +78,4 @@ Identité validée : graphite #30343F, métal #727C89, bordeaux #8B3344, accents
 
 ## 8. Ordre de travail
 
-Astrion : concept validé (sprites à produire). Karvex : prochaine planche. Meridian : suivante. Vanth : dernière. Après validation des trois planches, produire les masters et sprites individuels des 16 coques, intégrer sur dev au rythme du moteur et de l’industrie. Les recettes, caractéristiques, coûts, tailles d’affichage finales, effets spécifiques et nouveaux logos restent à valider. Aucun nouveau concept ni sprite des douze modèles n’est produit par ce brief documentaire.
+Les quatre planches sont validées au 03/12/2026. Voir le [registre des validations](REGISTRE-PLANCHES-VALIDATION.md), notamment la réserve de Meridian. Prochaine étape : produire les masters et sprites individuels des 16 coques, intégrer sur dev au rythme du moteur et de l’industrie. Les recettes, caractéristiques, coûts, tailles d’affichage finales, effets spécifiques et nouveaux logos restent à valider. Aucun nouveau concept ni sprite des douze modèles n’est produit par ce brief documentaire.

@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.1 — 03/12/2026.
+Noctiloom Studio — édition 1.2 — 03/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -95,6 +95,10 @@ Correspondance du prototype 0.14.0 : pathfinder/Éclaireur → rôle du Vega ; p
 ### Validation graphique Astrion — 03/12/2026
 
 La planche Astrion Dynamics (Vega, Kepler, Pulsar, Odyssey) est officiellement validée à 200 %. Elle devient la référence visuelle propre à Astrion et le seuil de qualité commun aux quatre constructeurs : netteté, lisibilité, cohérence d’échelle et de lumière, niveau de détail, rendu pixel art HD. Les silhouettes, palette et architecture des quatre coques sont verrouillées ; les sprites techniques ne sont pas encore produits. Voir [fiche de validation Astrion](art/ASTRION-DYNAMICS-REFERENCE.md) et [brief commun de production](art/BRIEF-PRODUCTION-VAISSEAUX.md). Karvex, Meridian et Vanth conservent leurs identités distinctes : ne jamais les obtenir par recoloration des modèles Astrion.
+
+### Validation des quatre flottes — 03/12/2026
+
+Les seize concepts sont validés : Astrion 200 %, Karvex 100 %, Meridian 100 % avec réserve sur l’originalité (seconde planche uniquement), Vanth 120 %. Les quatre références sont verrouillées pour la production technique ; aucun redessin sans nouvel accord. Voir le [registre des planches](art/REGISTRE-PLANCHES-VALIDATION.md) pour les sources et les réserves. Les descriptions de fonctionnalités dans les illustrations constituent des pistes, pas des mécaniques ou du lore nouvellement figés. Les sprites définitifs restent à produire.
 
 ## 7. Ressources et économie volumique — canon
 
