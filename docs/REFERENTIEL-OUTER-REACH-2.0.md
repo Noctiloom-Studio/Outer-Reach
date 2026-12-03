@@ -2,7 +2,7 @@
 
 **Noctiloom Studio — 03/12/2026 — v1.0**  
 **Chantier 01 : Référentiel**  
-Statut : cadre de travail initial, soumis à validation du responsable du projet.
+Statut : validé par le responsable du projet le 03/12/2026.
 
 ## 1. Objet et hiérarchie des références
 
@@ -127,7 +127,7 @@ Ne pas créer de dossiers vides, ni répliquer l'image maîtresse dans les asset
 | Chantier | Intitulé | Livrable attendu / validation |
 |---|---|---|
 | 00 | Nettoyage et référence | Image de référence conservée, main nettoyée — terminé |
-| 01 | Référentiel | Charte et procédures archivées ; validation studio |
+| 01 | Référentiel | Charte et procédures archivées ; validé le 03/12/2026 |
 | 02 | Kit graphique UI | Composants et états, tokens visuels et planche validée |
 | 03 | Structure du jeu | Architecture, base jouable et tests initiaux |
 | 04 | HUD principal | HUD fonctionnel fidèle à l'image sur tous les formats |
@@ -164,4 +164,4 @@ Pour chaque chantier :
 
 ## 9. État de validation du chantier 01
 
-Ce document formalise les règles connues et propose les conventions techniques et de production nécessaires au démarrage. Aucun code jouable, asset graphique ni branche n'est créé ici. Le fichier image a été identifié dans main mais son rendu n'a pas pu être inspecté directement au moment de la rédaction ; les règles visuelles décrivent donc les décisions textuelles du projet, et les mesures/couleurs exactes restent à relever au chantier 02. La validation graphique et l'approbation studio de cette version restent distinctes de son archivage Git.
+Ce document formalise les règles connues et propose les conventions techniques et de production nécessaires au démarrage. Aucun code jouable, asset graphique ni branche n'est créé ici. Le fichier image a été identifié dans main mais son rendu n'a pas pu être inspecté directement au moment de la rédaction ; les règles visuelles décrivent donc les décisions textuelles du projet, et les mesures/couleurs exactes restent à relever au chantier 02. Le responsable du projet a approuvé ce référentiel le 03/12/2026. Au lancement du chantier 02, le rendu de l’image maîtresse a pu être consulté : panneaux bleu nuit à pans coupés, bordures métalliques bleu-cyan, état actif ambre, jauges vert/cyan/ambre/violet, radar circulaire et cinq onglets de navigation. Les dimensions et les couleurs exactes restent à formaliser dans le kit graphique avant sa validation.
