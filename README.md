@@ -1,0 +1,16 @@
+# Outer Reach Online
+
+**Noctiloom Studio — En développement**
+
+Jeu spatial gratuit sur navigateur, en 2D vue de dessus, pensé pour le mobile. Explorez les Marches d’Orée, pilotez votre vaisseau et découvrez un univers qui s’enrichira progressivement.
+
+## Prototype de développement
+La version actuelle est une fondation technique de pilotage, et non le jeu complet. Les graphismes du monde sont provisoires.
+
+- **Clavier :** flèches, ZQSD ou WASD.
+- **Tactile :** joystick à l’écran.
+- **Navigation :** cinq panneaux de démonstration.
+
+Node.js 22 recommandé. Démarrage local : `npm start`, puis ouvrir `http://127.0.0.1:4173`. Aucun paquet n’est nécessaire pour jouer ou lancer `npm test`. Pour les tests navigateur : `npm install --no-save --package-lock=false playwright@1.51.1`, `npx playwright install chromium`, puis `npm run test:browser`.
+
+[Noctiloom Studio](https://github.com/Noctiloom-Studio)

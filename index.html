@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090F1D"><title>Outer Reach Online</title><link rel="stylesheet" href="assets/ui/kit.css"><link rel="stylesheet" href="src/ui/game.css"></head>
+<body class="oro-kit"><main id="game" aria-label="Outer Reach Online">
+<canvas id="world" aria-label="Espace de pilotage"></canvas>
+<header id="hud"><div class="oro-panel location"><img class="oro-icon" src="assets/ui/icons/sector.svg" alt=""><div><strong>Les Marches d’Orée</strong><small>Zone d’essai</small></div></div><div class="oro-radar" id="radar" role="img" aria-label="Radar de la zone d’essai"><span class="player"></span><span class="blip" id="radar-contact"></span></div></header>
+<div id="status" role="status">Prototype de navigation</div>
+<div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div><div class="flight-info"><span id="speed">0 u/s</span><small>Flèches · ZQSD · WASD</small></div></div>
+<nav class="oro-nav" id="nav" aria-label="Navigation principale">
+<button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/map.svg" alt=""><span>Carte</span></button>
+<button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>Vaisseau</span></button>
+<button class="oro-tab" type="button" data-window="inventory" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/inventory.png" alt=""><span>Inventaire</span></button>
+<button class="oro-tab" type="button" data-window="missions" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/missions.svg" alt=""><span>Missions</span></button>
+<button class="oro-tab" type="button" data-window="comms" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/comms.png" alt=""><span>Comms</span></button>
+</nav>
+<dialog id="panel" class="oro-window" aria-labelledby="panel-title"><header><h2 id="panel-title" class="oro-heading"></h2><button id="panel-close" class="oro-button" type="button" aria-label="Fermer">×</button></header><div id="panel-body"></div></dialog>
+<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><small>Prototype technique · v0.3.0</small></div></section>
+</main><script type="module" src="src/main.js"></script></body></html>
