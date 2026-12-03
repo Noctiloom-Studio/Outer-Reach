@@ -8,4 +8,4 @@ export function shipFrame(heading){
  return ((index%SHIP_DIRECTIONS)+SHIP_DIRECTIONS)%SHIP_DIRECTIONS;
 }
 export function shipFrameRect(heading){const index=shipFrame(heading);return {index,x:index%4*SHIP_FRAME,y:Math.floor(index/4)*SHIP_FRAME,size:SHIP_FRAME};}
-export function propulsionLevel(vx,vy){const speed=Math.hypot(vx,vy);return Number.isFinite(speed)?Math.max(0,Math.min(1,(speed-12)/208)):0;}
+export function propulsionLevel(vx,vy,maxSpeed=220){const speed=Math.hypot(vx,vy);return Number.isFinite(speed)?Math.max(0,Math.min(1,(speed-12)/Math.max(1,maxSpeed-12))):0;}

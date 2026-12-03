@@ -1,12 +1,13 @@
+import {createHangar,shipStats} from "../world/ship-config.js";
 import {createStationState} from "./station-services.js";
 import {createCargo,createMining} from "./mining.js";
 import {STARTER_SHIP} from "../world/ships.js";
 import {START_SECTOR,createSector} from "../world/sectors.js";
 export function normalize(x,y){const n=Math.hypot(x,y);return n>1?{x:x/n,y:y/n}:{x,y};}
 
-export function createWorld(){const sector=createSector(START_SECTOR);return {width:sector.width,height:sector.height,sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,sectors:{[sector.id]:sector},navigationSerial:0,docking:createStationState(),mining:createMining(),player:{credits:0,cargo:createCargo(),shipType:STARTER_SHIP,x:1200,y:1800,vx:0,vy:0,heading:0},station:sector.stations[0],stations:sector.stations,rocks:sector.rocks,structures:sector.structures};}
+export function createWorld(){const sector=createSector(START_SECTOR);return {width:sector.width,height:sector.height,sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,sectors:{[sector.id]:sector},navigationSerial:0,docking:createStationState(),mining:createMining(),player:{credits:0,cargo:createCargo(),shipType:STARTER_SHIP,hangar:createHangar(),x:1200,y:1800,vx:0,vy:0,heading:0},station:sector.stations[0],stations:sector.stations,rocks:sector.rocks,structures:sector.structures};}
 
-export function step(world,input,dt){if(world.docking.stationId)return;if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);const p=world.player,d=normalize(Number.isFinite(input.x)?input.x:0,Number.isFinite(input.y)?input.y:0),max=220,blend=1-Math.exp(-9*dt);p.vx+=(d.x*max-p.vx)*blend;p.vy+=(d.y*max-p.vy)*blend;if(Math.hypot(p.vx,p.vy)>.5)p.heading=Math.atan2(p.vy,p.vx)+Math.PI/2;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;p.x=Math.max(16,Math.min(world.width-16,nx));p.y=Math.max(16,Math.min(world.height-16,ny));if(p.x!==nx)p.vx=0;if(p.y!==ny)p.vy=0;}
+export function step(world,input,dt){if(world.docking.stationId)return;if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.1);const p=world.player,d=normalize(Number.isFinite(input.x)?input.x:0,Number.isFinite(input.y)?input.y:0),max=shipStats(p).speed,blend=1-Math.exp(-9*dt);p.vx+=(d.x*max-p.vx)*blend;p.vy+=(d.y*max-p.vy)*blend;if(Math.hypot(p.vx,p.vy)>.5)p.heading=Math.atan2(p.vy,p.vx)+Math.PI/2;const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;p.x=Math.max(16,Math.min(world.width-16,nx));p.y=Math.max(16,Math.min(world.height-16,ny));if(p.x!==nx)p.vx=0;if(p.y!==ny)p.vy=0;}
 
 export function cameraFor(world,w,h){const p=world.player;return {x:Math.max(0,Math.min(Math.max(0,world.width-w),p.x-w/2)),y:Math.max(0,Math.min(Math.max(0,world.height-h),p.y-h/2))};}
 

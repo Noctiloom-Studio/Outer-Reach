@@ -1,3 +1,4 @@
+import {shipStats} from "../world/ship-config.js";
 import {RESOURCE_TYPES,getResourceType,getCargoType,volumeUnits} from "../world/resources.js";
 export const CARGO_CAPACITY=300,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
 export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RESOURCE_TYPES.map(r=>[r.id,0]))};}
@@ -8,7 +9,7 @@ export function cargoBlock(cargo,id){return cargoFree(cargo)===0?"full":cargoFit
 export function createMining(){return {targetId:null,progress:0,event:null,serial:0};}
 function notify(world,kind,amount=0,type=null){world.mining.event={kind,amount,type};world.mining.serial++;}
 export function stopMining(world,reason="stopped"){if(!world.mining.targetId)return false;world.mining.targetId=null;world.mining.progress=0;notify(world,reason);return true;}
-export function scanDeposits(world){if(world.docking.stationId)return {found:0,newly:0};let found=0,newly=0;for(const d of world.rocks){if(d.remaining>0&&Math.hypot(d.x-world.player.x,d.y-world.player.y)<=SCAN_RADIUS){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
+export function scanDeposits(world){if(world.docking.stationId)return {found:0,newly:0};let found=0,newly=0;for(const d of world.rocks){if(d.remaining>0&&Math.hypot(d.x-world.player.x,d.y-world.player.y)<=shipStats(world.player).scanRange){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
 export function miningReadiness(world,id=null){
  if(world.docking.stationId)return {ok:false,reason:"docked",target:null,distance:Infinity};
  const p=world.player,candidates=world.rocks.filter(d=>d.scanned&&d.remaining>0&&(!id||d.id===id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id));
@@ -31,7 +32,7 @@ export function stepMining(world,dt,input={x:0,y:0}){
  const r=miningReadiness(world,m.targetId);if(!r.ok){stopMining(world,r.reason);return;}
  m.progress+=Math.min(.1,dt);
  if(m.progress+1e-8<MINE_CYCLE)return;
- m.progress=0;const d=r.target,cargo=world.player.cargo,amount=Math.min(MINE_YIELD,d.remaining,cargoFit(cargo,d.type));
+ m.progress=0;const d=r.target,cargo=world.player.cargo,amount=Math.min(shipStats(world.player).miningYield,d.remaining,cargoFit(cargo,d.type));
  if(amount<=0){stopMining(world,cargoBlock(cargo,d.type)||"space");return;}
  cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
  const end=d.remaining===0?"depleted":cargoBlock(cargo,d.type);if(end){m.event.end=end;m.targetId=null;}

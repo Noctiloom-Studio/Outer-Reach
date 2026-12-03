@@ -1,3 +1,5 @@
+import {renderHangar,renderModules} from "./ship-panel.js";
+import {hangarMessage} from "../core/hangar.js";
 import {cargoUsed} from "../core/mining.js";
 import {RESOURCE_TYPES,formatVolume,volumeUnits} from "../world/resources.js";
 import {dockedStation,sellResource,sellAll,RESOURCE_PRICES,stationMessage} from "../core/station-services.js";
@@ -5,12 +7,16 @@ function node(tag,text,className){const el=document.createElement(tag);if(text!=
 function button(text,action,disabled=false){const b=node("button",text,"oro-button");b.type="button";b.disabled=disabled;b.addEventListener("click",action);return b;}
 export function createStationPanel(world,onUndock){
  const dialog=document.querySelector("#station-panel"),body=document.querySelector("#station-body"),heading=document.querySelector("#station-title"),summary=document.querySelector("#station-summary"),feedback=document.querySelector("#station-feedback");
+ let tab="market";const tabs=[...dialog.querySelectorAll("[data-station-tab]")];for(const b of tabs)b.addEventListener("click",()=>{tab=b.dataset.stationTab;feedback.textContent="";refresh();});
  dialog.addEventListener("cancel",e=>e.preventDefault());
  document.querySelector("#station-undock").addEventListener("click",onUndock);
  function refresh(){
   const station=dockedStation(world);if(!station)return;
   heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
-  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();
+  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));
+  const update=r=>{feedback.textContent=hangarMessage(r.reason);refresh();};
+  if(tab==="hangar"){renderHangar(world,body,update);return;}
+  if(tab==="modules"){renderModules(world,body,update);return;}
   for(const type of RESOURCE_TYPES){
    const quantity=cargo.items[type.id],row=node("div",undefined,"station-resource"),img=node("img");
    img.src=new URL("../../assets/resources/icons/"+type.id+".png",import.meta.url).href;img.alt="";img.width=32;img.height=32;
@@ -26,5 +32,5 @@ export function createStationPanel(world,onUndock){
   const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
- return {open(){feedback.textContent="Vendez vos minerais pour libérer la soute.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+ return {open(){tab="market";feedback.textContent="Vendez vos minerais pour libérer la soute.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
 }

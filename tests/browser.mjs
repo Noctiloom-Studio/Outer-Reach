@@ -90,5 +90,13 @@ try{
  await tp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
  await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");await tp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===180,{},{timeout:25000});await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle"&&document.querySelector('[data-rock="0"]').dataset.generation==="1");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("title"),"Contact inconnu");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("data-identified"),"false");
  await tp.locator('[data-window="inventory"]').tap();assert.equal(await tp.locator('[data-resource="ferrite"]').textContent(),"18");
- assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan obligatoire, minage tactile et réapparition OK");
+ await tp.locator("#panel-close").tap();await tp.waitForFunction(()=>!document.querySelector("#panel").open&&document.querySelector("#world").dataset.effects==="active");
+ await steer(0,1,"playerY",1850);await tp.locator('[data-action="scan"]').tap();await tp.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");
+ await tp.locator('[data-action="dock"]').tap();await tp.waitForFunction(()=>document.querySelector("#station-panel").open);
+ await tp.locator("#station-sell-all").tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"144");
+ await tp.locator('[data-station-tab="hangar"]').tap();await tp.locator('[data-buy-ship="prospector"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"44");await tp.locator('[data-activate-ship="prospector"]').tap();assert.match(await tp.locator("#station-summary").textContent(),/6,00 m³/);
+ await tp.locator('[data-station-tab="modules"]').tap();await tp.locator('[data-buy-module="scanner-i"]').tap();await tp.locator('[data-fit-module="scanner-i"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"4");
+ await tp.locator("#station-undock").tap();await tp.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.docked===""&&d.shipDrawn==="prospector"&&d.capacity==="600"&&d.scanRange==="550"&&d.miningYield==="5";});
+ await tp.locator('[data-window="ship"]').tap();assert.match(await tp.locator("#panel-body").textContent(),/Prospecteur/);assert.match(await tp.locator("#panel-body").textContent(),/Scanner amplifié I/);
+ assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan, minage tactile, réapparition, achat, activation et modules OK");
 }finally{if(browser)await browser.close();server.kill();}

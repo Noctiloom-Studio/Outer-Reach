@@ -1,3 +1,4 @@
+import {shipStats} from "../world/ship-config.js";
 import {getSector} from "../world/sectors.js";
 import {formatOrion} from "../world/orion.js";
 import {cargoUsed} from "../core/mining.js";
@@ -18,7 +19,7 @@ export function createRenderer(canvas,world,hudState){
  let previousNavigation=world.navigationSerial;
  function draw(elapsed=0,active=false){
   if(previousNavigation!==world.navigationSerial){previousNavigation=world.navigationSerial;effects.resetScan(hudState.scanSerial);}
-  canvas.dataset.docked=world.docking.stationId||"";canvas.dataset.credits=String(world.player.credits);canvas.dataset.mining=world.mining.targetId?"active":"idle";canvas.dataset.cargo=String(cargoUsed(world.player.cargo));canvas.dataset.sector=world.sectorId;canvas.dataset.playerX=String(Math.round(world.player.x));canvas.dataset.playerY=String(Math.round(world.player.y));
+  canvas.dataset.capacity=String(world.player.cargo.capacity);canvas.dataset.scanRange=String(shipStats(world.player).scanRange);canvas.dataset.miningYield=String(shipStats(world.player).miningYield);canvas.dataset.docked=world.docking.stationId||"";canvas.dataset.credits=String(world.player.credits);canvas.dataset.mining=world.mining.targetId?"active":"idle";canvas.dataset.cargo=String(cargoUsed(world.player.cargo));canvas.dataset.sector=world.sectorId;canvas.dataset.playerX=String(Math.round(world.player.x));canvas.dataset.playerY=String(Math.round(world.player.y));
   effects.update(elapsed,active,hudState.scanSerial,world.player);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));

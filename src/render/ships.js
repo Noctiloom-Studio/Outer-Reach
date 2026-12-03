@@ -1,3 +1,4 @@
+import {shipStats} from "../world/ship-config.js";
 import {thrustLength} from "./effects-model.js";
 import {SHIP_TYPES,SHIP_FRAME,getShipType,shipFrameRect,propulsionLevel} from "../world/ships.js";
 const ROOT=new URL("../../assets/ships/",import.meta.url);
@@ -7,7 +8,7 @@ export function createShipRenderer(canvas){
  const status=()=>{canvas.dataset.ships=[...images.values()].every(ready)?"ready":[...images.values()].some(i=>i.complete&&i.src&&!ready(i))?"fallback":"loading";};
  canvas.dataset.ships="loading";for(const [id,img] of images){img.addEventListener("load",status);img.addEventListener("error",status);img.src=new URL(id+"-sheet.png",ROOT).href;}status();
  return {draw(ctx,p,time=0,reduced=false){
- const type=getShipType(p.shipType),frame=shipFrameRect(p.heading),power=propulsionLevel(p.vx,p.vy),img=images.get(type.id),x=Math.round(p.x),y=Math.round(p.y);
+ const type=getShipType(p.shipType),frame=shipFrameRect(p.heading),power=propulsionLevel(p.vx,p.vy,shipStats(p).speed),img=images.get(type.id),x=Math.round(p.x),y=Math.round(p.y);
  const a=frame.index*Math.PI/8,cos=Math.cos(a),sin=Math.sin(a);
  if(power>0){for(const nozzle of type.nozzles){const n=thrustLength(power,time,reduced);for(let i=0;i<n;i++){const d=15+i,px=Math.round(x+nozzle*cos-d*sin),py=Math.round(y+nozzle*sin+d*cos);ctx.fillStyle=i<n*.35?"#EDF6FF":type.color;ctx.globalAlpha=(1-i/n)*.85;ctx.fillRect(px-1,py-1,3,3);}ctx.globalAlpha=1;}}
  if(ready(img)){ctx.drawImage(img,frame.x,frame.y,SHIP_FRAME,SHIP_FRAME,x-SHIP_FRAME/2,y-SHIP_FRAME/2,SHIP_FRAME,SHIP_FRAME);canvas.dataset.shipDrawn=type.id;}

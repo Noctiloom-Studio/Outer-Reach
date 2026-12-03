@@ -106,3 +106,20 @@ test("ORION : référentiel officiel, profils et suppression de l'indice décima
  for(const p of DANGER_PROFILES)assert.equal(p.label,getOrionGrade(p.level).name);
  for(const d of SECTOR_DEFS){assert.equal(Object.hasOwn(d,"security"),false);assert.equal(Object.hasOwn(createSector(d.id),"security"),false);}
 });
+
+import {SHIP_SPECS,MODULE_TYPES,shipStats} from "../src/world/ship-config.js";
+import {buyShip,switchShip,buyModule,fitModule} from "../src/core/hangar.js";
+test("hangar : achat, propriété, changement de coque et protection des crédits",()=>{
+ const w=createWorld(),p=w.player;assert.equal(p.shipType,"pathfinder");assert.equal(p.cargo.capacity,300);assert.deepEqual(p.hangar.ownedShips,["pathfinder"]);assert.equal(buyShip(w,"prospector").reason,"not-docked");
+ Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.equal(dock(w).ok,true);assert.equal(buyShip(w,"prospector").reason,"credits");
+ p.credits=500;assert.equal(buyShip(w,"__proto__").reason,"unknown");assert.equal(buyShip(w,"prospector").ok,true);assert.equal(p.credits,400);assert.equal(buyShip(w,"prospector").reason,"owned");assert.equal(p.credits,400);assert.equal(switchShip(w,"hauler").reason,"not-owned");
+ assert.equal(switchShip(w,"prospector").ok,true);assert.equal(p.cargo.capacity,600);assert.equal(shipStats(p).miningYield,5);assert.equal(shipStats(p).speed,180);assert.equal(p.credits,400);
+ p.cargo.items.ferrite=40;assert.equal(switchShip(w,"pathfinder").reason,"cargo");assert.equal(p.shipType,"prospector");assert.equal(p.cargo.items.ferrite,40);assert.equal(sellResource(w,"ferrite",20).ok,true);assert.equal(switchShip(w,"pathfinder").ok,true);assert.equal(p.cargo.capacity,300);assert.equal(p.cargo.items.ferrite,20);
+});
+test("modules : effets réels, achat unique et retrait sans dépassement de volume",()=>{
+ const w=createWorld(),p=w.player;Object.assign(p,{x:1085,y:1915});scanContacts(w);dock(w);p.credits=150;
+ assert.equal(fitModule(w,"scanner-i").reason,"not-owned");for(const m of MODULE_TYPES){assert.equal(buyModule(w,m.id).ok,true);assert.equal(fitModule(w,m.id).ok,true);}assert.equal(p.credits,0);assert.equal(buyModule(w,"scanner-i").reason,"owned");assert.equal(shipStats(p).scanRange,550);assert.equal(shipStats(p).miningYield,5);assert.equal(p.cargo.capacity,500);
+ p.cargo.items.ferrite=40;assert.equal(fitModule(w,"cargo-i",false).reason,"cargo");assert.equal(p.cargo.capacity,500);sellResource(w,"ferrite",40);assert.equal(fitModule(w,"cargo-i",false).ok,true);assert.equal(p.cargo.capacity,300);undock(w);
+ assert.equal(fitModule(w,"scanner-i",false).reason,"not-docked");Object.assign(p,{x:1200,y:1800});const d=w.rocks[3];assert.ok(Math.hypot(d.x-p.x,d.y-p.y)>400);scanContacts(w);assert.equal(d.scanned,true);Object.assign(p,{x:d.x,y:d.y});assert.equal(engageMining(w).ok,true);for(let i=0;i<120;i++)stepMining(w,1/60);assert.equal(p.cargo.items[d.type],5);
+});
+test("vaisseaux : vitesse réelle et scan visuel adapté",()=>{const w=createWorld(),p=w.player;p.shipType="interceptor";for(let i=0;i<120;i++)step(w,{x:1,y:0},1/60);assert.ok(p.vx>299&&p.vx<=300);const s=createEffectsState();advanceEffects(s,.01,true,1,p,false,550);assert.equal(s.scanRange,550);assert.ok(scanVisual(.55,s.scanRange).radius>scanVisual(.55).radius);});
