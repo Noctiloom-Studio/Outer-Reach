@@ -1,7 +1,7 @@
 # Outer Reach Online 2.0 — Kit graphique UI
-Noctiloom Studio — Chantier 02 — 03/12/2026 — v0.1 de travail
+Noctiloom Studio — Chantier 02 — 03/12/2026 — v0.2 — production
 
-**Statut : en cours, non validé.** Ce document complète le [référentiel officiel](../REFERENTIEL-OUTER-REACH-2.0.md). L'[image maîtresse](../../OUTER-REACH-2.0-REFERENCE.png) a été inspectée visuellement et reste intacte. Une éventuelle planche de kit distincte, déjà produite dans la conversation, n'a pas été retrouvée dans le dépôt ; ne pas la recréer ni la remplacer sans contrôle.
+**Statut : planche graphique validée par le studio le 03/12/2026 ; kit technique en cours de validation.** Ce document complète le [référentiel officiel](../REFERENTIEL-OUTER-REACH-2.0.md). L'[image maîtresse](../../OUTER-REACH-2.0-REFERENCE.png) a été inspectée visuellement et reste intacte. Une éventuelle planche de kit distincte, déjà produite dans la conversation, n'a pas été retrouvée dans le dépôt ; ne pas la recréer ni la remplacer sans contrôle.
 
 ## 1. Composition observée
 - En haut à gauche : portrait circulaire avec niveau, bandeau système et secteur.
@@ -77,3 +77,14 @@ Noms cibles (non encore créés) : panel-frame, action-frame, nav-tab, nav-tab-a
 - [ ] Contrôler les états et les dimensions avant clôture.
 
 Aucun code jouable modifié. Aucun test navigateur ni contrôle colorimétrique exécuté. Le chantier 03 ne démarre pas avec ce document ; le kit reste à finaliser et valider.
+
+## 7. Livraison intermédiaire v0.2 — 03/12/2026
+
+La nouvelle planche graphique a été approuvée. La palette du manifeste remplace les propositions chromatiques initiales (section 2). Les différences de contenu de la planche (sept onglets, jauges et exemples de monnaies) restent illustratives : cinq onglets et quatre jauges de la référence maîtresse sont conservés, sans ajouter de monnaie ni de mécanique. Les valeurs d'alerte et de texte secondaire restent des compléments techniques proposés.
+
+- 13 icônes PNG détourées de la planche, 32×32 px, palette réduite à 24 couleurs ; contrôle visuel des découpes effectué.
+- 12 icônes SVG complémentaires reconstruites ; 6 cadres SVG extensibles (9-slice 14 px) et 3 ornements radar/viseur/marqueurs. Les SVG ne sont pas des découpes exactes de la planche.
+- [Manifeste](../../assets/ui/manifest.json), [CSS](../../assets/ui/kit.css), [galerie HTML](galerie.html). Ouvrir la galerie dans un navigateur local avec l'arborescence du dépôt intacte. La galerie est volontairement défilante, contrairement au futur écran de jeu.
+- L'image maîtresse à la racine reste intacte. La planche intégrale validée reste dans la conversation : son archivage binaire haute définition dans GitHub reste à effectuer. Ne pas la remplacer par une version dégradée.
+- Le jeu n'existe pas encore sur cette branche. Pas d'intégration au moteur ni de tests navigateur déclarés réussis. Une revue de la galerie à taille réelle et la validation des SVG complémentaires restent nécessaires avant clôture.
+- Workflow actualisé par décision du studio : livraisons sur dev, main inchangée jusqu'à validation et contrôles.

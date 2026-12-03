@@ -1,0 +1,306 @@
+{
+  "version": "0.2.0",
+  "status": "planche validee; implementation a verifier",
+  "palette": {
+    "space": "#090F1D",
+    "panel": "#102438",
+    "metal": "#376685",
+    "cyan": "#60E1FF",
+    "active": "#FFCA5C",
+    "hull": "#00ECA1",
+    "energy": "#9B65FF",
+    "text": "#EDF6FF",
+    "muted": "#9DB5C8",
+    "alert": "#FF6542"
+  },
+  "assets": [
+    {
+      "id": "inventory",
+      "path": "icons/inventory.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "74c1beba030274a318fcafb88f045912b1968c24"
+    },
+    {
+      "id": "hammer",
+      "path": "icons/hammer.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "2525978d37bef2fc3cd5972c104dfd0f8cbbf9d7"
+    },
+    {
+      "id": "mine",
+      "path": "icons/mine.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "98ba1a431d64ae864b43a9999ee850a123fa7dfa"
+    },
+    {
+      "id": "ore",
+      "path": "icons/ore.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "7f786aec3dc1df5366fe9944bc2e9b7981d96298"
+    },
+    {
+      "id": "crystal",
+      "path": "icons/crystal.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "60f54e4ea4ef5cd052eab7c213aa5b5b86b158e0"
+    },
+    {
+      "id": "plant",
+      "path": "icons/plant.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "547b3e8d4cdabe3d94a5435dc52e50142d269757"
+    },
+    {
+      "id": "chest",
+      "path": "icons/chest.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "e3b7eabc1362b18946919e9d93f89066e80b6204"
+    },
+    {
+      "id": "radar",
+      "path": "icons/radar.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "d3a53dd92c545f1c87817cf90179ebd24365e808"
+    },
+    {
+      "id": "comms",
+      "path": "icons/comms.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "cc1f455d78b8f0e680e90b8cf018496950a490a1"
+    },
+    {
+      "id": "settings",
+      "path": "icons/settings.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "84522f2293b7d8cd0170fde77983892cebda782c"
+    },
+    {
+      "id": "heal",
+      "path": "icons/heal.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "9a22a758d439cd5b96526e8ff495edb2115278c5"
+    },
+    {
+      "id": "energy",
+      "path": "icons/energy.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "df852cf89f1da5b67da1baedb01ff5eba4f4ce99"
+    },
+    {
+      "id": "danger",
+      "path": "icons/danger.png",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "extraction planche validee, palette reduite",
+      "sha": "c6f2da9adde28561cc9e7a1c122c686923fc20d8"
+    },
+    {
+      "id": "map",
+      "path": "icons/map.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "ship",
+      "path": "icons/ship.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "missions",
+      "path": "icons/missions.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "dock",
+      "path": "icons/dock.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "scan",
+      "path": "icons/scan.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "hull",
+      "path": "icons/hull.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "shield",
+      "path": "icons/shield.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "cargo",
+      "path": "icons/cargo.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "sector",
+      "path": "icons/sector.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "station",
+      "path": "icons/station.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "gate",
+      "path": "icons/gate.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "system",
+      "path": "icons/system.svg",
+      "width": 32,
+      "height": 32,
+      "alpha": true,
+      "source": "reconstruction vectorielle, validation a taille reelle requise"
+    },
+    {
+      "id": "panel-frame",
+      "path": "frames/panel-frame.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "action-frame",
+      "path": "frames/action-frame.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "nav-tab",
+      "path": "frames/nav-tab.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "nav-tab-active",
+      "path": "frames/nav-tab-active.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "action-disabled",
+      "path": "frames/action-disabled.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "alert-frame",
+      "path": "frames/alert-frame.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true,
+      "slice": 14,
+      "source": "reconstruction vectorielle"
+    },
+    {
+      "id": "radar-ring",
+      "path": "radar-ring.svg",
+      "width": 128,
+      "height": 128,
+      "alpha": true
+    },
+    {
+      "id": "marker-corners",
+      "path": "marker-corners.svg",
+      "width": 48,
+      "height": 48,
+      "alpha": true
+    },
+    {
+      "id": "reticle",
+      "path": "reticle.svg",
+      "width": 64,
+      "height": 64,
+      "alpha": true
+    }
+  ]
+}

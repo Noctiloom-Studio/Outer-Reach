@@ -1,0 +1,32 @@
+/* Outer Reach Online 2.0 | kit autonome, sans dépendance */
+:root{--oro-space:#090F1D;--oro-panel:#102438;--oro-metal:#376685;--oro-cyan:#60E1FF;--oro-active:#FFCA5C;--oro-hull:#00ECA1;--oro-energy:#9B65FF;--oro-text:#EDF6FF;--oro-muted:#9DB5C8;--oro-alert:#FF6542;--oro-gap:8px;--oro-font:system-ui,sans-serif}
+.oro-kit{box-sizing:border-box;font:14px/1.45 var(--oro-font);color:var(--oro-text);font-variant-numeric:tabular-nums}
+.oro-kit *, .oro-kit *::before,.oro-kit *::after{box-sizing:border-box}
+.oro-panel,.oro-button,.oro-tab{border:10px solid transparent;border-image:url(frames/panel-frame.svg) 14 fill stretch;background:none;color:var(--oro-text)}
+.oro-panel{padding:6px;min-width:0}
+.oro-heading{font-size:15px;margin:0 0 8px;color:var(--oro-cyan);letter-spacing:.03em}
+.oro-button,.oro-tab{font:600 13px/1.25 var(--oro-font);min-height:44px;min-width:44px;padding:2px 6px;cursor:pointer;border-image-source:url(frames/action-frame.svg);display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+.oro-button:hover:not(:disabled),.oro-tab:hover:not(:disabled){filter:brightness(1.18)}
+.oro-button:active:not(:disabled),.oro-tab:active:not(:disabled){filter:brightness(.85)}
+.oro-button[aria-pressed=true],.oro-button--primary,.oro-tab[aria-pressed=true]{border-image-source:url(frames/nav-tab-active.svg);color:var(--oro-active)}
+.oro-button:disabled,.oro-tab:disabled{border-image-source:url(frames/action-disabled.svg);color:var(--oro-muted);cursor:not-allowed}
+.oro-button:focus-visible,.oro-tab:focus-visible,.oro-kit input:focus-visible{outline:2px solid var(--oro-active);outline-offset:2px}
+.oro-icon{width:24px;height:24px;object-fit:contain;image-rendering:pixelated;flex:none}
+.oro-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.oro-tab{border-width:7px;min-width:0;min-height:58px;flex-direction:column;border-image-source:url(frames/nav-tab.svg);padding:0;font-size:clamp(10px,2.7vw,12px);overflow-wrap:anywhere}
+.oro-meter{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;margin:4px 0}
+.oro-meter label{display:flex;flex-direction:column;min-width:0;font-size:12px}
+.oro-meter progress{appearance:none;width:100%;height:8px;border:1px solid var(--oro-metal);background:var(--oro-space);border-radius:0;color:var(--fill,var(--oro-cyan))}
+.oro-meter progress::-webkit-progress-bar{background:var(--oro-space)}
+.oro-meter progress::-webkit-progress-value{background:var(--fill,var(--oro-cyan))}
+.oro-meter progress::-moz-progress-bar{background:var(--fill,var(--oro-cyan))}
+.oro-radar{position:relative;width:min(128px,100%);aspect-ratio:1;background:url(radar-ring.svg) center/contain no-repeat;flex:none}
+.oro-radar .blip{position:absolute;width:5px;height:5px;background:var(--oro-cyan);transform:translate(-50%,-50%)}
+.oro-radar .player{position:absolute;inset:calc(50% - 6px);background:var(--oro-active);clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+.oro-tag{display:inline-block;border:1px solid currentColor;padding:2px 6px;color:var(--oro-cyan);font-size:12px}
+.oro-tag--active{color:var(--oro-active)}.oro-tag--danger{color:var(--oro-alert)}.oro-tag--success{color:var(--oro-hull)}
+.oro-window{width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--oro-panel);color:var(--oro-text)}
+.oro-window::backdrop{background:#090f1dbb}.oro-window header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.oro-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:4px}
+.oro-slot{border:1px solid var(--oro-metal);background:var(--oro-space);padding:4px;display:grid;place-items:center;min-height:48px}
+@media(prefers-reduced-motion:reduce){.oro-kit *{scroll-behavior:auto!important}}
