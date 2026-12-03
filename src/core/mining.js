@@ -1,0 +1,36 @@
+import {RESOURCE_TYPES,getResourceType} from "../world/resources.js";
+export const CARGO_CAPACITY=30,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
+export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RESOURCE_TYPES.map(r=>[r.id,0]))};}
+export function cargoUsed(cargo){return Object.values(cargo.items).reduce((sum,n)=>sum+n,0);}
+export function createMining(){return {targetId:null,progress:0,event:null,serial:0};}
+function notify(world,kind,amount=0,type=null){world.mining.event={kind,amount,type};world.mining.serial++;}
+export function stopMining(world,reason="stopped"){if(!world.mining.targetId)return false;world.mining.targetId=null;world.mining.progress=0;notify(world,reason);return true;}
+export function scanDeposits(world){let found=0,newly=0;for(const d of world.rocks){if(Math.hypot(d.x-world.player.x,d.y-world.player.y)<=SCAN_RADIUS){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
+export function miningReadiness(world,id=null){
+ const p=world.player,candidates=world.rocks.filter(d=>d.scanned&&d.remaining>0&&(!id||d.id===id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id));
+ const target=candidates[0]||null,distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
+ const result={target,distance};
+ if(!target)return {...result,ok:false,reason:"scan"};
+ if(distance>MINE_RADIUS)return {...result,ok:false,reason:"distance"};
+ if(Math.hypot(p.vx,p.vy)>MINE_MAX_SPEED)return {...result,ok:false,reason:"speed"};
+ if(cargoUsed(p.cargo)>=p.cargo.capacity)return {...result,ok:false,reason:"full"};
+ return {...result,ok:true,reason:"ready"};
+}
+export function toggleMining(world){
+ if(world.mining.targetId){stopMining(world);return {ok:true,reason:"stopped"};}
+ const r=miningReadiness(world);if(!r.ok)return r;
+ world.mining.targetId=r.target.id;world.mining.progress=0;notify(world,"started",0,r.target.type);return r;
+}
+export function stepMining(world,dt,input={x:0,y:0}){
+ const m=world.mining;if(!m.targetId||!Number.isFinite(dt)||dt<=0)return;
+ if(Math.hypot(input.x,input.y)>.05){stopMining(world,"movement");return;}
+ const r=miningReadiness(world,m.targetId);if(!r.ok){stopMining(world,r.reason);return;}
+ m.progress+=Math.min(.1,dt);
+ if(m.progress+1e-8<MINE_CYCLE)return;
+ m.progress=0;const d=r.target,cargo=world.player.cargo,amount=Math.min(MINE_YIELD,d.remaining,cargo.capacity-cargoUsed(cargo));
+ if(amount<=0){stopMining(world,"full");return;}
+ cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
+ if(d.remaining===0||cargoUsed(cargo)>=cargo.capacity)m.targetId=null;
+}
+export function miningMessage(reason){return ({scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
+export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){const target=world.mining.targetId;return "+"+e.amount+" "+getResourceType(e.type).label+(cargoUsed(world.player.cargo)>=world.player.cargo.capacity?" · Soute pleine":!target?" · Gisement épuisé":"");}return miningMessage(e.kind);}

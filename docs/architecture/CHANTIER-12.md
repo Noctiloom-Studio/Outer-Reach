@@ -1,0 +1,8 @@
+# Chantier 12 — Scan et extraction
+v0.12.0 — Livraison sur dev.
+
+Scanner (bouton/R) : détection immédiate à 400 u, mémorisation du type et quantité de chaque gisement dans son secteur, onde visuelle correspondante. Le radar indique les contacts non analysés, puis les contacts identifiés. Miner (bouton/F) : sélection du gisement analysé non épuisé le plus proche, portée 95 u, vitesse maximale 30 u/s, 3 unités toutes les 2 secondes. Un second appui arrête le cycle ; déplacement volontaire, éloignement, changement de secteur, épuisement et soute pleine arrêtent l'extraction. Les modales et onglets inactifs mettent la simulation en pause. Le rayon est mesuré depuis le centre du gisement. Le rayon de scan est identique à l'onde visuelle. Le faisceau est une ligne légère, sans particules persistantes.
+
+Stocks initiaux par secteur : ferrite 18, cobalt 15, silice 12, aéthérite 9. Soute 30 unités, transfert atomique borné par le stock restant et l'espace libre. Les gisements épuisés restent visibles en sombre mais quittent le radar. Inventaire de consultation réel (quantités et icônes) et jauge de soute. Les états restent en mémoire durant les sauts, pas de sauvegarde permanente. Pas de vente, déchargement, régénération, coût énergétique, rareté, économie ou modification d'équipement à ce stade. Les paramètres sont provisoires. Les services de station au chantier 13 permettront de libérer la soute.
+
+Tests : scan, portée, épuisement, capacité, arrêt et conservation des états entre secteurs ; trajet navigateur vers ferrite, extraction et inventaire ; régressions sur neuf formats. Validation utilisateur sur appareil réel à effectuer. Aucune promotion main sans accord.

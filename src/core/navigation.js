@@ -1,3 +1,4 @@
+import {stopMining} from "./mining.js";
 import {createSector,getSector} from "../world/sectors.js";
 export const JUMP_RANGE=90,JUMP_MAX_SPEED=40,ARRIVAL_OFFSET=110;
 export function nearestGate(world){
@@ -21,6 +22,7 @@ export function travel(world){
  if(x<16||x>target.width-16||y<16||y>target.height-16)return {...ready,ok:false,reason:"unavailable"};
  // Retain the sector instances on return, and preserve the player and future gameplay state.
  const sector=world.sectors[target.id]||target;
+ stopMining(world,"stopped");
  world.sectors[target.id]=sector;
  Object.assign(world,{sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,structures:sector.structures,navigationSerial:world.navigationSerial+1});
  Object.assign(world.player,{x,y,vx:0,vy:0,heading:Math.PI/2});

@@ -1,4 +1,4 @@
-export const EFFECT_CYCLE=24,SCAN_DURATION=1.1,SCAN_RANGE=210,MAX_EFFECT_DELTA=.1;
+export const EFFECT_CYCLE=24,SCAN_DURATION=1.1,SCAN_RANGE=400,MAX_EFFECT_DELTA=.1;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function createEffectsState(){return {time:0,scanAge:SCAN_DURATION,seenScan:0,scanX:0,scanY:0};}
 export function advanceEffects(state,elapsed,active,scanSerial,player,reduced=false){

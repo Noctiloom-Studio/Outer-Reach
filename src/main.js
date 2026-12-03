@@ -1,3 +1,4 @@
+import {scanDeposits,toggleMining,stepMining,miningMessage,miningEventText} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
 import {createWorld,step,advance} from "./core/simulation.js";
 import {createInput} from "./input/controller.js";
@@ -9,18 +10,21 @@ const canvas=document.querySelector("#world"),launch=document.querySelector("#la
 const enabled=()=>started&&!paused&&!document.hidden;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);
 const renderer=createRenderer(canvas,world,hudState);
+const status=document.querySelector("#status");let miningSerial=world.mining.serial;
+function requestScan(){if(!enabled())return;const r=scanDeposits(world);hudState.scanSerial++;status.textContent=r.found?r.found+" gisement(s) détecté(s) · "+r.newly+" nouveau(x)":"Aucun gisement à portée";}
+function requestMine(){if(!enabled())return;const r=toggleMining(world);status.textContent=miningMessage(r.reason==="ready"?"started":r.reason);}
 function requestJump(){
  if(!enabled())return;
  const result=travel(world);
- if(result.ok){input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();}
+ if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();}
  else document.querySelector("#status").textContent=result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
 }
-const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump);
-window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.key.toLowerCase()==="e"){event.preventDefault();requestJump();}});
+const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine);
+window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine}[key];if(action){event.preventDefault();action();}}});
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 document.querySelector("#play").addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();});
 let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();});
-function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>step(world,input.read(),dt));else clock.accumulator=0;renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
+function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);});else clock.accumulator=0;if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
