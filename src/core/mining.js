@@ -1,7 +1,10 @@
-import {RESOURCE_TYPES,getResourceType} from "../world/resources.js";
-export const CARGO_CAPACITY=30,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
+import {RESOURCE_TYPES,getResourceType,getCargoType} from "../world/resources.js";
+export const CARGO_CAPACITY=150,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
 export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RESOURCE_TYPES.map(r=>[r.id,0]))};}
-export function cargoUsed(cargo){return Object.values(cargo.items).reduce((sum,n)=>sum+n,0);}
+export function cargoUsed(cargo){return Object.entries(cargo.items).reduce((sum,[id,n])=>sum+n*(getCargoType(id)?.mass??0),0);}
+export function cargoFree(cargo){return Math.max(0,cargo.capacity-cargoUsed(cargo));}
+export function cargoFit(cargo,id){const t=getCargoType(id);return t?Math.floor(cargoFree(cargo)/t.mass):0;}
+export function cargoBlock(cargo,id){return cargoFree(cargo)===0?"full":cargoFit(cargo,id)<1?"space":null;}
 export function createMining(){return {targetId:null,progress:0,event:null,serial:0};}
 function notify(world,kind,amount=0,type=null){world.mining.event={kind,amount,type};world.mining.serial++;}
 export function stopMining(world,reason="stopped"){if(!world.mining.targetId)return false;world.mining.targetId=null;world.mining.progress=0;notify(world,reason);return true;}
@@ -14,7 +17,7 @@ export function miningReadiness(world,id=null){
  if(!target)return {...result,ok:false,reason:"scan"};
  if(distance>MINE_RADIUS)return {...result,ok:false,reason:"distance"};
  if(Math.hypot(p.vx,p.vy)>MINE_MAX_SPEED)return {...result,ok:false,reason:"speed"};
- if(cargoUsed(p.cargo)>=p.cargo.capacity)return {...result,ok:false,reason:"full"};
+ const block=cargoBlock(p.cargo,target.type);if(block)return {...result,ok:false,reason:block};
  return {...result,ok:true,reason:"ready"};
 }
 export function toggleMining(world){
@@ -28,13 +31,13 @@ export function stepMining(world,dt,input={x:0,y:0}){
  const r=miningReadiness(world,m.targetId);if(!r.ok){stopMining(world,r.reason);return;}
  m.progress+=Math.min(.1,dt);
  if(m.progress+1e-8<MINE_CYCLE)return;
- m.progress=0;const d=r.target,cargo=world.player.cargo,amount=Math.min(MINE_YIELD,d.remaining,cargo.capacity-cargoUsed(cargo));
- if(amount<=0){stopMining(world,"full");return;}
+ m.progress=0;const d=r.target,cargo=world.player.cargo,amount=Math.min(MINE_YIELD,d.remaining,cargoFit(cargo,d.type));
+ if(amount<=0){stopMining(world,cargoBlock(cargo,d.type)||"space");return;}
  cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
- if(d.remaining===0||cargoUsed(cargo)>=cargo.capacity)m.targetId=null;
+ const end=d.remaining===0?"depleted":cargoBlock(cargo,d.type);if(end){m.event.end=end;m.targetId=null;}
 }
-export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
-export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){const target=world.mining.targetId;return "+"+e.amount+" "+getResourceType(e.type).label+(cargoUsed(world.player.cargo)>=world.player.cargo.capacity?" · Soute pleine":!target?" · Gisement épuisé":"");}return miningMessage(e.kind);}
+export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",space:"Masse libre insuffisante pour ce minerai",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
+export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){return "+"+e.amount+" "+getResourceType(e.type).label+(e.end==="depleted"?" · Gisement épuisé":e.end==="full"?" · Soute pleine":e.end==="space"?" · Masse libre insuffisante":"");}return miningMessage(e.kind);}
 
  // A prior explicit scan is mandatory. The automatic brake is retained.
 export function miningOpportunity(world){
@@ -43,7 +46,7 @@ export function miningOpportunity(world){
  if(cargoUsed(p.cargo)>=p.cargo.capacity)return {ok:false,reason:"full",target:null,distance:Infinity};
  const target=world.rocks.filter(d=>d.scanned&&d.remaining>0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id))[0]||null;
  const distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
- return {ok:!!target&&distance<=MINE_RADIUS,reason:!target?"scan":distance>MINE_RADIUS?"distance":"ready",target,distance};
+ const reason=!target?"scan":distance>MINE_RADIUS?"distance":cargoBlock(p.cargo,target.type)||"ready";return {ok:reason==="ready",reason,target,distance};
 }
 export function engageMining(world){
  if(world.mining.targetId)return toggleMining(world);
@@ -58,6 +61,7 @@ export function miningHint(world){
  if(r.reason==="distance")return "Gisement à "+Math.ceil(r.distance)+" u · portée "+MINE_RADIUS+" u";
  if(r.reason==="scan")return "Scannez les contacts proches";
  if(r.reason==="full")return "Soute pleine · vendre en station";
+ if(r.reason==="space")return "Masse libre insuffisante · vendre en station";
  if(r.reason==="docked")return "Quittez la station pour miner";
  return "Prêt : "+getResourceType(r.target.type).label+" · Miner";
 }

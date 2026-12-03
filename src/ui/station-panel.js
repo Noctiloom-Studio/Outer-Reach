@@ -9,12 +9,12 @@ export function createStationPanel(world,onUndock){
  document.querySelector("#station-undock").addEventListener("click",onUndock);
  function refresh(){
   const station=dockedStation(world);if(!station)return;
-  heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+cargoUsed(cargo)+"/"+cargo.capacity+" u";
+  heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+cargoUsed(cargo)+"/"+cargo.capacity+" kg";
   summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();
   for(const type of RESOURCE_TYPES){
    const quantity=cargo.items[type.id],row=node("div",undefined,"station-resource"),img=node("img");
    img.src=new URL("../../assets/resources/icons/"+type.id+".png",import.meta.url).href;img.alt="";img.width=32;img.height=32;
-   const details=node("div",undefined,"station-resource-details"),label=node("strong",type.label),qty=node("small",quantity+" u · "+RESOURCE_PRICES[type.id]+" cr/u");qty.dataset.stationResource=type.id;
+   const details=node("div",undefined,"station-resource-details"),label=node("strong",type.label),qty=node("small",quantity+" u · "+type.mass+" kg/u · "+RESOURCE_PRICES[type.id]+" cr/u");qty.dataset.stationResource=type.id;
    details.append(label,qty);
    const actions=node("div",undefined,"station-sale-actions");
    const sell=(amount)=>{const r=sellResource(world,type.id,amount);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();};

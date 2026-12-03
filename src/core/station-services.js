@@ -1,7 +1,7 @@
 import {cargoUsed,stopMining} from "./mining.js";
 import {RESOURCE_TYPES,getResourceType} from "../world/resources.js";
 export const DOCK_MARGIN=65,DOCK_MAX_SPEED=30,UNDOCK_MARGIN=85;
-export const RESOURCE_PRICES=Object.freeze({ferrite:8,cobalt:12,silica:16,aetherite:24});
+export const RESOURCE_PRICES=Object.freeze(Object.fromEntries(RESOURCE_TYPES.map(t=>[t.id,t.price])));
 export function createStationState(){return {stationId:null};}
 export function dockedStation(world){return world.stations.find(s=>s.id===world.docking.stationId)||null;}
 export function dockingReadiness(world){
