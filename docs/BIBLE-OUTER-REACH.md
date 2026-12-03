@@ -1,0 +1,147 @@
+# Outer Reach Online — Bible de l’univers et des vaisseaux
+
+Noctiloom Studio — édition 1.0 — 03/12/2026.
+Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
+Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
+
+## 1. Identité et promesse — canon
+
+Outer Reach désigne la frontière spatiale : un univers industriel, immersif et aventurier, où l’on quitte les routes connues pour prospecter, explorer et construire sa flotte. Jeu gratuit sur navigateur, sans cash shop, vue 2D strictement de dessus, pixel art HD, pilotage libre, priorité au mobile portrait sans défilement global. Le nom Online n’implique pas de multijoueur simultané pour la V1.
+
+Le joueur débute avec un petit appareil d’exploration, le Vega, dans les Marches d’Orée. L’ambition est de faire émerger des carrières de prospecteur, explorateur, commerçant, transporteur ou combattant, avec des boucles d’exploration, collecte, transport, commerce, missions et industrie. Aucune profession n’est une classe de personnage définitivement verrouillée. La liberté de changer de vaisseau et de spécialisation structure la progression. Ce dernier principe est un objectif de conception, pas une promesse de mécanisme réseau.
+
+## 2. Atlas initial et réseau — canon
+
+| Région / système | Secteur | ID technique | ORION | Minerais | Gaz prévus |
+|---|---|---|---|---|---|
+| Les Marches d’Orée | Zone d’essai A | oree-a | I — Havre | Ferrite, Cobalt | Hydrogène, Hélium |
+| Les Marches d’Orée | Zone d’essai B | oree-b | III — Brèche | Silice, Aéthérite | Xénon, Gaz éthérique |
+| Les Failles d’Onyx | Frontière d’Onyx | onyx | IV — Rupture | Cobalt, Noctyrite | Hélium, Nébulium |
+| Le Voile de Vesper | Profondeurs de Vesper | vesper | V — Abysse | Silice, Vespérite | Xénon, Umbrium |
+
+Réseau réciproque initial : Orée A ↔ Orée B ↔ Onyx ↔ Vesper. Orée A est le point de départ. Le grade II est défini, mais aucune carte ne lui est affectée actuellement. Les appellations « Zone d’essai A/B » restent des noms de travail du prototype ; aucun renommage imposé ici. Les cartes actuelles sont des secteurs techniques, pas un atlas exhaustif des systèmes ou de la galaxie.
+
+Objets établis : station orbitale, avant-poste industriel, relais scientifique, porte de saut, balise de navigation, structure abandonnée, gisements. Planètes gigantesques, anomalies, épaves, champs d’astéroïdes et routes commerciales font partie de la direction d’univers ; leur histoire et leur implantation définitive restent à écrire. Aucun contrôle territorial par une corporation n’est déduit automatiquement de sa spécialité.
+
+## 3. Protocole ORION — canon
+
+**Observatoire des Risques Interstellaires et de l’Organisation Navigationnelle.**
+Organisme indépendant qui cartographie les systèmes connus et évalue leur dangerosité. Ses données servent aux pilotes, corporations minières, marchands et autorités interstellaires. Devise proposée puis conservée comme élément d’identité : « Connaître le risque. Repousser les frontières. »
+
+| Grade | Nom | Couleur officielle | Signification narrative | Menace |
+|---|---|---|---|---|
+| I | Havre | #43d9a1 | Territoire sous protection, routes sécurisées | Minimale |
+| II | Vigie | #a8d45c | Territoire surveillé, menaces occasionnelles | Faible |
+| III | Brèche | #ffd166 | Territoire contesté, protection limitée | Significative |
+| IV | Rupture | #ff9254 | Territoire hors contrôle, factions agressives | Critique |
+| V | Abysse | #f05c77 | Espace profond non maîtrisé, entités dangereuses | Extrême |
+
+ORION remplace l’ancien indice décimal. Le grade croît avec le risque et le potentiel de ressources rares ; il ne signifie pas que toutes les ressources d’une carte sont rares. Deux minerais maximum par carte ; les grades hostiles peuvent inclure des minerais communs. Chaque contact est anonyme jusqu’au scan ; les portes révèlent alors leur destination. Le HUD affiche le grade romain, son nom et sa couleur. Les paramètres de force, agressivité et probabilité d’élite existent dans les données ; ni protection militaire effective ni combat jouable ne sont à ce stade des faits d’implémentation. Une évolution dynamique du grade lors de conflits ou invasions est une piste future.
+
+## 4. Les quatre corporations fondatrices — canon validé
+
+### Astrion Dynamics — exploration et reconnaissance
+Constructeur d’appareils d’expédition scientifique, de reconnaissance et de navigation en espace profond. Philosophie : comprendre l’inconnu, étendre les cartes, privilégier la précision et la maniabilité.
+- Signature : coques fuselées et épurées, panneaux blancs et graphite, verrières cyan, antennes et instruments scientifiques intégrés sans fragiliser la silhouette.
+- Palette de référence : #D8E6EC, #263849, #459AB8, #60E1FF.
+- Devise : « Au-delà des frontières connues. »
+- Catalogue : Vega (S), Kepler (M), Pulsar (L), Odyssey (XL).
+
+### Karvex Industries — minage et extraction
+Géant industriel qui conçoit des appareils robustes pour exploiter les environnements difficiles. Philosophie : fiabilité mécanique, capacité d’extraction et résistance aux contraintes du terrain.
+- Signature : blindages ocre, châssis industriels lisibles, mécanique apparente maîtrisée, bras d’extraction et propulseurs massifs. Pas d’accumulation caricaturale de machines.
+- Palette : #D6A442, #5E6269, #282D35, #F4D084.
+- Devise : « La matière devient puissance. »
+- Catalogue : Bore (S), Stratum (M), Mantle (L), Titanis (XL).
+
+### Meridian Logistics — transport et commerce
+Corporation spécialisée dans l’approvisionnement des colonies, stations et infrastructures interstellaires. Philosophie : fiabilité des convois, optimisation des volumes, liaisons entre les mondes.
+- Signature : architecture modulaire, volumes de fret intégrés, coques vert pétrole et acier, silhouettes allongées et structures porteuses cohérentes.
+- Palette : #386C64, #A1B5B0, #34434B, #C6D9C9.
+- Devise : « Relier les mondes. »
+- Catalogue : Relay (S), Transit (M), Caravan (L), Monolith (XL).
+
+### Vanth Defense Systems — combat et sécurité
+Constructeur militaire indépendant, fournisseur des forces de défense et des compagnies de sécurité privées. Philosophie : maîtrise tactique, protection et intégration des systèmes d’armes.
+- Signature : blindages anguleux, graphite sombre, accents bordeaux, armements intégrés à la coque. Silhouettes militaires crédibles, pas de démesure décorative.
+- Palette : #30343F, #727C89, #8B3344, #D76A76.
+- Devise : « La supériorité par la maîtrise. »
+- Catalogue : Raven (S), Spectre (M), Nemesis (L), Oblivion (XL).
+
+Les corporations sont des constructeurs spécialisés ; leurs fondateurs, sièges, dates de création, alliances, dirigeants et conflits ne sont pas encore définis. Ne pas les confondre avec des factions politiques ou ennemies sans validation narrative.
+
+## 5. Registre officiel des seize coques — canon validé
+
+| Taille | Astrion Dynamics | Karvex Industries | Meridian Logistics | Vanth Defense Systems |
+|---|---|---|---|---|
+| S | Vega | Bore | Relay | Raven |
+| M | Kepler | Stratum | Transit | Spectre |
+| L | Pulsar | Mantle | Caravan | Nemesis |
+| XL | Odyssey | Titanis | Monolith | Oblivion |
+
+Chaque corporation possède exactement quatre modèles de lancement, un par taille dans l’ordre S, M, L, XL. Le Vega (Astrion, exploration S) est le seul appareil gratuit initial. Les quinze autres sont fabriqués à partir des ressources du jeu. Vaisseaux et modules ne doivent pas être acquis par achat direct en crédits dans le système industriel cible. Plus une coque est grande, plus sa fabrication coûte en ressources ; le choix de spécialité doit rester pertinent à chaque taille. L’ancienne nomenclature Pionniers/Foreurs/Convoyeurs/Égides et les noms Luciole, Sextant, etc., sont abandonnés au profit de ce registre.
+
+Correspondance du prototype 0.14.0 : pathfinder/Éclaireur → rôle du Vega ; prospector/Prospecteur → rôle du Bore ; hauler/Cargo → rôle du Relay ; interceptor/Intercepteur → rôle du Raven. Il s’agit d’une correspondance conceptuelle, pas d’une migration effectuée ni d’une validation des anciens sprites comme assets finaux. Les douze autres coques ne sont pas encore implémentées.
+
+## 6. Direction artistique des vaisseaux — canon
+
+- Quatre identités industrielles nettement reconnaissables par la silhouette, les volumes, la couleur, le langage de construction.
+- Pixel art HD strictement top-down, transparence, proportions crédibles, éclairage homogène, lecture immédiate à taille de jeu sur mobile. Éviter la bouillie de pixels, le bruit, les détails minuscules, les néons excessifs et les silhouettes grotesques.
+- Chaque coque doit être un dessin original ; aucune simple recoloration ou mise à l’échelle d’une autre coque. Les XL sont de véritables architectures spécifiques.
+- Production : quatre planches (une par constructeur) montrant les quatre tailles à échelle cohérente, validation graphique, puis seize sprites individuels et leurs orientations.
+- Cibles natives proposées pour validation technique : S 64×64, M 96×96, L 128×128, XL 192×192 px ; seize orientations, effets de propulsion et lumières séparés. Les dimensions et l’échelle affichée seront contrôlées dans le moteur, sans prétendre que des assets existent déjà. Tester les petites tailles avant de figer les exports.
+- Préserver la référence maîtresse et le kit UI existants ; les palettes des constructeurs ne remplacent pas la palette générale de l’interface.
+
+## 7. Ressources et économie volumique — canon
+
+| Rareté | Minerai | Volume par unité (m³) | Prix de vente actuel (CR/u) | Gaz homologue | Volume du gaz (m³/u) |
+|---|---|---:|---:|---|---:|
+| Commun | Ferrite | 0,10 | 8 | Hydrogène | 0,02 |
+| Peu commun | Cobalt | 0,20 | 20 | Hélium | 0,04 |
+| Rare | Silice | 0,30 | 48 | Xénon | 0,06 |
+| Très rare | Aéthérite | 0,40 | 100 | Gaz éthérique | 0,08 |
+| Épique | Noctyrite | 0,60 | 210 | Nébulium | 0,12 |
+| Légendaire | Vespérite | 1,00 | 450 | Umbrium | 0,20 |
+
+Volumes validés en m³, jamais en kg pour la soute. À rareté équivalente, le gaz occupe un cinquième du volume du minerai. Le moteur utilise des centièmes entiers pour éviter les erreurs d’arrondi. Le Vega conserve comme référence initiale 3,00 m³. Les prix de vente actuels restent un équilibrage révisable, et les gaz sont définis mais non collectables à ce stade.
+
+Règles de collecte établies : scan obligatoire, portée de référence 400 unités pour le vaisseau initial, extraction à 95 unités, trois unités par cycle de deux secondes pour l’appareil initial. Le dernier cycle est borné par la place restante. Un astéroïde épuisé réapparaît ailleurs dans son secteur avec stock initial et identification réinitialisée ; distance minimale actuelle 450 unités, positions sûres. Les ressources autorisées de la carte restent inchangées.
+
+## 8. Industrie — décisions validées et conception à détailler
+
+**Décisions validées :** vaisseaux et modules fabriqués grâce aux ressources du jeu : minerais, gaz, données et ressources d’exploration, butin ennemi, etc. Le coût augmente avec la taille. Le Vega est l’unique exception de départ gratuite. Les achats directs actuels du prototype sont temporaires et doivent être remplacés. Aucune boutique d’argent réel.
+
+**Pistes de conception à détailler et valider :**
+- Minerais pour coques et blindages ; gaz pour cellules et composants énergétiques ; données pour électronique et technologies ; butin pour composants récupérés.
+- Raffinage, assemblage, plans de fabrication obtenus par progression, exploration ou missions, stockage en entrepôts, fabrication en station.
+- Familles de modules : propulsion, exploration, extraction, logistique, défense, armement, énergie. Tailles et compatibilités à définir ; puissance et informatique embarquées sont des pistes, non des valeurs fixées.
+- Marché, hangar, entrepôt, raffinerie, industrie et équipement comme services potentiels.
+- Prévoir une première recette réalisable avec le Vega, sans exiger d’ennemis ou gaz encore inaccessibles. Garder les ressources communes utiles aux grandes coques.
+- Capacités proposées (non définitives hors Vega), en m³ S/M/L/XL : Astrion 3/7/15/30 ; Karvex 6/14/32/70 ; Meridian 12/30/75/180 ; Vanth 2/5/10/22. Emplacements proposés 3/5/7/10 ; coefficients indicatifs de coût 1/4/15/50. Ne pas les implémenter comme canon chiffré sans validation d’équilibrage.
+- Progression indicative : S Havre/Vigie, M Vigie/Brèche, L Brèche/Rupture, XL Rupture/Abysse. Pas de recette définitive ni de verrou strict de grade à ce stade.
+
+## 9. Réservoir de lore — pistes narratives, non canon figé
+
+Ces pistes prolongent les identités déjà validées sans attribuer de faits historiques non confirmés.
+- ORION : les rapports de reconnaissance peuvent devenir des entrées de codex, des contrats scientifiques et des avertissements de navigation. Un grade pourrait changer à la suite d’un événement majeur.
+- Marches d’Orée : point d’entrée pour les nouveaux pilotes, apprentissage des routes, du scan et de la prospection ; transition graduelle du Havre vers la Brèche. L’origine du nom et l’histoire de sa colonisation restent ouvertes.
+- Failles d’Onyx : frontière d’exploitation, où le risque industriel et les gisements de Noctyrite motivent des expéditions. Aucun propriétaire politique ou événement historique n’est fixé.
+- Voile de Vesper : espace profond, présence de Vespérite et potentiel d’Umbrium. Mystères scientifiques, structures abandonnées et données perdues possibles ; origine des phénomènes encore à écrire.
+- Corporations : rivalités industrielles, contrats croisés, besoins complémentaires (Astrion cartographie, Karvex extrait, Meridian transporte, Vanth sécurise) offrent des trames de missions sans imposer de guerre ni d’alliance canonique.
+- Structures abandonnées, balises et relais : journaux, signaux, cartes fragmentaires, archives et données récupérables pourront raconter l’univers par l’exploration, sans tout révéler dans le README.
+- Aucun calendrier historique, date de fondation, personnage nommé, gouvernement, espèce extraterrestre ou faction hostile précise n’a été validé. Ne pas inventer rétroactivement ces éléments ; établir un registre chronologique et des fiches de factions quand le studio les aura approuvés.
+
+## 10. Cadre du chantier 14 et continuité
+
+Le prototype 0.14.0 possède quatre coques jouables, un hangar, des modules achetables et un inventaire ; c’est une base technique testée, non le catalogue industriel final. La feuille de route 14 est réorientée avant le chantier 15 : 14.1 bible/catalogue ; 14.2 arbre technologique ; 14.3 planches et sprites ; 14.4 entrepôts et inventaires ; 14.5 raffinage/composants ; 14.6 plans et fabrication ; 14.7 modules/configurations ; 14.8 équilibrage et tests. Ce découpage est une proposition de travail, à ajuster aux dépendances de collecte, exploration et combat.
+
+La documentation ne constitue pas un déploiement. Aucun code, sprite, prix ou recette ne change par ce document. Gaz, collecte de données, butin, raffinage, combat et sauvegarde permanente restent à développer. La carte galactique interactive relève du chantier 15.
+
+## 11. Sources internes et entretien
+
+- [Référentiel général 2.0](REFERENTIEL-OUTER-REACH-2.0.md)
+- [ORION](architecture/REFERENTIEL-ORION.md)
+- [Historique technique du chantier 14](architecture/CHANTIER-14.md)
+- [Catalogue des ressources actuel](../src/world/resources.js), [secteurs actuels](../src/world/sectors.js), [grades ORION](../src/world/orion.js).
+- Référence des décisions : échanges du projet du 03/12/2026 (ORION, économie volumique, quatre corporations et catalogue des seize coques) ; identité de frontière spatiale et pilotage libre établis auparavant. Les propositions historiques non validées restent distinctes du canon.
+- À chaque validation de lore, inscrire le fait, son statut et sa date dans la bible ; préserver les contradictions comme historique seulement et ne pas les réintroduire. README public non-spoil.

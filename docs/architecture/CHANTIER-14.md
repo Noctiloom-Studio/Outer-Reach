@@ -1,4 +1,6 @@
 # Chantier 14 — Vaisseau, équipements et inventaire (0.14.0)
+
+> Historique du prototype technique. Le canon validé ensuite impose quatre constructeurs (Astrion, Karvex, Meridian, Vanth), seize coques S/M/L/XL, Vega gratuit et fabrication des autres coques et modules. Le système d’achat direct est transitoire. Voir [Bible de l’univers et des vaisseaux](../BIBLE-OUTER-REACH.md). Aucun changement de code n’est impliqué par cette note.
 Objectif : remplacer la galerie de démonstration par des vaisseaux utilisables et une économie de progression. Main 0.13.5 reste le socle stable pendant la validation.
 
 | Vaisseau | Prix CR | Soute m³ | Vitesse u/s | Scan u | Unités / 2 s |

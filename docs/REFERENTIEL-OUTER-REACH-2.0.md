@@ -1,6 +1,6 @@
 # Outer Reach Online 2.0 — Référentiel officiel
 
-**Noctiloom Studio — 03/12/2026 — v1.0**  
+**Noctiloom Studio — 03/12/2026 — v1.1**  
 **Chantier 01 : Référentiel**  
 Statut : validé par le responsable du projet le 03/12/2026.
 
@@ -13,6 +13,8 @@ Référence graphique maîtresse : [OUTER-REACH-2.0-REFERENCE.png](../OUTER-REAC
 Ne pas confondre maquette et jeu : aucun élément interactif ne doit être simulé uniquement par une image de fond ; chaque élément d'interface doit avoir sa propre structure et son comportement.
 
 ## 2. Identité du jeu
+
+La [Bible de l’univers et des vaisseaux](BIBLE-OUTER-REACH.md) consolide les décisions narratives, ORION, les corporations, le catalogue des seize coques et l’industrie validée le 03/12/2026. Elle prime sur les nomenclatures provisoires antérieures, sans modifier la référence graphique maîtresse.
 
 - Exploration spatiale : pilotage libre de son vaisseau, observation et exploration des systèmes des Marches d’Orée, découverte de structures, anomalies et ressources.
 - Boucle cible : navigation → scan → extraction/exploration → retour ou interaction avec une station → gestion du vaisseau et de l'inventaire → progression.
@@ -116,7 +118,7 @@ Ne pas créer de dossiers vides, ni répliquer l'image maîtresse dans les asset
 ### Branches et intégration
 
 - Le présent référentiel est archivé sur main, conformément à la feuille de route.
-- Développement sur main selon le workflow de la feuille de route. Ne créer une branche dev qu'en cas de changement de méthode validé par le studio.
+- Workflow validé : développement sur dev, tests automatiques verts, promotion contrôlée sur main, nouveaux tests et publication GitHub Pages. Aucun push forcé.
 - Un chantier = périmètre défini, commits explicites en français, liste des fichiers modifiés et preuves de vérification. Pas de changement hors périmètre sans accord.
 - Les évolutions graphiques importantes sont présentées au studio avant publication. Les modifications jouables sont vérifiées avant intégration sur main ; les contrôles automatiques seront mis en place au chantier 03.
 - Ne jamais écraser main par une branche historique ou forcer un push pour masquer un problème. Préférer des corrections ciblées, une revue de diff et une promotion traçable.
@@ -140,7 +142,7 @@ Ne pas créer de dossiers vides, ni répliquer l'image maîtresse dans les asset
 | 11 | Navigation spatiale | Déplacement, caméra et commandes fiables |
 | 12 | Scan et extraction | Boucle de détection et collecte testable |
 | 13 | Stations | Interactions et services de stations |
-| 14 | Vaisseau et inventaire | Gestion et fenêtres fonctionnelles |
+| 14 | Vaisseau, inventaire et industrie | 16 coques de 4 corporations, fabrication des coques et modules ; voir la bible pour le périmètre et les dépendances |
 | 15 | Carte et exploration | Carte, secteurs et repères |
 | 16 | Missions et communications | Objectifs et messages fonctionnels |
 | 17 | Combat et survie | Systèmes définis et équilibrés |
