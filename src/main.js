@@ -1,6 +1,8 @@
+import {scanContacts} from "./core/scanner.js";
+import {updateRespawns} from "./world/respawns.js";
 import {dock,undock,stationMessage} from "./core/station-services.js";
 import {createStationPanel} from "./ui/station-panel.js";
-import {scanDeposits,engageMining,stepMining,miningMessage,miningEventText,miningHint} from "./core/mining.js";
+import {engageMining,stepMining,miningMessage,miningEventText,miningHint} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
 import {createWorld,step,advance} from "./core/simulation.js";
 import {createInput} from "./input/controller.js";
@@ -13,7 +15,7 @@ const enabled=()=>started&&!paused&&!document.hidden&&!world.docking.stationId;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
-function requestScan(){if(!enabled())return;const r=scanDeposits(world);hudState.scanSerial++;status.textContent=r.found?r.found+" gisement(s) détecté(s) · "+r.newly+" nouveau(x)":"Aucun gisement à portée";}
+function requestScan(){if(!enabled())return;const r=scanContacts(world);hudState.scanSerial++;status.textContent=r.found?r.found+" contact(s) identifié(s) · "+r.deposits+" gisement(s)":"Aucun contact à portée";}
 function requestMine(){if(!enabled())return;const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
 const stationPanel=createStationPanel(world,requestUndock);
 function requestDock(){
@@ -27,7 +29,7 @@ function requestJump(){
  if(!enabled())return;
  const result=travel(world);
  if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();}
- else document.querySelector("#status").textContent=result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
+ else document.querySelector("#status").textContent=result.reason==="scan"?"Scannez les contacts avant de sauter":result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
 }
 const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine,requestDock);
 window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine,c:requestDock}[key];if(action){event.preventDefault();action();}}});
@@ -36,5 +38,5 @@ for(const el of overlays)el.inert=true;
 document.querySelector("#play").addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();});
 let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();});
-function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);});else clock.accumulator=0;if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
+function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);});else clock.accumulator=0;if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

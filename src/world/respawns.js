@@ -1,0 +1,23 @@
+// Replacement deposits retain the resource distribution, not the discovery.
+export const RESPAWN_CLEARANCE=100,RESPAWN_MIN_DISTANCE=450,RESPAWN_EDGE=120;
+export function isRespawnSafe(world,d,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<RESPAWN_EDGE||y<RESPAWN_EDGE||x>world.width-RESPAWN_EDGE||y>world.height-RESPAWN_EDGE)return false;
+ if(Math.hypot(x-world.player.x,y-world.player.y)<RESPAWN_MIN_DISTANCE||Math.hypot(x-d.x,y-d.y)<RESPAWN_MIN_DISTANCE)return false;
+ for(const o of [...world.rocks,...world.stations,...world.structures]){
+  if(o===d)continue;
+  if(Math.hypot(x-o.x,y-o.y)<d.r+(o.r??o.size/2)+RESPAWN_CLEARANCE)return false;
+  if(o.type==="jump-gate"&&Math.hypot(x-o.x-110,y-o.y)<d.r+RESPAWN_CLEARANCE)return false;
+ }
+ return true;
+}
+export function respawnDeposit(world,d,random=Math.random){
+ if(d.remaining!==0||world.mining.targetId===d.id)return false;
+ const place=(x,y)=>{if(!isRespawnSafe(world,d,x,y))return false;Object.assign(d,{x,y,remaining:d.initial,scanned:false,generation:(d.generation||0)+1});return true;};
+ for(let i=0;i<32;i++){const x=Math.round(RESPAWN_EDGE+random()*(world.width-2*RESPAWN_EDGE)),y=Math.round(RESPAWN_EDGE+random()*(world.height-2*RESPAWN_EDGE));if(place(x,y))return true;}
+ // Deterministic fallback guarantees a bounded search even with unlucky RNG.
+ for(let y=RESPAWN_EDGE;y<=world.height-RESPAWN_EDGE;y+=120)for(let x=RESPAWN_EDGE;x<=world.width-RESPAWN_EDGE;x+=120)if(place(x,y))return true;
+ return false;
+}
+export function updateRespawns(world,random=Math.random){
+ let count=0;for(const d of world.rocks)if(respawnDeposit(world,d,random))count++;return count;
+}

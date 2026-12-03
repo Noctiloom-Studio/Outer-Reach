@@ -9,6 +9,7 @@ export function dockingReadiness(world){
  const p=world.player;let station=null,distance=Infinity;
  for(const s of world.stations){const d=Math.hypot(s.x-p.x,s.y-p.y)-s.size/2;if(d<distance){station=s;distance=d;}}
  if(!station||distance>DOCK_MARGIN)return {ok:false,reason:"distance",station,distance};
+ if(!station.scanned)return {ok:false,reason:"scan",station,distance};
  if(!Number.isFinite(Math.hypot(p.vx,p.vy))||Math.hypot(p.vx,p.vy)>DOCK_MAX_SPEED)return {ok:false,reason:"speed",station,distance};
  return {ok:true,reason:"ready",station,distance};
 }
@@ -44,4 +45,4 @@ export function sellAll(world){
  for(const q of quotes)cargo.items[q.id]-=q.amount;
  world.player.credits=balance;return {ok:true,amount,value};
 }
-export function stationMessage(reason){return ({distance:"Approchez d’une station",speed:"Ralentissez pour amarrer",docked:"Déjà amarré","not-docked":"Amarrage nécessaire",empty:"Soute vide",quantity:"Quantité indisponible",overflow:"Solde maximal atteint"})[reason]||"Service indisponible";}
+export function stationMessage(reason){return ({scan:"Scannez les contacts avant d’amarrer",distance:"Approchez d’une station",speed:"Ralentissez pour amarrer",docked:"Déjà amarré","not-docked":"Amarrage nécessaire",empty:"Soute vide",quantity:"Quantité indisponible",overflow:"Solde maximal atteint"})[reason]||"Service indisponible";}

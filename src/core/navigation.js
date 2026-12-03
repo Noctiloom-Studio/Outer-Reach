@@ -10,6 +10,7 @@ export function jumpReadiness(world){
  const {gate,distance}=nearestGate(world),speed=Math.hypot(world.player.vx,world.player.vy);
  if(!gate||!getSector(gate.destination)||gate.destination===world.sectorId)return {ok:false,reason:"unavailable",gate,distance};
  if(distance>JUMP_RANGE)return {ok:false,reason:"distance",gate,distance};
+ if(!gate.scanned)return {ok:false,reason:"scan",gate,distance};
  if(!Number.isFinite(speed)||speed>JUMP_MAX_SPEED)return {ok:false,reason:"speed",gate,distance};
  return {ok:true,reason:"ready",gate,distance};
 }
