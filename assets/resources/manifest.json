@@ -1,0 +1,79 @@
+{
+  "version": "0.8.0",
+  "source": "pixel art raster procédural transparent, vue de dessus, palette indexée",
+  "assets": [
+    {
+      "id": "ferrite",
+      "path": "assets/resources/deposits/ferrite.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "4a450d07d3a8f8db275f1cf6b5697ca916aebed8"
+    },
+    {
+      "id": "ferrite",
+      "path": "assets/resources/icons/ferrite.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "8cffb477175ff93bc295a6114824ae65b192087d"
+    },
+    {
+      "id": "cobalt",
+      "path": "assets/resources/deposits/cobalt.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "7c544e31d0f003beab9191e8f3c836895c341760"
+    },
+    {
+      "id": "cobalt",
+      "path": "assets/resources/icons/cobalt.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "86c2fe32404ab2da4ff7ba6b63dcac3bde34c322"
+    },
+    {
+      "id": "silica",
+      "path": "assets/resources/deposits/silica.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "e394890399e8dbc7dfd32afecf4a95d929c08097"
+    },
+    {
+      "id": "silica",
+      "path": "assets/resources/icons/silica.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "0dec407f0a086089fb0cba7473f5ebf91da49fd7"
+    },
+    {
+      "id": "aetherite",
+      "path": "assets/resources/deposits/aetherite.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "351097e9e37a31cc0e84596ae7f4256df8160cdb"
+    },
+    {
+      "id": "aetherite",
+      "path": "assets/resources/icons/aetherite.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "90aace397fa3c0e50b2e1196b1f4e1a5106e241f"
+    }
+  ],
+  "validation": "noms, rendu et DA à valider"
+}

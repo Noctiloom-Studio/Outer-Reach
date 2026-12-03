@@ -2,24 +2,26 @@ import {cameraFor} from "../core/simulation.js";
 import {createEnvironment} from "./environment.js";
 import {createStationRenderer} from "./stations.js";
 import {createShipRenderer} from "./ships.js";
-// Geometric placeholder sprites: not final art. World units remain independent of CSS and DPR.
+import {createResourceRenderer} from "./resources.js";
+import {getResourceType} from "../world/resources.js";
+// World units remain independent of CSS and DPR.
 export function createRenderer(canvas,world,hudState){
  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Canvas 2D indisponible");
- let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas);
+ let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world);
  function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
-  for(const r of world.rocks){ctx.save();ctx.translate(Math.round(r.x),Math.round(r.y));ctx.fillStyle="#354358";ctx.strokeStyle="#72869a";ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,b=r.r*(i%2?.83:1);const x=Math.round(Math.cos(a)*b),y=Math.round(Math.sin(a)*b);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#1e2d40";ctx.fillRect(-r.r/3,-r.r/4,r.r/3,r.r/3);ctx.restore();}
+  const visibleDeposits=resources.draw(ctx,c,width,height);
   const visibleStations=stations.draw(ctx,c,width,height);
   const p=world.player;ships.draw(ctx,p);
   if(hudState.markers){
     const corners=(x,y,r)=>{ctx.beginPath();for(const sx of [-1,1])for(const sy of [-1,1]){ctx.moveTo(x+sx*(r-8),y+sy*r);ctx.lineTo(x+sx*r,y+sy*r);ctx.lineTo(x+sx*r,y+sy*(r-8));}ctx.stroke();};
     ctx.strokeStyle="#60E1FF";ctx.lineWidth=1;ctx.globalAlpha=.75;corners(p.x,p.y,24);
     ctx.strokeStyle="#FFCA5C";ctx.font="11px system-ui";ctx.fillStyle="#FFCA5C";for(const st of visibleStations){const r=st.size/2+3;corners(st.x,st.y,r);ctx.textAlign="center";ctx.fillText(st.label,st.x,st.y-r-5);}ctx.textAlign="start";
-    ctx.strokeStyle="#60E1FF";ctx.fillStyle="#9DB5C8";for(const r of world.rocks){if(Math.hypot(r.x-p.x,r.y-p.y)<300){corners(r.x,r.y,r.r+6);ctx.fillText("Astéroïde",r.x-r.r,r.y-r.r-10);}}
+    for(const r of visibleDeposits){if(Math.hypot(r.x-p.x,r.y-p.y)<300){const type=getResourceType(r.type);ctx.strokeStyle=type?.color||"#60E1FF";ctx.fillStyle=type?.color||"#9DB5C8";corners(r.x,r.y,r.r+6);ctx.textAlign="center";ctx.fillText(type?.label||"Astéroïde",r.x,r.y-r.r-10);}}ctx.textAlign="start";
     ctx.globalAlpha=1;
   }
   ctx.restore();

@@ -10,6 +10,10 @@ try{
   await page.waitForFunction(()=>document.querySelector("#world").dataset.environment==="ready");
   await page.waitForFunction(()=>document.querySelector("#world").dataset.stations==="ready"&&Number(document.querySelector("#world").dataset.stationSprites)>0);
   await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.ships==="ready"&&d.shipDrawn==="pathfinder"&&d.shipFrame==="0"&&d.shipPropulsion==="idle";});
+  await page.waitForFunction(()=>document.querySelector("#world").dataset.resources==="ready");
+  const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,4,"Gisements chargés");
+  assert.equal(await page.locator("[data-rock]").count(),4);
+  const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,[[32,32],[32,32],[32,32],[32,32]]);
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
   assert.equal(await page.locator("[data-station]").count(),3);
   const stationAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).length);assert.equal(stationAssets,3,"Sprites de station chargés");
