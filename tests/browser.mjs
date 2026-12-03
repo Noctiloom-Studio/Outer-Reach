@@ -16,9 +16,9 @@ try{
   const structureAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/structures/")&&e.name.endsWith(".png")).length);assert.equal(structureAssets,3,"Structures chargées");
   assert.equal(await page.locator("[data-structure]").count(),3);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),3);
   assert.equal(await page.locator(".unknown-blip").count(),10);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
-  const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,4,"Gisements chargés");
+  const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,6,"Gisements chargés");
   assert.equal(await page.locator("[data-rock]").count(),4);
-  const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,[[32,32],[32,32],[32,32],[32,32]]);
+  const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite","noctyrite","vesperite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,Array.from({length:6},()=>[32,32]));
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
   assert.equal(await page.locator("[data-station]").count(),3);
   const stationAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).length);assert.equal(stationAssets,3,"Sprites de station chargés");
@@ -49,7 +49,7 @@ try{
  assert.equal(await jump.isVisible(),false);await navPage.keyboard.press("e");assert.equal(await navPage.locator("#status").textContent(),"Approchez-vous de la porte");
  await navPage.locator('[data-action="scan"]').tap();await navPage.keyboard.down("ArrowRight");await navPage.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)>=1360);await navPage.keyboard.up("ArrowRight");await jump.waitFor({state:"visible"});await navPage.waitForFunction(()=>!document.querySelector('[data-action="jump"]').disabled);
  await jump.tap();await navPage.waitForFunction(()=>document.querySelector("#world").dataset.sector==="oree-b");
- assert.equal(await navPage.locator("#sector-name").textContent(),"Zone d’essai B");assert.equal(await jump.isVisible(),false);
+ assert.equal(await navPage.locator("#sector-name").textContent(),"Zone d’essai B");assert.equal(await navPage.locator("#sector-security").textContent(),"Séc. 0,3");assert.equal(await jump.isVisible(),false);
  await navPage.keyboard.press("e");assert.equal(await navPage.locator("#status").textContent(),"Approchez-vous de la porte");
  await navPage.locator('[data-action="scan"]').tap();await navPage.keyboard.down("ArrowLeft");await navPage.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=745);await navPage.keyboard.up("ArrowLeft");await navPage.waitForFunction(()=>!document.querySelector('[data-action="jump"]').disabled&&!document.querySelector('[data-action="jump"]').hidden);
  await navPage.keyboard.press("e");await navPage.waitForFunction(()=>document.querySelector("#world").dataset.sector==="oree-a");assert.equal(await navPage.locator("#sector-name").textContent(),"Zone d’essai A");
@@ -63,9 +63,9 @@ try{
  await mp.keyboard.down("ArrowUp");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerY)<=1635);await mp.keyboard.up("ArrowUp");
  const mine=mp.locator('[data-action="mine"]');await mp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");
- await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)>=15);
+ await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)>=30);
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle");
- await mp.locator('[data-window="inventory"]').tap();assert.equal(await mp.locator('[data-resource="ferrite"]').textContent(),"3");assert.match(await mp.locator("#panel-body").textContent(),/15 \/ 150 kg/);
+ await mp.locator('[data-window="inventory"]').tap();assert.equal(await mp.locator('[data-resource="ferrite"]').textContent(),"3");assert.match(await mp.locator("#panel-body").textContent(),/0,30 \/ 3,00 m³/);
  assert.equal(await mp.locator('[data-vital="cargo"] progress').evaluate(e=>e.value),10);
  await mp.locator("#panel-close").tap();await mp.waitForFunction(()=>!document.querySelector("#panel").open&&document.querySelector("#world").dataset.effects==="active");
  // Return to the industrial station, dock and sell the actual mined cargo.
@@ -73,7 +73,7 @@ try{
  await mp.locator('[data-action="scan"]').tap();await mp.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");
  await mp.locator('[data-action="dock"]').tap();await mp.waitForFunction(()=>document.querySelector("#station-panel").open);
  assert.match(await mp.locator("#station-title").textContent(),/Avant-poste/);
- await mp.locator('[data-sell-one="ferrite"]').tap();assert.equal(await mp.locator("#station-summary").getAttribute("data-credits"),"8");assert.equal(await mp.locator("#station-summary").getAttribute("data-cargo"),"10");
+ await mp.locator('[data-sell-one="ferrite"]').tap();assert.equal(await mp.locator("#station-summary").getAttribute("data-credits"),"8");assert.equal(await mp.locator("#station-summary").getAttribute("data-cargo"),"20");
  await mp.locator("#station-sell-all").tap();assert.equal(await mp.locator("#station-summary").getAttribute("data-credits"),"24");assert.equal(await mp.locator("#station-summary").getAttribute("data-cargo"),"0");assert.equal(await mp.locator("#station-sell-all").isDisabled(),true);
  await mp.keyboard.press("Escape");assert.equal(await mp.locator("#station-panel").evaluate(e=>e.open),true);
  await mp.locator("#station-undock").tap();await mp.waitForFunction(()=>!document.querySelector("#station-panel").open&&document.querySelector("#world").dataset.docked==="");
@@ -88,7 +88,7 @@ try{
  async function steer(dx,dy,axis,limit){const b=await tp.locator("#stick").boundingBox();const x=b.x+b.width*(.5+dx*.32),y=b.y+b.height*(.5+dy*.32);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});try{await tp.waitForFunction(({axis,limit,dx,dy})=>{const n=Number(document.querySelector("#world").dataset[axis]);return (dx<0||dy<0)?n<=limit:n>=limit;},{axis,limit,dx,dy},{timeout:10000});}finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}}
  await steer(-1,0,"playerX",1035);await steer(0,-1,"playerY",1635);await tm.tap();assert.match(await tp.locator("#status").textContent(),/Scannez/);assert.equal(await tp.locator("#world").getAttribute("data-cargo"),"0");await tp.locator('[data-action="scan"]').tap();
  await tp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
- await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");await tp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===90,{},{timeout:25000});await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle"&&document.querySelector('[data-rock="0"]').dataset.generation==="1");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("title"),"Contact inconnu");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("data-identified"),"false");
+ await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");await tp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===180,{},{timeout:25000});await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle"&&document.querySelector('[data-rock="0"]').dataset.generation==="1");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("title"),"Contact inconnu");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("data-identified"),"false");
  await tp.locator('[data-window="inventory"]').tap();assert.equal(await tp.locator('[data-resource="ferrite"]').textContent(),"18");
  assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan obligatoire, minage tactile et réapparition OK");
 }finally{if(browser)await browser.close();server.kill();}

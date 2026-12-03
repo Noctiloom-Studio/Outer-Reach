@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.13.4",
   "source": "pixel art raster procédural transparent, vue de dessus, palette indexée",
   "assets": [
     {
@@ -73,7 +73,43 @@
       "role": "icon",
       "bytes": 1196,
       "sha": "90aace397fa3c0e50b2e1196b1f4e1a5106e241f"
+    },
+    {
+      "id": "noctyrite",
+      "path": "assets/resources/deposits/noctyrite.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "a2a9c81524fecd0b0319e06f1f3802f9582dd1b2"
+    },
+    {
+      "id": "vesperite",
+      "path": "assets/resources/deposits/vesperite.png",
+      "width": 96,
+      "height": 96,
+      "role": "deposit",
+      "bytes": 9452,
+      "sha": "f22b1e185415fde73fcdead64b68a28195fdb8a6"
+    },
+    {
+      "id": "noctyrite",
+      "path": "assets/resources/icons/noctyrite.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "b26e20450f612bbe47cca10b29b82f8bcb8076c2"
+    },
+    {
+      "id": "vesperite",
+      "path": "assets/resources/icons/vesperite.png",
+      "width": 32,
+      "height": 32,
+      "role": "icon",
+      "bytes": 1196,
+      "sha": "92f9e5b81f0e588da90f313bd05accfad93bff06"
     }
   ],
-  "validation": "noms, rendu et DA à valider"
+  "validation": "nouvelles palettes à valider sur matériel réel"
 }
