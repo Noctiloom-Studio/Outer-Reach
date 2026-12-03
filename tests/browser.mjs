@@ -67,7 +67,7 @@ try{
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle");
  await mp.locator('[data-window="inventory"]').tap();assert.equal(await mp.locator('[data-resource="ferrite"]').textContent(),"3");
  assert.equal(await mp.locator('[data-vital="cargo"] progress').evaluate(e=>e.value),10);
- await mp.locator("#panel-close").tap();await mp.waitForFunction(()=>!document.querySelector("#panel").open);
+ await mp.locator("#panel-close").tap();await mp.waitForFunction(()=>!document.querySelector("#panel").open&&document.querySelector("#world").dataset.effects==="active");
  // Return to the industrial station, dock and sell the actual mined cargo.
  await mp.keyboard.down("ArrowDown");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerY)>=1850);await mp.keyboard.up("ArrowDown");
  await mp.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");
