@@ -14,6 +14,7 @@ export function jumpReadiness(world){
  return {ok:true,reason:"ready",gate,distance};
 }
 export function travel(world){
+ if(world.docking.stationId)return {ok:false,reason:"docked"};
  const ready=jumpReadiness(world);if(!ready.ok)return ready;
  const target=createSector(ready.gate.destination);
  const entry=target?.structures.find(s=>s.type==="jump-gate"&&s.destination===world.sectorId);

@@ -1,0 +1,30 @@
+import {cargoUsed} from "../core/mining.js";
+import {RESOURCE_TYPES} from "../world/resources.js";
+import {dockedStation,sellResource,sellAll,RESOURCE_PRICES,stationMessage} from "../core/station-services.js";
+function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
+function button(text,action,disabled=false){const b=node("button",text,"oro-button");b.type="button";b.disabled=disabled;b.addEventListener("click",action);return b;}
+export function createStationPanel(world,onUndock){
+ const dialog=document.querySelector("#station-panel"),body=document.querySelector("#station-body"),heading=document.querySelector("#station-title"),summary=document.querySelector("#station-summary"),feedback=document.querySelector("#station-feedback");
+ dialog.addEventListener("cancel",e=>e.preventDefault());
+ document.querySelector("#station-undock").addEventListener("click",onUndock);
+ function refresh(){
+  const station=dockedStation(world);if(!station)return;
+  heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+cargoUsed(cargo)+"/"+cargo.capacity+" u";
+  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();
+  for(const type of RESOURCE_TYPES){
+   const quantity=cargo.items[type.id],row=node("div",undefined,"station-resource"),img=node("img");
+   img.src=new URL("../../assets/resources/icons/"+type.id+".png",import.meta.url).href;img.alt="";img.width=32;img.height=32;
+   const details=node("div",undefined,"station-resource-details"),label=node("strong",type.label),qty=node("small",quantity+" u · "+RESOURCE_PRICES[type.id]+" cr/u");qty.dataset.stationResource=type.id;
+   details.append(label,qty);
+   const actions=node("div",undefined,"station-sale-actions");
+   const sell=(amount)=>{const r=sellResource(world,type.id,amount);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();};
+   const one=button("1 u",()=>sell(1),quantity===0);one.dataset.sellOne=type.id;one.setAttribute("aria-label","Vendre une unité de "+type.label);
+   const all=button("Lot",()=>sell(quantity),quantity===0);all.dataset.sellLot=type.id;all.setAttribute("aria-label","Vendre le lot de "+type.label);
+   actions.append(one,all);row.append(img,details,actions);body.append(row);
+  }
+  const total=RESOURCE_TYPES.reduce((sum,t)=>sum+cargo.items[t.id]*RESOURCE_PRICES[t.id],0);
+  const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
+  all.id="station-sell-all";body.append(all);
+ }
+ return {open(){feedback.textContent="Vendez vos minerais pour libérer la soute.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+}

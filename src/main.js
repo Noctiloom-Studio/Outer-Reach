@@ -1,3 +1,5 @@
+import {dock,undock,stationMessage} from "./core/station-services.js";
+import {createStationPanel} from "./ui/station-panel.js";
 import {scanDeposits,toggleMining,stepMining,miningMessage,miningEventText} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
 import {createWorld,step,advance} from "./core/simulation.js";
@@ -7,20 +9,28 @@ import {createHud} from "./ui/hud.js";
 import {createHudState} from "./ui/hud-model.js";
 const world=createWorld(),hudState=createHudState(),clock={accumulator:0};let started=false,paused=false;
 const canvas=document.querySelector("#world"),launch=document.querySelector("#launch"),controls=document.querySelector("#controls"),nav=document.querySelector("#nav");
-const enabled=()=>started&&!paused&&!document.hidden;
+const enabled=()=>started&&!paused&&!document.hidden&&!world.docking.stationId;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
 function requestScan(){if(!enabled())return;const r=scanDeposits(world);hudState.scanSerial++;status.textContent=r.found?r.found+" gisement(s) détecté(s) · "+r.newly+" nouveau(x)":"Aucun gisement à portée";}
 function requestMine(){if(!enabled())return;const r=toggleMining(world);status.textContent=miningMessage(r.reason==="ready"?"started":r.reason);}
+const stationPanel=createStationPanel(world,requestUndock);
+function requestDock(){
+ if(!enabled())return;const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}
+ miningSerial=world.mining.serial;input.clear();clock.accumulator=0;status.textContent="Amarré : "+r.station.label;stationPanel.open();
+}
+function requestUndock(){
+ const r=undock(world);if(!r.ok)return;stationPanel.close();input.clear();clock.accumulator=0;status.textContent="Départ : "+r.station.label;canvas.focus();
+}
 function requestJump(){
  if(!enabled())return;
  const result=travel(world);
  if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();}
  else document.querySelector("#status").textContent=result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
 }
-const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine);
-window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine}[key];if(action){event.preventDefault();action();}}});
+const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine,requestDock);
+window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine,c:requestDock}[key];if(action){event.preventDefault();action();}}});
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 document.querySelector("#play").addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();});

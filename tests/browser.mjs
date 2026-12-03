@@ -67,5 +67,16 @@ try{
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle");
  await mp.locator('[data-window="inventory"]').tap();assert.equal(await mp.locator('[data-resource="ferrite"]').textContent(),"3");
  assert.equal(await mp.locator('[data-vital="cargo"] progress').evaluate(e=>e.value),10);
- assert.deepEqual(mineErrors,[]);await mineContext.close();console.log("Scan, extraction et soute OK");
+ await mp.locator("#panel-close").tap();await mp.waitForFunction(()=>!document.querySelector("#panel").open);
+ // Return to the industrial station, dock and sell the actual mined cargo.
+ await mp.keyboard.down("ArrowDown");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerY)>=1850);await mp.keyboard.up("ArrowDown");
+ await mp.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");
+ await mp.locator('[data-action="dock"]').tap();await mp.waitForFunction(()=>document.querySelector("#station-panel").open);
+ assert.match(await mp.locator("#station-title").textContent(),/Avant-poste/);
+ await mp.locator('[data-sell-one="ferrite"]').tap();assert.equal(await mp.locator("#station-summary").getAttribute("data-credits"),"8");assert.equal(await mp.locator("#station-summary").getAttribute("data-cargo"),"2");
+ await mp.locator("#station-sell-all").tap();assert.equal(await mp.locator("#station-summary").getAttribute("data-credits"),"24");assert.equal(await mp.locator("#station-summary").getAttribute("data-cargo"),"0");assert.equal(await mp.locator("#station-sell-all").isDisabled(),true);
+ await mp.keyboard.press("Escape");assert.equal(await mp.locator("#station-panel").evaluate(e=>e.open),true);
+ await mp.locator("#station-undock").tap();await mp.waitForFunction(()=>!document.querySelector("#station-panel").open&&document.querySelector("#world").dataset.docked==="");
+ assert.equal(await mp.locator("#world").getAttribute("data-credits"),"24");assert.equal(await mp.locator('[data-vital="cargo"] progress').evaluate(e=>e.value),0);
+ assert.deepEqual(mineErrors,[]);await mineContext.close();console.log("Scan, extraction, amarrage, vente et désamarrage OK");
 }finally{if(browser)await browser.close();server.kill();}

@@ -5,8 +5,9 @@ export function cargoUsed(cargo){return Object.values(cargo.items).reduce((sum,n
 export function createMining(){return {targetId:null,progress:0,event:null,serial:0};}
 function notify(world,kind,amount=0,type=null){world.mining.event={kind,amount,type};world.mining.serial++;}
 export function stopMining(world,reason="stopped"){if(!world.mining.targetId)return false;world.mining.targetId=null;world.mining.progress=0;notify(world,reason);return true;}
-export function scanDeposits(world){let found=0,newly=0;for(const d of world.rocks){if(Math.hypot(d.x-world.player.x,d.y-world.player.y)<=SCAN_RADIUS){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
+export function scanDeposits(world){if(world.docking.stationId)return {found:0,newly:0};let found=0,newly=0;for(const d of world.rocks){if(Math.hypot(d.x-world.player.x,d.y-world.player.y)<=SCAN_RADIUS){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
 export function miningReadiness(world,id=null){
+ if(world.docking.stationId)return {ok:false,reason:"docked",target:null,distance:Infinity};
  const p=world.player,candidates=world.rocks.filter(d=>d.scanned&&d.remaining>0&&(!id||d.id===id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id));
  const target=candidates[0]||null,distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
  const result={target,distance};
@@ -32,5 +33,5 @@ export function stepMining(world,dt,input={x:0,y:0}){
  cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
  if(d.remaining===0||cargoUsed(cargo)>=cargo.capacity)m.targetId=null;
 }
-export function miningMessage(reason){return ({scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
+export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
 export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){const target=world.mining.targetId;return "+"+e.amount+" "+getResourceType(e.type).label+(cargoUsed(world.player.cargo)>=world.player.cargo.capacity?" · Soute pleine":!target?" · Gisement épuisé":"");}return miningMessage(e.kind);}

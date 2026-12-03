@@ -15,7 +15,7 @@
 <div id="status" role="status">Prototype de navigation</div>
  <aside id="mission" class="oro-panel"><button id="mission-toggle" type="button" aria-expanded="true" aria-controls="mission-content"><span>OBJECTIF D’ESSAI</span><span id="mission-chevron" aria-hidden="true">−</span></button><div id="mission-content"><strong>Pilotage libre</strong><div class="mission-line"><span id="flight-check" aria-hidden="true">□</span><span id="flight-objective">Tester les commandes</span></div><small>Mission de démonstration</small></div></aside>
  <div id="actions" aria-label="Commandes contextuelles">
- <button class="context-action" data-action="dock" type="button" aria-disabled="true" title="Amarrage non disponible dans ce prototype"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
+ <button class="context-action" data-action="dock" type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
  <button class="context-action" data-action="jump" type="button" hidden disabled title="Approchez-vous de la porte"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/gate.svg" alt=""></span><span>Sauter</span></button>
  <button class="context-action" data-action="scan" type="button" title="Scanner les gisements à 400 u (R)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
  <button class="context-action" data-action="mine" type="button" aria-disabled="true" aria-pressed="false" title="Scanner puis approcher (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
@@ -29,5 +29,10 @@
 <button class="oro-tab" type="button" data-window="comms" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/comms.png" alt=""><span>Comms</span></button>
 </nav>
 <dialog id="panel" class="oro-window" aria-labelledby="panel-title"><header><h2 id="panel-title" class="oro-heading"></h2><button id="panel-close" class="oro-button" type="button" aria-label="Fermer">×</button></header><div id="panel-body"></div></dialog>
-<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><small>Prototype technique · v0.12.0</small></div></section>
+<dialog id="station-panel" class="oro-window" aria-labelledby="station-title">
+ <header><h2 class="oro-heading" id="station-title">Station</h2></header>
+ <p id="station-summary"></p><p id="station-feedback" role="status"></p><div id="station-body"></div>
+ <button id="station-undock" class="oro-button oro-button--primary" type="button">Désamarrer</button>
+</dialog>
+<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><small>Prototype technique · v0.13.0</small></div></section>
 </main><script type="module" src="src/main.js"></script></body></html>
