@@ -1,0 +1,52 @@
+{
+  "version": "0.6.0",
+  "source": "pixel art raster dessiné par code, vue strictement de dessus, PNG indexé transparent",
+  "assets": [
+    {
+      "id": "orbital-hub",
+      "path": "assets/stations/orbital-hub.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16716,
+      "sha": "0cbd209b0ea5dfd2013783ee4a9673ab4e3f9c78",
+      "worldSize": 128,
+      "label": "Station orbitale",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "industrial-outpost",
+      "path": "assets/stations/industrial-outpost.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16716,
+      "sha": "58710ed61614748c5f7839fa927aadd17fe0be9e",
+      "worldSize": 112,
+      "label": "Avant-poste industriel",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "research-array",
+      "path": "assets/stations/research-array.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 16716,
+      "sha": "f03e73e4f6de71f6d69d62579927fd23aa1afd6d",
+      "worldSize": 112,
+      "label": "Relais scientifique",
+      "alpha": true,
+      "anchor": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "validation": "validation graphique en jeu requise"
+}
