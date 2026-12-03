@@ -1,6 +1,6 @@
 # Outer Reach Online 2.0 — Référentiel officiel
 
-**Noctiloom Studio — 03/12/2026 — v1.1**  
+**Noctiloom Studio — 03/12/2026 — v1.2**  
 **Chantier 01 : Référentiel**  
 Statut : validé par le responsable du projet le 03/12/2026.
 
@@ -41,6 +41,8 @@ La palette exacte, les mesures en pixels, les épaisseurs de bordures, les typog
 Le kit devra comprendre : fonds de panneaux, coins et bordures, boutons (normal, actif, pressé, désactivé), icônes de navigation, jauges, indicateurs, radar, fenêtres, marqueurs et styles de texte. Préférer des composants réutilisables, redimensionnables sans déformer les ornements. Une icône doit rester compréhensible à sa taille réelle ; prévoir un libellé ou un nom accessible.
 
 ### 3.3 Production des assets
+
+La [planche Astrion Dynamics validée](art/ASTRION-DYNAMICS-REFERENCE.md) fixe le niveau qualitatif de la flotte. Le [brief de production des vaisseaux](art/BRIEF-PRODUCTION-VAISSEAUX.md) précise les contraintes de conception, les signatures des trois constructeurs restants et les étapes de validation avant intégration. Ces références complètent l’image maîtresse du jeu sans la remplacer.
 
 1. Définir la fonction de l'asset, sa taille cible, sa perspective et ses états.
 2. Produire un aperçu conforme au kit et à l'image maîtresse.
