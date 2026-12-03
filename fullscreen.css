@@ -1,9 +1,13 @@
-/* Surface de jeu plein écran, sans défilement global. Les panneaux gardent leur défilement interne. */
-html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#080f14}
-html body.outer-interface main,html body.outer-interface main .viewport{width:100%;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh}
-html body.outer-interface #space{display:block;width:100%;height:100%;touch-action:none}
-html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden}
-@media (orientation:portrait) and (max-width:700px){
- html body.outer-interface .mobile-toolbar{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
- html body.outer-interface dialog[open]{overscroll-behavior:contain}
-}
+/* Une seule surface portrait, sans zoom ni étirement du moteur spatial. */
+:root{--flight-width:min(100vw,550px,max(300px,65vh),90vh);--flight-width:min(100vw,550px,max(300px,65dvh),90dvh)}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:relative;isolation:isolate;width:var(--flight-width);height:100vh;height:100dvh;max-width:100%;margin:0 auto;overflow:hidden;box-shadow:0 0 0 1px #344858,0 12px 70px #000b}
+main,main .viewport{position:relative;width:100%;height:100%;min-height:0;overflow:hidden}
+#space{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated;background:#080d16}
+html:fullscreen,html:fullscreen body{overflow:hidden}
+body>dialog{max-width:calc(var(--flight-width) - 16px);max-height:calc(100dvh - 16px)}
+body>dialog:modal{position:fixed;inset:0;margin:auto}
+body>dialog:not(:modal){position:absolute}
+body>.context-menu{position:absolute;max-width:calc(100% - 16px)}
+#install-game{position:absolute!important;right:8px!important;bottom:calc(var(--safe-bottom) + var(--nav-h) + 52px)!important;max-width:calc(100% - 16px)}
+@media(max-height:500px){:root{--nav-h:48px;--readout-h:30px;--controls-h:64px;--safe-top:4px;--safe-bottom:4px;--pad:5px}}

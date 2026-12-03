@@ -16,6 +16,8 @@ Il n'y a pas de zone réservée : chacun peut modifier n'importe quel fichier de
 
 ## Ce dépôt
 
+Le jeu utilise une seule surface portrait centrée sur PC et tablette, plein écran sur téléphone. Aucun habillage historique ne doit être rechargé : archives dans `docs/archives/interface-2026-12-03/`. Les fenêtres et le HUD restent dans le cadre portrait.
+
 Jeu de prospection et de minage spatial en pixel art, publié en **version solo hors ligne** (aucun script Firebase ni module multijoueur chargé ; archives techniques dans `docs/archives/multijoueur/`). Les fonctions en ligne (tchat, amis, échanges) ne doivent pas être rouvertes sans revue de sécurité et de confidentialité. Tests : `npm test`.
 
 ## Coordination avec la plateforme

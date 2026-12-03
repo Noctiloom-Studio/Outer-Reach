@@ -23,3 +23,14 @@ test('solo : aucun import ou activation de services en ligne dans le point d’e
  assert.match(read('app.js'),/localStorage\.getItem\('oree-v01'\)/);
  assert.match(read('app.js'),/localStorage\.setItem\('oree-v01'/);
 });
+
+test('portrait commun : surface centrée, HUD dans le cadre et navigation à cinq entrées',()=>{
+ const css=read('fullscreen.css'),ui=read('interface.js'),hud=read('interface.css');
+ assert.match(css,/--flight-width:min\(100vw,550px,max\(300px,65dvh\),90dvh\)/);
+ assert.match(css,/body\{position:relative;[^}]*width:var\(--flight-width\)[^}]*margin:0 auto/);
+ assert.match(css,/body>dialog\{max-width:calc\(var\(--flight-width\) - 16px\)/);
+ assert.match(hud,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(ui,/toolbarItems=\[\[flight,'vitesse'\],\[map,'saut'\],\[menuButton,'vaisseau'\],\[cargo,'cargaison'\],\[journalButton,'mission'\]\]/);
+ assert.doesNotMatch(read('index.html'),/cockpit-polish\.css/);
+ assert.match(read('context-menu.js'),/x-frame\.left/);
+});

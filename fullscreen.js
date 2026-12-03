@@ -10,6 +10,6 @@ export async function enterFlightFullscreen(doc=document,screenApi=screen){
  return true;
 }
 if(typeof document!=='undefined'&&typeof window!=='undefined'&&window.matchMedia('(pointer:coarse)').matches&&!window.matchMedia('(display-mode:fullscreen)').matches){
- const request=event=>{if(!event.isTrusted||event.target?.closest?.('input,textarea,select'))return;document.removeEventListener('click',request,true);void enterFlightFullscreen();};
+ const request=event=>{if(!event.isTrusted||event.target?.closest?.('input,textarea,select,#install-game,button[style*="99999"]'))return;document.removeEventListener('click',request,true);void enterFlightFullscreen();};
  document.addEventListener('click',request,true);
 }

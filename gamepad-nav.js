@@ -18,7 +18,7 @@ let activateGlyph=GLYPHS.xbox.a,badge=null;
 export function setActivateGlyph(glyph){activateGlyph=glyph;if(badge&&!badge.hidden)renderBadge();}
 function ensureBadge(){if(!badge){badge=document.createElement('div');badge.className='gamepad-badge';badge.hidden=true;document.body.append(badge);}return badge;}
 function renderBadge(){const b=ensureBadge();b.textContent=activateGlyph.label;b.style.color=activateGlyph.color;}
-function positionBadge(el){const b=ensureBadge();renderBadge();const r=el.getBoundingClientRect();b.style.left=Math.round(r.right-4)+'px';b.style.top=Math.round(r.top-4)+'px';b.hidden=false;}
+function positionBadge(el){const b=ensureBadge();renderBadge();const r=el.getBoundingClientRect(),frame=document.body.getBoundingClientRect();b.style.left=Math.round(r.right-frame.left-4)+'px';b.style.top=Math.round(r.top-frame.top-4)+'px';b.hidden=false;}
 function hideBadge(){if(badge)badge.hidden=true;}
 export function createGamepadNav(){
  let current=null;

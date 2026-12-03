@@ -48,14 +48,14 @@ test('tchat : seules les photos de profil en https sont retenues',()=>{
 });
 
 test('UI : aucune police sous 10 px dans la feuille de refonte',()=>{
- const css=source('ui-refresh.css');
+ const css=['style.css','interface.css','ui-refresh.css','fullscreen.css','world-map.css'].map(source).join('\n');
  const small=[...css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map(m=>Number(m[1])).filter(n=>n<10);
  assert.deepEqual(small,[]);
- assert.match(source('index.html'),/cockpit-polish\.css"><link rel="stylesheet" href="ui-refresh\.css">/);
+ assert.match(source('index.html'),/style\.css"><link rel="stylesheet" href="ui-refresh\.css">/);
 });
 
 test('UI : les boutons ne se coupent plus au milieu des mots',()=>{
- assert.match(source('ui-refresh.css'),/html body button\{overflow-wrap:break-word!important;word-break:normal!important/);
+ assert.match(source('style.css'),/html body button\{overflow-wrap:break-word!important;word-break:normal!important/);
 });
 
 test('tchat : les messages n’utilisent pas <header> (hérite du gros cadre des panneaux)',()=>{
