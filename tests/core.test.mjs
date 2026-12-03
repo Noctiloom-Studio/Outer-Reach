@@ -9,3 +9,7 @@ test("pas fixe indépendant du taux de rendu, reprise bornée",()=>{const a=crea
 import {radarPoint,displayPercent,createHudState} from "../src/ui/hud-model.js";
 test("radar : projection, limite et contacts invalides",()=>{const p={x:100,y:100};assert.deepEqual(radarPoint(p,p),{left:50,top:50});assert.deepEqual(radarPoint(p,{x:700,y:100}),{left:92,top:50});assert.equal(radarPoint(p,{x:701,y:100}),null);assert.equal(radarPoint(p,{x:NaN,y:0}),null);});
 test("jauges bornées et état de HUD indépendant",()=>{assert.equal(displayPercent(7,10),70);assert.equal(displayPercent(-1),0);assert.equal(displayPercent(140),100);assert.equal(displayPercent(10,0),0);const a=createHudState(),b=createHudState();a.hull=2;assert.equal(b.hull,100);assert.equal(b.cargo,0);});
+
+import {environmentBlend,tileOffset} from "../src/render/environment-model.js";
+test("environnements : transition continue, bornes et valeurs invalides",()=>{assert.equal(environmentBlend(0,3600).mix,0);assert.equal(environmentBlend(1800,3600).first,"blue-nebula");assert.equal(environmentBlend(3600,3600).mix,1);assert.equal(environmentBlend(1799,3600).mix,1);assert.equal(environmentBlend(1801,3600).mix,0);assert.ok(environmentBlend(1200,3600).mix>0&&environmentBlend(1200,3600).mix<1);assert.equal(environmentBlend(NaN,0).first,"blue-nebula");});
+test("parallaxe : tuilage sans trou et déplacement borné",()=>{assert.equal(tileOffset(1000,.12,768),-120);assert.equal(tileOffset(6400,.12,768),0);assert.equal(tileOffset(-100,.12,768),-756);assert.equal(tileOffset(100,.12,0),0);});

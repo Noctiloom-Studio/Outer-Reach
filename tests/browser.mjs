@@ -7,6 +7,8 @@ try{
  browser=await chromium.launch({headless:true});
  for(const [width,height] of [[320,568],[360,640],[390,844],[430,932],[768,1024],[844,390],[1024,768],[1366,768],[1920,1080]]){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true});const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});await page.goto(base);await page.locator("#play").click();await page.waitForFunction(()=>document.querySelector("#launch").hidden);
+  await page.waitForFunction(()=>document.querySelector("#world").dataset.environment==="ready");
+  const backgroundAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).length);assert.equal(backgroundAssets,4,"Textures chargées");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight),"Débordement "+width+"x"+height);
   const bounds=await page.locator("#game").boundingBox();assert.ok(bounds.width<=width&&bounds.height<=height&&bounds.height>=bounds.width);
   const regions=await page.evaluate(()=>{const ids=["#location","#vitals","#radar","#mission","#actions","#stick",".flight-info","#nav"];const game=document.querySelector("#game").getBoundingClientRect();return ids.map(id=>{const r=document.querySelector(id).getBoundingClientRect();return {id,inside:r.left>=game.left-1&&r.right<=game.right+1&&r.top>=game.top-1&&r.bottom<=game.bottom+1,left:r.left,right:r.right,top:r.top,bottom:r.bottom};});});

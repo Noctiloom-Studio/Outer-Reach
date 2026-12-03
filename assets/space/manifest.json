@@ -1,0 +1,43 @@
+{
+  "version": "0.5.0",
+  "style": "pixel art procédural indexé, sans illustration de gameplay intégrée",
+  "assets": [
+    {
+      "id": "blue-nebula",
+      "path": "assets/space/backgrounds/blue-nebula.png",
+      "width": 192,
+      "height": 192,
+      "size": 37160,
+      "sha": "fe0dafe1cb56f0747c8846d009dec834b9888538",
+      "usage": "texture de nébuleuse périodique, 4x nearest neighbor"
+    },
+    {
+      "id": "violet-nebula",
+      "path": "assets/space/backgrounds/violet-nebula.png",
+      "width": 192,
+      "height": 192,
+      "size": 37160,
+      "sha": "dceaf507bd5f7c0d2f571092d4facb98547917d5",
+      "usage": "texture de nébuleuse périodique, 4x nearest neighbor"
+    },
+    {
+      "id": "teal-nebula",
+      "path": "assets/space/backgrounds/teal-nebula.png",
+      "width": 192,
+      "height": 192,
+      "size": 37160,
+      "sha": "a75ca37297af20eef19cd8cf951e132adca9a326",
+      "usage": "texture de nébuleuse périodique, 4x nearest neighbor"
+    },
+    {
+      "id": "distant-world",
+      "path": "assets/space/backgrounds/distant-world.png",
+      "width": 128,
+      "height": 128,
+      "size": 16652,
+      "sha": "9831108fe8d6f6b8544b768630abe7960048c358",
+      "usage": "astre lointain transparent, décor uniquement"
+    }
+  ],
+  "validation": "aperçu en jeu à valider"
+}
