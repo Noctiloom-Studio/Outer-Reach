@@ -1,5 +1,5 @@
 import {dockingReadiness} from "../core/station-services.js";
-import {cargoUsed,miningReadiness,MINE_CYCLE} from "../core/mining.js";
+import {cargoUsed,miningOpportunity,miningHint,MINE_CYCLE} from "../core/mining.js";
 import {RESOURCE_TYPES,getResourceType} from "../world/resources.js";
 import {jumpReadiness} from "../core/navigation.js";
 import {getSector} from "../world/sectors.js";
@@ -14,7 +14,7 @@ export function createHud(world,state,onPause,onJump,onScan,onMine,onDock){
  rebuildStructureContacts();
  const dock=document.querySelector('[data-action="dock"]'),jump=document.querySelector('[data-action="jump"]'),sectorName=document.querySelector("#sector-name");
  jump.addEventListener("click",onJump);
- const mine=document.querySelector('[data-action="mine"]'),miningLabel=document.querySelector("#mining-label");mine.addEventListener("click",onMine);
+ const mine=document.querySelector('[data-action="mine"]'),miningLabel=document.querySelector("#mining-label"),miningHintEl=document.querySelector("#mining-hint");mine.addEventListener("click",onMine);
  let previousSector=world.sectorId;
  radar.setAttribute("aria-label","Radar : orientation, stations, astéroïdes et structures proches");
  const meterEls=[...document.querySelectorAll("[data-vital]")].map(el=>({key:el.dataset.vital,progress:el.querySelector("progress"),output:el.querySelector("output")}));
@@ -30,7 +30,7 @@ export function createHud(world,state,onPause,onJump,onScan,onMine,onDock){
  return {render(){
  const p=world.player,v=Math.round(Math.hypot(p.vx,p.vy));
  state.cargo=displayPercent(cargoUsed(p.cargo),p.cargo.capacity);
- const mr=miningReadiness(world),mining=!!world.mining.targetId;mine.setAttribute("aria-pressed",String(mining));mine.setAttribute("aria-disabled",String(!mining&&!mr.ok));mine.title=mining?"Arrêter l’extraction":mr.ok?"Miner "+getResourceType(mr.target.type).label:"Scanner puis approcher et ralentir";miningLabel.textContent=mining?"Arrêter":"Miner";
+ const mr=miningOpportunity(world),mining=!!world.mining.targetId;mine.setAttribute("aria-pressed",String(mining));mine.dataset.ready=String(mining||mr.ok);const hint=miningHint(world);mine.title=hint;miningLabel.textContent=mining?"Arrêter":"Miner";if(miningHintEl.textContent!==hint)miningHintEl.textContent=hint;
  const progress=document.querySelector("#mining-progress");progress.hidden=!mining;progress.value=world.mining.progress/MINE_CYCLE;
  if(previousSector!==world.sectorId){previousSector=world.sectorId;rebuildStructureContacts();}
  if(sectorName.textContent!==world.sectorLabel)sectorName.textContent=world.sectorLabel;

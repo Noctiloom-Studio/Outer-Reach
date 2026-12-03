@@ -1,6 +1,6 @@
 import {dock,undock,stationMessage} from "./core/station-services.js";
 import {createStationPanel} from "./ui/station-panel.js";
-import {scanDeposits,toggleMining,stepMining,miningMessage,miningEventText} from "./core/mining.js";
+import {scanDeposits,engageMining,stepMining,miningMessage,miningEventText,miningHint} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
 import {createWorld,step,advance} from "./core/simulation.js";
 import {createInput} from "./input/controller.js";
@@ -14,7 +14,7 @@ const input=createInput(document.querySelector("#stick"),document.querySelector(
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
 function requestScan(){if(!enabled())return;const r=scanDeposits(world);hudState.scanSerial++;status.textContent=r.found?r.found+" gisement(s) détecté(s) · "+r.newly+" nouveau(x)":"Aucun gisement à portée";}
-function requestMine(){if(!enabled())return;const r=toggleMining(world);status.textContent=miningMessage(r.reason==="ready"?"started":r.reason);}
+function requestMine(){if(!enabled())return;const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
 const stationPanel=createStationPanel(world,requestUndock);
 function requestDock(){
  if(!enabled())return;const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}

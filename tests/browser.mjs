@@ -61,7 +61,7 @@ try{
  await mp.locator('[data-action="scan"]').tap();assert.match(await mp.locator("#status").textContent(),/2 gisement/);
  await mp.keyboard.down("ArrowLeft");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=1035);await mp.keyboard.up("ArrowLeft");
  await mp.keyboard.down("ArrowUp");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerY)<=1635);await mp.keyboard.up("ArrowUp");
- const mine=mp.locator('[data-action="mine"]');await mp.waitForFunction(()=>document.querySelector('[data-action="mine"]').getAttribute("aria-disabled")==="false");
+ const mine=mp.locator('[data-action="mine"]');await mp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");
  await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)>=3);
  await mine.tap();await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle");
@@ -79,4 +79,17 @@ try{
  await mp.locator("#station-undock").tap();await mp.waitForFunction(()=>!document.querySelector("#station-panel").open&&document.querySelector("#world").dataset.docked==="");
  assert.equal(await mp.locator("#world").getAttribute("data-credits"),"24");assert.equal(await mp.locator('[data-vital="cargo"] progress').evaluate(e=>e.value),0);
  assert.deepEqual(mineErrors,[]);await mineContext.close();console.log("Scan, extraction, amarrage, vente et désamarrage OK");
+ // Mobile-only interaction: actual touch joystick (CDP), no keyboard or initial scan.
+ const tc=await browser.newContext({viewport:{width:360,height:640},hasTouch:true,isMobile:true,deviceScaleFactor:2});
+ const tp=await tc.newPage(),touchErrors=[];tp.on("pageerror",e=>touchErrors.push(e.message));tp.on("console",m=>{if(m.type()==="error")touchErrors.push(m.text());});
+ await tp.goto(base);await tp.locator("#play").tap();
+ const tm=tp.locator('[data-action="mine"]');await tm.tap();assert.match(await tp.locator("#status").textContent(),/portée 95/);
+ const cdp=await tc.newCDPSession(tp);
+ async function steer(dx,dy,axis,limit){const b=await tp.locator("#stick").boundingBox();const x=b.x+b.width*(.5+dx*.32),y=b.y+b.height*(.5+dy*.32);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});try{await tp.waitForFunction(({axis,limit,dx,dy})=>{const n=Number(document.querySelector("#world").dataset[axis]);return (dx<0||dy<0)?n<=limit:n>=limit;},{axis,limit,dx,dy},{timeout:10000});}finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}}
+ await steer(-1,0,"playerX",1035);await steer(0,-1,"playerY",1635);
+ await tp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
+ await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");await tp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)>=3);
+ await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle");
+ await tp.locator('[data-window="inventory"]').tap();assert.equal(await tp.locator('[data-resource="ferrite"]').textContent(),"3");
+ assert.deepEqual(touchErrors,[]);await tc.close();console.log("Minage tactile sans scan préalable OK");
 }finally{if(browser)await browser.close();server.kill();}

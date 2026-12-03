@@ -35,3 +35,30 @@ export function stepMining(world,dt,input={x:0,y:0}){
 }
 export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
 export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){const target=world.mining.targetId;return "+"+e.amount+" "+getResourceType(e.type).label+(cargoUsed(world.player.cargo)>=world.player.cargo.capacity?" · Soute pleine":!target?" · Gisement épuisé":"");}return miningMessage(e.kind);}
+
+ // Local acquisition: a deliberate Miner press can identify a nearby ore body
+ // and brake the ship. Long-range scans remain independent.
+export function miningOpportunity(world){
+ const p=world.player;
+ if(world.docking.stationId)return {ok:false,reason:"docked",target:null,distance:Infinity};
+ if(cargoUsed(p.cargo)>=p.cargo.capacity)return {ok:false,reason:"full",target:null,distance:Infinity};
+ const target=world.rocks.filter(d=>d.remaining>0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id))[0]||null;
+ const distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
+ return {ok:!!target&&distance<=MINE_RADIUS,reason:!target?"empty":distance>MINE_RADIUS?"distance":"ready",target,distance};
+}
+export function engageMining(world){
+ if(world.mining.targetId)return toggleMining(world);
+ const r=miningOpportunity(world);if(!r.ok)return r;
+ r.target.scanned=true;world.player.vx=0;world.player.vy=0;
+ world.mining.targetId=r.target.id;world.mining.progress=0;notify(world,"started",0,r.target.type);
+ return r;
+}
+export function miningHint(world){
+ if(world.mining.targetId){const d=world.rocks.find(x=>x.id===world.mining.targetId);return d?"Extraction : "+getResourceType(d.type).label+" · "+d.remaining+" u":"Extraction en cours";}
+ const r=miningOpportunity(world);
+ if(r.reason==="distance")return "Gisement à "+Math.ceil(r.distance)+" u · portée "+MINE_RADIUS+" u";
+ if(r.reason==="empty")return "Aucun gisement exploitable";
+ if(r.reason==="full")return "Soute pleine · vendre en station";
+ if(r.reason==="docked")return "Quittez la station pour miner";
+ return r.target.scanned?"Prêt : "+getResourceType(r.target.type).label+" · Miner":"Gisement à portée · Miner";
+}
