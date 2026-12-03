@@ -14,11 +14,11 @@ Ne pas confondre maquette et jeu : aucun élément interactif ne doit être simu
 
 ## 2. Identité du jeu
 
-- Exploration spatiale : piloter son vaisseau, observer et explorer les secteurs, découvrir des structures et des ressources.
+- Exploration spatiale : pilotage libre de son vaisseau, observation et exploration des systèmes des Marches d’Orée, découverte de structures, anomalies et ressources.
 - Boucle cible : navigation → scan → extraction/exploration → retour ou interaction avec une station → gestion du vaisseau et de l'inventaire → progression.
-- Missions, communications, combat et survie complètent progressivement cette boucle selon la feuille de route.
+- Missions de transport, commerce, minage, combat et exploration, communications et survie complètent progressivement cette boucle selon la feuille de route.
 - Les fonctionnalités non encore conçues ne sont pas déclarées jouables ni considérées comme validées.
-- Jeu gratuit sans cash shop, conformément à l'identité du studio. Le nom « Online » ne constitue pas à lui seul une spécification réseau ; multijoueur, serveur et comptes restent à définir si nécessaires.
+- Jeu gratuit sans cash shop, conformément à l'identité du studio. Le nom « Online » ne constitue pas à lui seul une spécification réseau ; le multijoueur simultané est exclu du périmètre initial V1 ; serveur et comptes restent à définir si nécessaires.
 
 ## 3. Direction artistique
 
@@ -52,7 +52,7 @@ Utiliser PNG pour les sprites et éléments pixel art transparents ; autoriser d
 ## 4. UI/UX et ergonomie
 
 - Écran de jeu portrait plein écran dans l'espace disponible, sans défilement global de la page. Les listes longues peuvent défiler à l'intérieur de fenêtres dédiées sans déplacer le monde ni le HUD.
-- Mobile prioritaire, tablette et PC adaptés ; pas d'étirement des sprites, du décor ou de l'interface. Sur écran large, adapter l'espace ou cadrer le jeu sans changer son identité.
+- Mobile prioritaire, format portrait conservé sur tablette et PC ; pas d'étirement des sprites, du décor ou de l'interface. Sur écran large, centrer et cadrer le jeu portrait sans modifier son identité.
 - Nom du lieu en haut à gauche, radar en haut à droite, conformément aux principes précédemment retenus. Les positions et proportions détaillées seront vérifiées contre l'image au chantier 04.
 - Le monde reste la surface principale ; ne pas créer un tableau de bord qui remplace l'espace de jeu.
 - Inventaire, craft, arbre de progression et autres fenêtres sont des composants indépendants, affichés au besoin ; fermeture explicite et retour à l'action sans perte d'état.
@@ -116,9 +116,9 @@ Ne pas créer de dossiers vides, ni répliquer l'image maîtresse dans les asset
 ### Branches et intégration
 
 - Le présent référentiel est archivé sur main, conformément à la feuille de route.
-- Proposition à appliquer au chantier 03 : créer dev à partir de main ; main devient la branche stable, dev l'espace d'intégration et de validation.
-- Un chantier = périmètre défini, commits explicites, liste des fichiers modifiés et preuves de vérification. Pas de changement hors périmètre sans accord.
-- Les évolutions graphiques importantes sont présentées au studio avant publication. Les modifications jouables passent d'abord par dev, puis main après validation des contrôles et autorisation de promotion selon le fonctionnement du projet.
+- Développement sur main selon le workflow de la feuille de route. Ne créer une branche dev qu'en cas de changement de méthode validé par le studio.
+- Un chantier = périmètre défini, commits explicites en français, liste des fichiers modifiés et preuves de vérification. Pas de changement hors périmètre sans accord.
+- Les évolutions graphiques importantes sont présentées au studio avant publication. Les modifications jouables sont vérifiées avant intégration sur main ; les contrôles automatiques seront mis en place au chantier 03.
 - Ne jamais écraser main par une branche historique ou forcer un push pour masquer un problème. Préférer des corrections ciblées, une revue de diff et une promotion traçable.
 - Le déploiement public sera défini au chantier 19 ; ne pas confondre fichier commité et jeu déployé.
 
@@ -129,7 +129,7 @@ Ne pas créer de dossiers vides, ni répliquer l'image maîtresse dans les asset
 | 00 | Nettoyage et référence | Image de référence conservée, main nettoyée — terminé |
 | 01 | Référentiel | Charte et procédures archivées ; validation studio |
 | 02 | Kit graphique UI | Composants et états, tokens visuels et planche validée |
-| 03 | Structure du jeu | Architecture, base jouable, branches et tests initiaux |
+| 03 | Structure du jeu | Architecture, base jouable et tests initiaux |
 | 04 | HUD principal | HUD fonctionnel fidèle à l'image sur tous les formats |
 | 05 | Environnements spatiaux | Fonds et éléments de secteurs cohérents |
 | 06 | Stations spatiales | Assets de stations et variantes nécessaires |
