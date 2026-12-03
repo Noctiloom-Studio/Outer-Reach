@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.2 — 03/12/2026.
+Noctiloom Studio — édition 1.3 — 03/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -99,6 +99,10 @@ La planche Astrion Dynamics (Vega, Kepler, Pulsar, Odyssey) est officiellement v
 ### Validation des quatre flottes — 03/12/2026
 
 Les seize concepts sont validés : Astrion 200 %, Karvex 100 %, Meridian 100 % avec réserve sur l’originalité (seconde planche uniquement), Vanth 120 %. Les quatre références sont verrouillées pour la production technique ; aucun redessin sans nouvel accord. Voir le [registre des planches](art/REGISTRE-PLANCHES-VALIDATION.md) pour les sources et les réserves. Les descriptions de fonctionnalités dans les illustrations constituent des pistes, pas des mécaniques ou du lore nouvellement figés. Les sprites définitifs restent à produire.
+
+### Masters individuels approuvés
+
+Les seize visuels individuels sont approuvés pour archivage. Les huit Meridian/Vanth proviennent directement des planches validées. La première planche Astrion demeure maîtresse ; sa fiche harmonisée est acceptée avec réserve de présentation. Voir [registre des masters](art/REGISTRE-MASTERS-VALIDES.md). Transfert binaire encore non confirmé ; aucune modification des sprites jouables.
 
 ## 7. Ressources et économie volumique — canon
 

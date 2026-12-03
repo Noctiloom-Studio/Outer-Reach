@@ -39,3 +39,6 @@ Ces descriptions identifient les formes visibles validées. Elles ne fixent pas 
 Ne pas redessiner ces quatre modèles, modifier leur silhouette, palette, composition architecturale ou logo sans accord du studio. Les déclinaisons techniques doivent rester fidèles à la planche. Les sprites transparents individuels, les 16 orientations, les masques de propulsion, les icônes et les tests en jeu constituent une étape distincte : aucun de ces livrables n’est déclaré terminé par la validation du concept.
 
 Voir [brief de production](BRIEF-PRODUCTION-VAISSEAUX.md) et [bible canonique](../BIBLE-OUTER-REACH.md).
+
+## Fiche harmonisée
+La fiche obtenue par composition directe des coques originales est acceptée avec réserve sur la présentation. Le modèle V1 original conserve son statut de référence maîtresse. Les deux planches régénérées non conformes sont rejetées. Voir [registre des masters](REGISTRE-MASTERS-VALIDES.md).

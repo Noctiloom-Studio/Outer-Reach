@@ -20,3 +20,6 @@ Les trois dernières planches sont conservées dans la conversation ; leurs fich
 
 ## Suite technique
 Conserver les silhouettes validées. Produire les 16 masters individuels transparents et leurs 16 orientations, miniatures, pivots, ancrages d'effets et manifeste. Les flammes, cadres, logos de présentation, textes et fonds ne doivent pas être intégrés aux sprites de coque. Vérifier la lisibilité mobile et adapter le moteur d'atlas. Pas de recoloration ni de redessin non autorisé. Concept validé ne signifie pas asset jouable : 4/4 planches, 16/16 concepts, 0/16 sprites définitifs. Aucun changement de code ni de main dans ce commit documentaire.
+
+## Complément : fiche Astrion harmonisée et masters
+La fiche harmonisée obtenue par composition des quatre coques originales est acceptée ; les tentatives de régénération sont rejetées. La planche Astrion initiale prévaut. Les seize visuels individuels sont approuvés ; voir [registre des masters](REGISTRE-MASTERS-VALIDES.md) pour l'inventaire et l'état réel du transfert binaire.
