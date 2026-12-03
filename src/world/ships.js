@@ -1,0 +1,11 @@
+export const SHIP_TYPES=Object.freeze([{"id":"pathfinder","label":"Éclaireur","role":"Exploration","nozzles":[0],"color":"#60E1FF"},{"id":"prospector","label":"Prospecteur","role":"Extraction","nozzles":[-5,6],"color":"#FFCA5C"},{"id":"hauler","label":"Cargo","role":"Transport","nozzles":[-8,8],"color":"#A6E1BE"},{"id":"interceptor","label":"Intercepteur","role":"Combat","nozzles":[0],"color":"#9B65FF"}].map(s=>Object.freeze({...s,nozzles:Object.freeze(s.nozzles)})));
+export const STARTER_SHIP="pathfinder";
+export const SHIP_FRAME=48,SHIP_DIRECTIONS=16;
+export function getShipType(id){return SHIP_TYPES.find(s=>s.id===id)||SHIP_TYPES[0];}
+export function shipFrame(heading){
+ if(!Number.isFinite(heading))return 0;
+ const index=Math.round((heading%(2*Math.PI))/(2*Math.PI)*SHIP_DIRECTIONS);
+ return ((index%SHIP_DIRECTIONS)+SHIP_DIRECTIONS)%SHIP_DIRECTIONS;
+}
+export function shipFrameRect(heading){const index=shipFrame(heading);return {index,x:index%4*SHIP_FRAME,y:Math.floor(index/4)*SHIP_FRAME,size:SHIP_FRAME};}
+export function propulsionLevel(vx,vy){const speed=Math.hypot(vx,vy);return Number.isFinite(speed)?Math.max(0,Math.min(1,(speed-12)/208)):0;}

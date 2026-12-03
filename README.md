@@ -5,7 +5,7 @@
 Jeu spatial gratuit sur navigateur, en 2D vue de dessus, pensé pour le mobile. Explorez les Marches d’Orée, pilotez votre vaisseau et découvrez un univers qui s’enrichira progressivement.
 
 ## Prototype de développement
-La version actuelle est une fondation technique de pilotage, et non le jeu complet. Les fonds spatiaux bénéficient d’un premier habillage pixel art à parallaxe ; trois silhouettes de stations sont disponibles dans la zone d’essai. Les vaisseaux et astéroïdes restent provisoires.
+La version actuelle est une fondation technique de pilotage, et non le jeu complet. Les fonds spatiaux bénéficient d’un premier habillage pixel art à parallaxe ; trois silhouettes de stations sont disponibles dans la zone d’essai. Le vaisseau de départ possède un sprite orienté et trois autres silhouettes sont disponibles en aperçu. Les astéroïdes restent provisoires.
 
 - **Clavier :** flèches, ZQSD ou WASD.
 - **Tactile :** joystick à l’écran.

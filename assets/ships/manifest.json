@@ -1,0 +1,83 @@
+{
+  "version": "0.7.0",
+  "source": "pixel art raster procédural, orientation nord de base, alpha indexé",
+  "frame": {
+    "width": 48,
+    "height": 48,
+    "columns": 4,
+    "rows": 4,
+    "orientations": 16,
+    "stepDegrees": 22.5,
+    "anchor": [
+      0.5,
+      0.5
+    ]
+  },
+  "assets": [
+    {
+      "id": "pathfinder",
+      "path": "assets/ships/pathfinder-sheet.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 37252,
+      "sha": "eace00d217cb41bdd86646391a4c4c544a50680f"
+    },
+    {
+      "id": "pathfinder",
+      "path": "assets/ships/pathfinder.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 2548,
+      "sha": "8d1c275341beb8e0b7302cb9ac3d3fe90c1be09b"
+    },
+    {
+      "id": "prospector",
+      "path": "assets/ships/prospector-sheet.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 37252,
+      "sha": "be338c7a95fa7fd528c90eeda3de3d4e05b0805d"
+    },
+    {
+      "id": "prospector",
+      "path": "assets/ships/prospector.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 2548,
+      "sha": "8187c8bcfb0a84177412c8c4d5cee6b5c0d3f948"
+    },
+    {
+      "id": "hauler",
+      "path": "assets/ships/hauler-sheet.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 37252,
+      "sha": "42d908075159aeb15ab7f15861e289a9ea1686f5"
+    },
+    {
+      "id": "hauler",
+      "path": "assets/ships/hauler.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 2548,
+      "sha": "8396998725b8fef564c5fc2857a18cd1909f5649"
+    },
+    {
+      "id": "interceptor",
+      "path": "assets/ships/interceptor-sheet.png",
+      "width": 192,
+      "height": 192,
+      "bytes": 37252,
+      "sha": "e11d49e2f8fe261afc9ce4ab81662f936477bdb8"
+    },
+    {
+      "id": "interceptor",
+      "path": "assets/ships/interceptor.png",
+      "width": 48,
+      "height": 48,
+      "bytes": 2548,
+      "sha": "cb3a5b52caf893cf5a40ca452f99c1e65fef4a12"
+    }
+  ],
+  "validation": "validation visuelle humaine requise"
+}
