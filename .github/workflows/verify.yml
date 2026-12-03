@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     concurrency:
@@ -46,6 +47,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Vérifier la disponibilité de l’artefact Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length') || count=0
+            if [ "$count" = "1" ]; then
+              echo "Artefact Pages disponible."
+              exit 0
+            fi
+            echo "Artefact Pages pas encore visible (tentative $attempt/12)."
+            sleep 5
+          done
+          echo "::error::Artefact Pages introuvable après vérification."
+          exit 1
       - name: Publier le jeu
         id: deployment
         uses: actions/deploy-pages@v4
