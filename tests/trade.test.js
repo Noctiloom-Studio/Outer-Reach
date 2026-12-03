@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRADE_LIMITS,emptyOffer,sanitizeOffer,offerTonnage,offerIsEmpty,offerError,receiveError,escrow,refund,settle,alreadySettled,tradeView,offerPairs} from '../trade-model.js';
+import {TRADE_LIMITS,emptyOffer,sanitizeOffer,offerTonnage,offerIsEmpty,offerError,receiveError,escrow,refund,settle,alreadySettled,tradeView,offerPairs} from '../docs/archives/multijoueur/trade-model.js';
 import {total} from '../resources.js';
 
 const ship=(extra={})=>({credits:500,fuel:60,cargoItems:{ferrite:12.5,copper:4},cargo:16.5,stock:{},materials:0,ownedModules:['laser','cargo'],modules:['laser'],...extra});
@@ -91,25 +91,25 @@ test('échange : deux échanges successifs entre les mêmes pilotes (même docum
  assert.equal(alreadySettled(s,second.ref,second.rev),false);
  settle(s,{id:second.ref,rev:second.rev,mine:second.mine,theirs:second.theirs});
  assert.equal(s.credits,520);
- const src=readFileSync(new URL('../trade-ui.js',import.meta.url),'utf8');
+ const src=readFileSync(new URL('../docs/archives/multijoueur/trade-ui.js',import.meta.url),'utf8');
  assert.doesNotMatch(src,/alreadySettled\(ship,v\.id/,'le registre ne doit pas utiliser l’identifiant du document');
  assert.doesNotMatch(src,/escrow\(ship,\{id:v\.id/);
 });
 
-test('échange : branché sur la présence, l’Équipage, le tchat et la sauvegarde',()=>{
+test('solo : les échanges historiques sont isolés du jeu actif, sans toucher à la sauvegarde',()=>{
  const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
- assert.match(read('presence.js'),/portId:state\.portId\?\?null/);
- const social=read('social-ui.js');
+ assert.match(read('docs/archives/multijoueur/presence.js'),/portId:state\.portId\?\?null/);
+ const social=read('docs/archives/multijoueur/social-ui.js');
  assert.match(social,/label:'Échanger'/);assert.match(social,/Proposer un échange/);assert.match(social,/À quai ici/);
  const app=read('app.js');
- assert.match(app,/createTradeUI\(/);assert.match(app,/tradeUI\?\.setUser\(user\)/);assert.match(app,/tradeUI\?\.setPlace\(place\)/);
- assert.match(read('index.html'),/trade\.css/);
+ assert.doesNotMatch(app,/createTradeUI\(|tradeUI\?|createSocialUI\(|createChatUI\(|loadCloudSave\(/);
+ assert.doesNotMatch(read('index.html'),/(?:chat|social|trade)\.css/);
  // Amarrage vaisseau à vaisseau : entrée depuis l'Équipage / la vue, accostage et désamarrage pilotés par la boucle de jeu.
  assert.match(social,/Amarrer et échanger/);assert.match(social,/openMateMenu/);
- assert.match(app,/tradeUI\?\.spaceLink\(\)/);assert.match(app,/moorGuest\(w,w\.teammate\)/);assert.match(app,/unmoorGuest\(w\)/);
+ assert.doesNotMatch(app,/tradeUI\?\.spaceLink|moorGuest\(w|unmoorGuest\(w/);
  assert.match(read('render.js'),/mooringArm\(/);
  // Cap assisté vers le coéquipier (onglet Groupe « Rejoindre », menu du coéquipier).
- assert.match(social,/label:'Rejoindre'/);assert.match(app,/followMate\?joinGoal/);assert.match(app,/mateGoal\(w,w\.teammate,w\.mateElsewhere\)/);assert.match(read('render.js'),/drawCompass\(/);assert.match(app,/onJoinMate:/);
+ assert.match(social,/label:'Rejoindre'/);assert.doesNotMatch(app,/followMate|mateGoal\(|onJoinMate:/);assert.match(read('render.js'),/drawCompass\(/);
  const readme=read('docs/FONCTIONS-EN-LIGNE.md');assert.match(readme,/match \/trades\/\{pairKey\}/);assert.match(readme,/'groupId','portId','lastSeen','avatar'/);
 });
 

@@ -39,7 +39,7 @@ export function createInterface({beforeOpen}) {
  `;document.head.append(touchStyle);
  document.querySelector('.cockpit-journal>summary').textContent='Journal de bord';
  const menu=document.createElement('dialog');menu.id='cockpit-menu';menu.className='management-window cockpit-menu';menu.setAttribute('aria-labelledby','cockpit-menu-title');
- menu.innerHTML='<div class="dialoghead"><div><small>OUTER REACHS</small><h2 id="cockpit-menu-title">Menu de bord</h2></div><button data-icon="close" aria-label="Fermer le menu"></button></div>';
+ menu.innerHTML='<div class="dialoghead"><div><small>OUTER REACH</small><h2 id="cockpit-menu-title">Menu de bord</h2></div><button data-icon="close" aria-label="Fermer le menu"></button></div>';
  document.body.append(menu);menu.querySelector('button').onclick=()=>menu.close();
  const toolbar=document.querySelector('.mobile-toolbar');
  const quick=$('quickaction');document.body.append(quick);
@@ -76,9 +76,9 @@ export function createInterface({beforeOpen}) {
  optionsButton.onclick=()=>{beforeOpen();menu.close();for(const d of document.querySelectorAll('dialog[open]'))d.close();options.showModal();};
  options.addEventListener('close',()=>optionsButton.focus());
  menu.addEventListener('click',e=>{if(e.target.closest('#left-menu button'))menu.close();},{capture:true});
- // Le profil et les services sociaux restent accessibles sans encombrer le vol.
- const shortcuts=document.createElement('nav');shortcuts.className='hud-shortcuts';shortcuts.setAttribute('aria-label','Pilote et communications');
- for(const source of [$('profile'),$('crew')].filter(Boolean)) {
+ // Le profil reste accessible sans encombrer le vol.
+ const shortcuts=document.createElement('nav');shortcuts.className='hud-shortcuts';shortcuts.setAttribute('aria-label','Profil du pilote');
+ for(const source of [$('profile')].filter(Boolean)) {
   const button=document.createElement('button');button.className='hud-shortcut';button.innerHTML=source.innerHTML;button.setAttribute('aria-label',source.getAttribute('aria-label')||source.textContent);button.onclick=()=>source.click();shortcuts.append(button);
  }
  document.body.append(shortcuts);

@@ -16,7 +16,7 @@ Il n'y a pas de zone réservée : chacun peut modifier n'importe quel fichier de
 
 ## Ce dépôt
 
-Jeu de prospection et de minage spatial en pixel art, publié en **version solo hors ligne** (`cloudEnabled=false`, aucun script Firebase chargé). Les fonctions en ligne (tchat, amis, échanges) ne doivent pas être rouvertes sans revue de sécurité et de confidentialité. Tests : `npm test`.
+Jeu de prospection et de minage spatial en pixel art, publié en **version solo hors ligne** (aucun script Firebase ni module multijoueur chargé ; archives techniques dans `docs/archives/multijoueur/`). Les fonctions en ligne (tchat, amis, échanges) ne doivent pas être rouvertes sans revue de sécurité et de confidentialité. Tests : `npm test`.
 
 ## Coordination avec la plateforme
 

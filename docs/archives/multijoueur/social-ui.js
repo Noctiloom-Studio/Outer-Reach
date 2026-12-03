@@ -1,6 +1,6 @@
 // Fenêtre « Équipage » : groupe duo, amis, pilotes de la zone et demandes ; bandeau d'invitation ; menu depuis le tchat.
 import {avatarSvg,safeAvatarUrl} from './chat-channels.js';
-import {canMoor} from './docking.js';
+import {canMoor} from '../../../docking.js';
 import {SOCIAL_LIMITS,inviteActive,sortPilots,relationFor,RELATION_LABELS,predictPosition,smoothToward,liveSampleFresh,LIVE_LIMITS} from './social-model.js';
 
 const CREW_ICON='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="6" height="5" fill="#E6C88F"/><rect x="2" y="12" width="10" height="7" fill="#E6C88F"/><rect x="14" y="5" width="6" height="5" fill="#A88156"/><rect x="12" y="12" width="10" height="7" fill="#A88156"/><rect x="2" y="19" width="20" height="1" fill="#7B5A37"/></svg>';

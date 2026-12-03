@@ -24,9 +24,9 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Priorité | Sujet | Détail | Qui |
 | --- | --- | --- | --- |
-| 1 | Relancer les tests | `npm test` après le remplacement de noms dans `tests/chat.test.js` et `tests/social.test.js` (29 nov. 2026) | ChatGPT / Claude |
+| 1 | Vérifier le revamp solo et portrait | Contrôler le plein écran sur mobile et la CI après ce commit | ChatGPT / propriétaire |
 | 2 | ~~Contrôle automatique des tests sur `main`~~ | **Fait sur la branche `ci-tests`, à fusionner sur `main` sur ordre du propriétaire** | Claude |
-| 3 | Fichiers en ligne non utilisés | `auth.js`, `chat.js`, `social.js`, `trade.js`, `presence.js`, `squad-live.js`, `firebase-config.js`, workflow Netlify : décider de les garder ou de les retirer ; ne pas rouvrir les fonctions en ligne sans revue de sécurité et de confidentialité | Propriétaire |
+| 3 | Archives historiques à réexaminer | `auth.js`, `chat.js`, `social.js`, `trade.js`, `presence.js`, `squad-live.js`, `firebase-config.js`, workflow Netlify : décider de les garder ou de les retirer ; ne pas rouvrir les fonctions en ligne sans revue de sécurité et de confidentialité | Propriétaire |
 
 ## Tests
 
@@ -42,6 +42,7 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 3 déc. 2026 | ChatGPT | Chantier 03 : retrait des imports, interfaces et boucles multijoueurs actives ; 17 fichiers isolés sous docs/archives/multijoueur ; PWA fullscreen portrait, repli navigateur et viewport dynamique | Clé et fonctions de sauvegarde inchangées ; tests historiques conservés, assertions d’intégration adaptées au solo | CI et essai réel du plein écran à vérifier |
 | 29 nov. 2026 | Claude | **Réglage GitHub Pages corrigé** (accord du propriétaire) : la source était « Deploy from a branch » (tout le dépôt servi, aucun blocage par les tests) ; elle est maintenant « GitHub Actions ». Le déploiement relancé ne publie plus que les fichiers de jeu et la licence | Site en ligne : `/`, `app.js`, `sw.js`, manifeste, icônes, `LICENSE` répondent ; `tests/`, `package.json`, `AGENTS.md`, `README.md`, `docs/` renvoient 404 | Blocage par un test en échec non éprouvé volontairement (il faudrait publier un test cassé) |
 | 29 nov. 2026 | Claude | **Workflows modifiés (annoncé ici)** : nouveau `tests.yml` (`npm test` sur toutes les branches) ; `pages.yml` : job `tests` bloquant avant la publication (`needs: tests`) ; test d'échange corrigé (documentation des règles en ligne restaurée dans `docs/FONCTIONS-EN-LIGNE.md`) | `tests.yml` : 80 tests sur 80 au vert sur la branche `ci-tests` (commit suivant) | `pages.yml` : le blocage ne peut être éprouvé qu'après fusion sur `main` (sur ordre du propriétaire) |
 | 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |

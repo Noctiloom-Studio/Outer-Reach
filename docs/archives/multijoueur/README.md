@@ -1,0 +1,2 @@
+# Archives techniques — ancien multijoueur
+Fonctions retirées du jeu actif le 3 décembre 2026 à la demande du propriétaire. Ces sources historiques ne sont ni chargées par le jeu, ni publiées par GitHub Pages (le dossier docs est exclu). Elles sont conservées uniquement pour les anciens tests de non-régression et la traçabilité, sans réactivation des services. Les données de sauvegarde existantes ne sont pas modifiées.

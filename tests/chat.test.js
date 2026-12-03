@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CHAT_LIMITS,CHANNEL_RE,zoneChannel,groupChannel,parseChannel,isValidChannel,availableChannels,sanitizeText,validateText,displayName,canSend,applyChanges,countUnread,formatChatTime,normalizePrefs} from '../chat-channels.js';
+import {CHAT_LIMITS,CHANNEL_RE,zoneChannel,groupChannel,parseChannel,isValidChannel,availableChannels,sanitizeText,validateText,displayName,canSend,applyChanges,countUnread,formatChatTime,normalizePrefs} from '../docs/archives/multijoueur/chat-channels.js';
 import {worldSystems} from '../galaxy.js';
 
 test('tchat : les quinze systèmes donnent des canaux de zone valides',()=>{for(const id of Object.keys(worldSystems)){assert.ok(isValidChannel(zoneChannel(id)),id);assert.deepEqual(parseChannel(zoneChannel(id)),{kind:'zone',ref:id});}assert.equal(Object.keys(worldSystems).length,15);});

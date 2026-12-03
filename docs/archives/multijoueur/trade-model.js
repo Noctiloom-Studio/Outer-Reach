@@ -1,8 +1,8 @@
 // Échange direct entre deux pilotes : offres, contrôles, séquestre et règlement. Logique pure (aucun DOM ni Firebase).
 // Garanties entre deux clients honnêtes : ce qui est verrouillé sort du vaisseau (séquestre sauvegardé), revient si
 // l'échange est déverrouillé ou annulé, et le règlement n'est appliqué qu'une fois (registre des échanges réglés).
-import {resources,resourceName,total} from './resources.js';
-import {modules} from './equipment.js';
+import {resources,resourceName,total} from '../../../resources.js';
+import {modules} from '../../../equipment.js';
 
 export const TRADE_LIMITS={requestTtlMs:120000,ledgerSize:20,fuelMax:100,maxItems:12,maxModules:10,maxCredits:1e9,maxTons:100000,offerDebounceMs:400};
 const round1=n=>Math.round(n*10)/10;

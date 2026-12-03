@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pairsHtml} from '../ui-lists.js';
 import {recipePairs,bagPairs} from '../resources.js';
-import {formatChatTimeShort,avatarSvg,avatarSeed,safeAvatarUrl} from '../chat-channels.js';
+import {formatChatTimeShort,avatarSvg,avatarSeed,safeAvatarUrl} from '../docs/archives/multijoueur/chat-channels.js';
 
 const source=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 
@@ -43,7 +43,7 @@ test('tchat : seules les photos de profil en https sont retenues',()=>{
  const google='https://lh3.googleusercontent.com/a/ACg8ocKxyz=s96-c';
  assert.equal(safeAvatarUrl(google),google);
  for(const bad of ['http://lh3.googleusercontent.com/a/x','javascript:alert(1)','data:image/png;base64,AAAA','https://exemple.fr/a b.png','https://'+'x'.repeat(1100),'',null,undefined,42])assert.equal(safeAvatarUrl(bad),null,String(bad).slice(0,40));
- const chat=source('chat.js');
+ const chat=source('docs/archives/multijoueur/chat.js');
  assert.match(chat,/\.\.\.\(photo\?\{avatar:photo\}:\{\}\)/,'photo écrite seulement si présente');
 });
 
@@ -51,7 +51,7 @@ test('UI : aucune police sous 10 px dans la feuille de refonte',()=>{
  const css=source('ui-refresh.css');
  const small=[...css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map(m=>Number(m[1])).filter(n=>n<10);
  assert.deepEqual(small,[]);
- assert.match(source('index.html'),/chat\.css"><link rel="stylesheet" href="ui-refresh\.css">/);
+ assert.match(source('index.html'),/cockpit-polish\.css"><link rel="stylesheet" href="ui-refresh\.css">/);
 });
 
 test('UI : les boutons ne se coupent plus au milieu des mots',()=>{
@@ -59,7 +59,7 @@ test('UI : les boutons ne se coupent plus au milieu des mots',()=>{
 });
 
 test('tchat : les messages n’utilisent pas <header> (hérite du gros cadre des panneaux)',()=>{
- const ui=source('chat-ui.js');
+ const ui=source('docs/archives/multijoueur/chat-ui.js');
  assert.doesNotMatch(ui,/el\('header'/);
  assert.match(ui,/chat-msg__avatar/);
  assert.match(ui,/meta\.append\(author\);[\s\S]*?meta\.append\(time\);body\.append\(meta,text\)/,'ligne 1 pseudo (+ étiquette) + heure, ligne 2 texte');

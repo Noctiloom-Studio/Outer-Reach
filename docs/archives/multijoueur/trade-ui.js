@@ -1,6 +1,6 @@
 // Fenêtre « Échange » : demande, composition de l'offre, double validation, séquestre et règlement automatiques.
-import {pairsHtml} from './ui-lists.js';
-import {resourceName} from './resources.js';
+import {pairsHtml} from '../../../ui-lists.js';
+import {resourceName} from '../../../resources.js';
 import {TRADE_LIMITS,emptyOffer,sanitizeOffer,sameOffer,offerIsEmpty,offerError,receiveError,escrow,refund,settle,alreadySettled,tradeView,offerPairs,moduleName,STAGE_TEXT} from './trade-model.js';
 
 function el(tag,className,attrs={}){const n=document.createElement(tag);if(className)n.className=className;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}

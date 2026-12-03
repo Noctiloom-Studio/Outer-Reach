@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SOCIAL_LIMITS,pairId,pseudoKey,inviteId,friendView,inviteActive,joinedMembers,leftMembers,nextLeader,sortPilots,relationFor,RELATION_LABELS} from '../social-model.js';
+import {SOCIAL_LIMITS,pairId,pseudoKey,inviteId,friendView,inviteActive,joinedMembers,leftMembers,nextLeader,sortPilots,relationFor,RELATION_LABELS} from '../docs/archives/multijoueur/social-model.js';
 import {readFileSync} from 'node:fs';
-import {LIVE_LIMITS,makeSquadKey,isSquadKey,shouldPublishLive,predictPosition,smoothToward,liveSampleFresh} from '../social-model.js';
+import {LIVE_LIMITS,makeSquadKey,isSquadKey,shouldPublishLive,predictPosition,smoothToward,liveSampleFresh} from '../docs/archives/multijoueur/social-model.js';
 
 test('escadrille : clé secrète de 32 caractères URL-safe, différente à chaque tirage',()=>{
  let seed=7;const rnd=n=>Uint8Array.from({length:n},()=>(seed=(seed*1103515245+12345)>>>0)&255);
@@ -55,7 +55,7 @@ test('escadrille : échantillon récent et du même système',()=>{
 });
 
 test('escadrille : règles Realtime Database verrouillées par défaut, écriture de sa seule position',()=>{
- const rules=JSON.parse(readFileSync(new URL('../database.rules.json',import.meta.url),'utf8')).rules;
+ const rules=JSON.parse(readFileSync(new URL('../docs/archives/multijoueur/database.rules.json',import.meta.url),'utf8')).rules;
  assert.equal(rules['.read'],false);assert.equal(rules['.write'],false);
  const squad=rules.squads.$key;
  assert.match(squad['.read'],/auth != null/);assert.match(squad['.read'],/\{32,64\}/);
@@ -78,7 +78,7 @@ test('équipage : relation affichée (coéquipier prioritaire, ami confirmé seu
 });
 
 test('équipage : le tchat et les listes marquent amis et coéquipier',()=>{
- const chat=readFileSync(new URL('../chat-ui.js',import.meta.url),'utf8'),ui=readFileSync(new URL('../social-ui.js',import.meta.url),'utf8'),css=readFileSync(new URL('../social.css',import.meta.url),'utf8');
+ const chat=readFileSync(new URL('../docs/archives/multijoueur/chat-ui.js',import.meta.url),'utf8'),ui=readFileSync(new URL('../docs/archives/multijoueur/social-ui.js',import.meta.url),'utf8'),css=readFileSync(new URL('../docs/archives/multijoueur/social.css',import.meta.url),'utf8');
  assert.match(chat,/relationOf\?\.\(m\.uid\)/);
  assert.match(chat,/chat-msg--'\+rel/);
  assert.match(ui,/relationOf\(uid\)/);
@@ -124,7 +124,7 @@ test('équipage : rejoindre, quitter et passation du chef',()=>{
 });
 
 test('escadrille : plus aucune écriture de position dans Firestore',()=>{
- const src=readFileSync(new URL('../social.js',import.meta.url),'utf8');
+ const src=readFileSync(new URL('../docs/archives/multijoueur/social.js',import.meta.url),'utf8');
  assert.doesNotMatch(src,/'positions'/);
  assert.match(src,/squadKey:newSquadKey\(\)/,'clé renouvelée à l’arrivée d’un membre');
 });
