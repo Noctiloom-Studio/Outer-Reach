@@ -123,3 +123,13 @@ test("modules : effets réels, achat unique et retrait sans dépassement de volu
  assert.equal(fitModule(w,"scanner-i",false).reason,"not-docked");Object.assign(p,{x:1200,y:1800});const d=w.rocks[3];assert.ok(Math.hypot(d.x-p.x,d.y-p.y)>400);scanContacts(w);assert.equal(d.scanned,true);Object.assign(p,{x:d.x,y:d.y});assert.equal(engageMining(w).ok,true);for(let i=0;i<120;i++)stepMining(w,1/60);assert.equal(p.cargo.items[d.type],5);
 });
 test("vaisseaux : vitesse réelle et scan visuel adapté",()=>{const w=createWorld(),p=w.player;p.shipType="interceptor";for(let i=0;i<120;i++)step(w,{x:1,y:0},1/60);assert.ok(p.vx>299&&p.vx<=300);const s=createEffectsState();advanceEffects(s,.01,true,1,p,false,550);assert.equal(s.scanRange,550);assert.ok(scanVisual(.55,s.scanRange).radius>scanVisual(.55).radius);});
+
+import {FLEET_ART,fleetArt,atlasReady} from "../src/world/fleet-art.js";
+test("flotte officielle : 16 identifiants, classes et atlas variables",()=>{
+ assert.equal(FLEET_ART.length,16);assert.equal(new Set(FLEET_ART.map(a=>a.id)).size,16);
+ for(const a of FLEET_ART){assert.ok(Object.isFrozen(a));assert.ok([64,96,128,192].includes(a.cellSize));
+  for(let i=0;i<16;i++){const rect=shipFrameRect(i*Math.PI/8,a.cellSize);assert.equal(rect.index,i);assert.equal(rect.x,i%4*a.cellSize);assert.equal(rect.y,Math.floor(i/4)*a.cellSize);assert.ok(rect.x+rect.size<=4*a.cellSize&&rect.y+rect.size<=4*a.cellSize);}
+  assert.ok(atlasReady({complete:true,naturalWidth:4*a.cellSize,naturalHeight:4*a.cellSize},a.cellSize));assert.ok(!atlasReady({complete:true,naturalWidth:4*a.cellSize,naturalHeight:3*a.cellSize},a.cellSize));
+ }
+ assert.equal(fleetArt("pathfinder").id,"astrion-vega");assert.equal(fleetArt("vanth-oblivion").cellSize,192);assert.equal(fleetArt("inconnu"),null);assert.throws(()=>shipFrameRect(0,0),RangeError);
+});

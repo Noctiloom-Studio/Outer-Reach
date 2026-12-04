@@ -7,5 +7,5 @@ export function shipFrame(heading){
  const index=Math.round((heading%(2*Math.PI))/(2*Math.PI)*SHIP_DIRECTIONS);
  return ((index%SHIP_DIRECTIONS)+SHIP_DIRECTIONS)%SHIP_DIRECTIONS;
 }
-export function shipFrameRect(heading){const index=shipFrame(heading);return {index,x:index%4*SHIP_FRAME,y:Math.floor(index/4)*SHIP_FRAME,size:SHIP_FRAME};}
+export function shipFrameRect(heading,size=SHIP_FRAME){if(!Number.isInteger(size)||size<=0)throw new RangeError("Invalid ship cell size");const index=shipFrame(heading);return {index,x:index%4*size,y:Math.floor(index/4)*size,size};}
 export function propulsionLevel(vx,vy,maxSpeed=220){const speed=Math.hypot(vx,vy);return Number.isFinite(speed)?Math.max(0,Math.min(1,(speed-12)/Math.max(1,maxSpeed-12))):0;}

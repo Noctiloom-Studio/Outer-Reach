@@ -1,0 +1,6 @@
+# Chantier 15.2 — préparation du moteur directionnel
+Les 4 planches et le ZIP Outer-Reach-256-sprites-directionnels.zip sont préparés localement. Les PNG ne sont pas encore sur GitHub.
+Le catalogue graphique couvre 16 modèles, cellules 64/96/128/192, pivot central et atlas 4×4. Le moteur conserve le catalogue économique de 0.14.0 et les anciens assets tant que FLEET_ART_ENABLED est false.
+Import prévu : copier les quatre dossiers astrion, karvex, meridian, vanth du ZIP dans assets/ships/fleet/ ainsi que manifest.json. Vérifier les 16 SHA-256 du manifeste, les dimensions, l'alpha, les 16 cellules et les miniatures avant de basculer le flag. Ne pas supprimer les atlas historiques.
+Les alias S représentent les quatre fonctions historiques, non une validation de leurs caractéristiques. Les tailles d'affichage 48/72/96/144 sont provisoires. Les positions des tuyères et la séparation des flammes restent à valider ; l'effet historique ne se superpose pas aux coques officielles. Aucun changement de prix, de craft, de sélection de coque ou de sauvegarde.
+Les tests unitaires couvrent la géométrie des 256 frames, les alias et les dimensions attendues. Un parcours navigateur avec les PNG et les nouvelles tailles reste requis avant promotion.
