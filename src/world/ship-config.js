@@ -1,20 +1,27 @@
 import {STARTER_SHIP} from "./ships.js";
-// Capacity and equipment volume bonuses use integer hundredths of m³.
-export const SHIP_SPECS=Object.freeze({
- pathfinder:Object.freeze({price:0,capacity:300,speed:220,scanRange:400,miningYield:3,hull:100,shield:100,energy:100}),
- prospector:Object.freeze({price:100,capacity:600,speed:180,scanRange:400,miningYield:5,hull:140,shield:90,energy:120}),
- hauler:Object.freeze({price:220,capacity:1200,speed:140,scanRange:350,miningYield:3,hull:200,shield:120,energy:100}),
- interceptor:Object.freeze({price:180,capacity:200,speed:300,scanRange:450,miningYield:2,hull:85,shield:150,energy:140})
-});
+import {FLEET_ART,fleetArt} from "./fleet-art.js";
+// Provisional dev balance. Capacity is in integer hundredths of m³.
+// capacity m³, speed, scan, mining yield, hull, shield, energy, response rate
+const values={
+ astrion:[[3,220,400,3,100,100,100,9],[7,205,520,3,150,145,145,8],[15,185,650,4,235,220,210,6],[30,155,800,5,360,330,310,4.5]],
+ karvex:[[6,180,400,5,140,90,120,7],[14,165,420,8,220,130,165,6],[32,145,440,12,350,195,230,4.5],[70,120,460,18,560,290,330,3]],
+ meridian:[[12,140,350,3,200,120,100,6],[30,130,365,3,310,175,145,5],[75,115,380,4,480,255,200,3.8],[180,95,400,5,750,390,300,2.7]],
+ vanth:[[2,300,450,2,85,150,140,11],[5,265,470,2,155,240,200,9],[10,230,490,3,275,390,300,7],[22,185,510,4,475,620,450,5]]
+};
+const slots=[3,5,7,10];
+export const SHIP_SPECS=Object.freeze(Object.fromEntries(FLEET_ART.map(a=>{
+ const i=["S","M","L","XL"].indexOf(a.grade),[cap,speed,scanRange,miningYield,hull,shield,energy,response]=values[a.corp][i];
+ return [a.profileId,Object.freeze({capacity:cap*100,speed,scanRange,miningYield,hull,shield,energy,response,slotBudget:slots[i]})];
+})));
 export const MODULE_TYPES=Object.freeze([
- {id:"scanner-i",slot:"scanner",label:"Scanner amplifié I",price:40,bonus:150,stat:"scanRange",description:"Portée de scan +150 u"},
- {id:"extractor-i",slot:"mining",label:"Extracteur optimisé I",price:60,bonus:2,stat:"miningYield",description:"Extraction +2 unités/cycle"},
- {id:"cargo-i",slot:"cargo",label:"Extension de soute I",price:50,bonus:200,stat:"capacity",description:"Soute +2,00 m³"}
+ {id:"scanner-i",slot:"scanner",label:"Scanner amplifié I",bonus:150,stat:"scanRange",description:"Portée de scan +150 u"},
+ {id:"extractor-i",slot:"mining",label:"Extracteur optimisé I",bonus:2,stat:"miningYield",description:"Extraction +2 unités/cycle"},
+ {id:"cargo-i",slot:"cargo",label:"Extension de soute I",bonus:200,stat:"capacity",description:"Soute +2,00 m³"}
 ].map(Object.freeze));
 export function getModule(id){return MODULE_TYPES.find(m=>m.id===id)||null;}
-export function createHangar(){return {ownedShips:[STARTER_SHIP],ownedModules:[],equipped:{scanner:null,mining:null,cargo:null}};}
+export function createHangar(){return {ownedShips:[STARTER_SHIP],ownedModules:[],equipped:{scanner:null,mining:null,cargo:null},warehouses:{}};}
 export function shipStats(player,shipId=player.shipType,equipped=player.hangar?.equipped){
- const base=SHIP_SPECS[shipId]||SHIP_SPECS[STARTER_SHIP],stats={...base};
+ const id=fleetArt(shipId)?.profileId||STARTER_SHIP,base=SHIP_SPECS[id]||SHIP_SPECS[STARTER_SHIP],stats={...base};
  for(const id of Object.values(equipped||{})){const m=getModule(id);if(m)stats[m.stat]+=m.bonus;}
  return stats;
 }

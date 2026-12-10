@@ -32,5 +32,5 @@ export function createStationPanel(world,onUndock){
   const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
- return {open(){tab="market";feedback.textContent="Vendez vos minerais pour libérer la soute.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+ return {open(){tab="market";feedback.textContent="Vendez vos minerais ou déposez-les dans l’entrepôt du hangar.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
 }

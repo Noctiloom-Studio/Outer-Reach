@@ -108,17 +108,17 @@ test("ORION : référentiel officiel, profils et suppression de l'indice décima
 });
 
 import {SHIP_SPECS,MODULE_TYPES,shipStats} from "../src/world/ship-config.js";
-import {buyShip,switchShip,buyModule,fitModule} from "../src/core/hangar.js";
-test("hangar : achat, propriété, changement de coque et protection des crédits",()=>{
- const w=createWorld(),p=w.player;assert.equal(p.shipType,"pathfinder");assert.equal(p.cargo.capacity,300);assert.deepEqual(p.hangar.ownedShips,["pathfinder"]);assert.equal(buyShip(w,"prospector").reason,"not-docked");
- Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.equal(dock(w).ok,true);assert.equal(buyShip(w,"prospector").reason,"credits");
- p.credits=500;assert.equal(buyShip(w,"__proto__").reason,"unknown");assert.equal(buyShip(w,"prospector").ok,true);assert.equal(p.credits,400);assert.equal(buyShip(w,"prospector").reason,"owned");assert.equal(p.credits,400);assert.equal(switchShip(w,"hauler").reason,"not-owned");
- assert.equal(switchShip(w,"prospector").ok,true);assert.equal(p.cargo.capacity,600);assert.equal(shipStats(p).miningYield,5);assert.equal(shipStats(p).speed,180);assert.equal(p.credits,400);
+import {craftShip,switchShip,craftModule,fitModule} from "../src/core/hangar.js";
+test("hangar : fabrication, propriété, changement de coque et protection des crédits",()=>{
+ const w=createWorld(),p=w.player;assert.equal(p.shipType,"pathfinder");assert.equal(p.cargo.capacity,300);assert.deepEqual(p.hangar.ownedShips,["pathfinder"]);assert.equal(craftShip(w,"prospector").reason,"not-docked");
+ Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.equal(dock(w).ok,true);assert.equal(craftShip(w,"prospector").reason,"materials");
+ p.credits=500;p.cargo.items.ferrite=12;assert.ok(moveOre(w,"ferrite",12).ok);assert.equal(craftShip(w,"__proto__").reason,"unknown");assert.equal(craftShip(w,"prospector").ok,true);assert.equal(p.credits,500);assert.equal(craftShip(w,"prospector").reason,"owned");assert.equal(p.credits,500);assert.equal(switchShip(w,"hauler").reason,"not-owned");
+ assert.equal(switchShip(w,"prospector").ok,true);assert.equal(p.cargo.capacity,600);assert.equal(shipStats(p).miningYield,5);assert.equal(shipStats(p).speed,180);assert.equal(p.credits,500);
  p.cargo.items.ferrite=40;assert.equal(switchShip(w,"pathfinder").reason,"cargo");assert.equal(p.shipType,"prospector");assert.equal(p.cargo.items.ferrite,40);assert.equal(sellResource(w,"ferrite",20).ok,true);assert.equal(switchShip(w,"pathfinder").ok,true);assert.equal(p.cargo.capacity,300);assert.equal(p.cargo.items.ferrite,20);
 });
-test("modules : effets réels, achat unique et retrait sans dépassement de volume",()=>{
- const w=createWorld(),p=w.player;Object.assign(p,{x:1085,y:1915});scanContacts(w);dock(w);p.credits=150;
- assert.equal(fitModule(w,"scanner-i").reason,"not-owned");for(const m of MODULE_TYPES){assert.equal(buyModule(w,m.id).ok,true);assert.equal(fitModule(w,m.id).ok,true);}assert.equal(p.credits,0);assert.equal(buyModule(w,"scanner-i").reason,"owned");assert.equal(shipStats(p).scanRange,550);assert.equal(shipStats(p).miningYield,5);assert.equal(p.cargo.capacity,500);
+test("modules : effets réels, fabrication unique et retrait sans dépassement de volume",()=>{
+ const w=createWorld(),p=w.player;Object.assign(p,{x:1085,y:1915});scanContacts(w);dock(w);p.credits=150;p.cargo.items.ferrite=24;assert.ok(moveOre(w,"ferrite",24).ok);p.cargo.items.cobalt=4;assert.ok(moveOre(w,"cobalt",4).ok);
+ assert.equal(fitModule(w,"scanner-i").reason,"not-owned");for(const m of MODULE_TYPES){assert.equal(craftModule(w,m.id).ok,true);assert.equal(fitModule(w,m.id).ok,true);}assert.equal(p.credits,150);assert.equal(craftModule(w,"scanner-i").reason,"owned");assert.equal(shipStats(p).scanRange,550);assert.equal(shipStats(p).miningYield,5);assert.equal(p.cargo.capacity,500);
  p.cargo.items.ferrite=40;assert.equal(fitModule(w,"cargo-i",false).reason,"cargo");assert.equal(p.cargo.capacity,500);sellResource(w,"ferrite",40);assert.equal(fitModule(w,"cargo-i",false).ok,true);assert.equal(p.cargo.capacity,300);undock(w);
  assert.equal(fitModule(w,"scanner-i",false).reason,"not-docked");Object.assign(p,{x:1200,y:1800});const d=w.rocks[3];assert.ok(Math.hypot(d.x-p.x,d.y-p.y)>400);scanContacts(w);assert.equal(d.scanned,true);Object.assign(p,{x:d.x,y:d.y});assert.equal(engageMining(w).ok,true);for(let i=0;i<120;i++)stepMining(w,1/60);assert.equal(p.cargo.items[d.type],5);
 });
@@ -143,4 +143,23 @@ test("flotte : essai visuel indépendant de la propriété et des statistiques",
  for(const [x,y] of a.nozzles){assert.ok(x>=0&&x<a.cellSize&&y>=0&&y<a.cellSize);}
  for(let i=0;i<16;i++){const offsets=nozzleOffsets(a,i*Math.PI/8);assert.equal(offsets.length,a.nozzles.length);assert.ok(offsets.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)));}}
  assert.equal(setFleetTestVisual(p,"bad"),false);assert.ok(setFleetTestVisual(p,null));assert.equal(activeFleetArt(p).id,"astrion-vega");
+});
+
+import {moveOre,stationStock,recipeReadiness} from "../src/core/industry.js";
+import {SHIP_RECIPES,MODULE_RECIPES} from "../src/world/industry.js";
+test("industrie : 16 profils, 15 recettes, stocks locaux et fabrication atomique",()=>{
+ assert.equal(Object.keys(SHIP_SPECS).length,16);assert.equal(Object.keys(SHIP_RECIPES).length,15);assert.equal(Object.keys(MODULE_RECIPES).length,3);assert.ok(!SHIP_RECIPES.pathfinder);
+ const w=createWorld(),p=w.player;assert.equal(moveOre(w,"ferrite",1).reason,"not-docked");
+ Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);
+ p.cargo.items.ferrite=18;assert.ok(moveOre(w,"ferrite",18).ok);assert.equal(p.cargo.items.ferrite,0);assert.equal(stationStock(w).ferrite,18);
+ assert.equal(craftShip(w,"hauler").reason,"materials");assert.equal(stationStock(w).ferrite,18);
+ assert.ok(craftShip(w,"prospector").ok);assert.ok(craftModule(w,"scanner-i").ok);assert.equal(stationStock(w).ferrite,0);
+ assert.equal(craftShip(w,"prospector").reason,"owned");assert.equal(p.credits,0);
+ assert.ok(switchShip(w,"prospector").ok);assert.equal(p.cargo.capacity,600);
+ const local=stationStock(w);local.ferrite=100;assert.equal(moveOre(w,"ferrite",61,false).reason,"cargo");assert.equal(local.ferrite,100);assert.ok(moveOre(w,"ferrite",60,false).ok);assert.equal(local.ferrite,40);assert.ok(moveOre(w,"ferrite",60).ok);
+ const sector=w.sectorId;w.sectorId="another-sector";assert.equal(stationStock(w),null);assert.equal(craftShip(w,"astrion-kepler").reason,"materials");w.sectorId=sector;
+ for(const a of FLEET_ART.filter(a=>a.grade!=="S")){for(const [id,n] of Object.entries(SHIP_RECIPES[a.profileId]))local[id]=n;assert.ok(craftShip(w,a.profileId).ok);assert.ok(switchShip(w,a.profileId).ok);assert.equal(activeFleetArt(p).id,a.id);assert.equal(p.cargo.capacity,SHIP_SPECS[a.profileId].capacity);}
+});
+test("progression : capacité et coût croissants par corporation",()=>{
+ for(const corp of ["astrion","karvex","meridian","vanth"]){let cap=0,cost=0;for(const a of FLEET_ART.filter(x=>x.corp===corp)){const s=SHIP_SPECS[a.profileId],n=Object.values(SHIP_RECIPES[a.profileId]||{}).reduce((x,y)=>x+y,0);assert.ok(s.capacity>cap);assert.ok(n>cost||a.profileId==="pathfinder");cap=s.capacity;cost=n;}}
 });

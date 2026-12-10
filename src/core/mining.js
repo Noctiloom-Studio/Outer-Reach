@@ -61,8 +61,8 @@ export function miningHint(world){
  const r=miningOpportunity(world);
  if(r.reason==="distance")return "Gisement à "+Math.ceil(r.distance)+" u · portée "+MINE_RADIUS+" u";
  if(r.reason==="scan")return "Scannez les contacts proches";
- if(r.reason==="full")return "Soute pleine · vendre en station";
- if(r.reason==="space")return "Volume libre insuffisant · vendre en station";
+ if(r.reason==="full")return "Soute pleine · vendre ou déposer en station";
+ if(r.reason==="space")return "Volume libre insuffisant · vendre ou déposer en station";
  if(r.reason==="docked")return "Quittez la station pour miner";
  return "Prêt : "+getResourceType(r.target.type).label+" · Miner";
 }

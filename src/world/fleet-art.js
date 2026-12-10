@@ -1,4 +1,4 @@
-// Art and economy are separate: only the four legacy S profiles are purchasable for now.
+// Art catalogue: legacy S profile IDs retained for compatibility; all 16 have functional profiles.
 export const FLEET_ART_ENABLED=true;
 const families=[
  ["astrion","Astrion Dynamics","Exploration",["vega","kepler","pulsar","odyssey"],"#60E1FF"],
@@ -17,7 +17,7 @@ const ports={
 const aliases=Object.freeze({pathfinder:"astrion-vega",prospector:"karvex-bore",hauler:"meridian-relay",interceptor:"vanth-raven"});
 export const FLEET_ART=Object.freeze(families.flatMap(([corp,corporation,role,names,color])=>names.map((name,i)=>{
  const id=corp+"-"+name;
- return Object.freeze({id,corp,corporation,role,label:name[0].toUpperCase()+name.slice(1),grade:grades[i],cellSize:sizes[i],drawSize:display[i],color,atlas:corp+"/"+id+"-sheet.png",icon:corp+"/"+id+".png",profileId:Object.keys(aliases).find(key=>aliases[key]===id)||null,nozzles:Object.freeze(ports[id].map(p=>Object.freeze(p)))});
+ return Object.freeze({id,corp,corporation,role,label:name[0].toUpperCase()+name.slice(1),grade:grades[i],cellSize:sizes[i],drawSize:display[i],color,atlas:corp+"/"+id+"-sheet.png",icon:corp+"/"+id+".png",profileId:Object.keys(aliases).find(key=>aliases[key]===id)||id,nozzles:Object.freeze(ports[id].map(p=>Object.freeze(p)))});
 })));
 export function fleetArt(id){return FLEET_ART.find(a=>a.id===(Object.hasOwn(aliases,id)?aliases[id]:id))||null;}
 export function atlasReady(img,cellSize){return !!img&&img.complete&&img.naturalWidth===cellSize*4&&img.naturalHeight===cellSize*4;}

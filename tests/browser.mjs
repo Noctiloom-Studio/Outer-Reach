@@ -93,12 +93,11 @@ try{
  await tp.locator("#panel-close").tap();await tp.waitForFunction(()=>!document.querySelector("#panel").open&&document.querySelector("#world").dataset.effects==="active");
  await steer(0,1,"playerY",1850);await tp.locator('[data-action="scan"]').tap();await tp.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");
  await tp.locator('[data-action="dock"]').tap();await tp.waitForFunction(()=>document.querySelector("#station-panel").open);
- await tp.locator("#station-sell-all").tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"144");
- await tp.locator('[data-station-tab="hangar"]').tap();await tp.locator('[data-buy-ship="prospector"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"44");await tp.locator('[data-activate-ship="prospector"]').tap();assert.match(await tp.locator("#station-summary").textContent(),/6,00 m³/);
- await tp.locator('[data-station-tab="modules"]').tap();await tp.locator('[data-buy-module="scanner-i"]').tap();await tp.locator('[data-fit-module="scanner-i"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"4");
+ await tp.locator('[data-station-tab="hangar"]').tap();await tp.locator('[data-deposit-ore="ferrite"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-cargo"),"0");await tp.locator('[data-craft-ship="prospector"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"0");await tp.locator('[data-activate-ship="prospector"]').tap();assert.match(await tp.locator("#station-summary").textContent(),/6,00 m³/);
+ await tp.locator('[data-station-tab="modules"]').tap();await tp.locator('[data-craft-module="scanner-i"]').tap();await tp.locator('[data-fit-module="scanner-i"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"0");
  await tp.locator("#station-undock").tap();await tp.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.docked===""&&d.shipDrawn==="prospector"&&d.shipArt==="karvex-bore"&&d.capacity==="600"&&d.scanRange==="550"&&d.miningYield==="5";});
  await tp.locator('[data-window="ship"]').tap();assert.match(await tp.locator("#panel-body").textContent(),/Prospecteur/);assert.match(await tp.locator("#panel-body").textContent(),/Scanner amplifié I/);
- assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan, minage tactile, réapparition, achat, activation et modules OK");
+ assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan, minage tactile, réapparition, fabrication, activation et modules OK");
 
  // Full visual test catalogue, using the actual game UI on mobile.
  const fleetContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
