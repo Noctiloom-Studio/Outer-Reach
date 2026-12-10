@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.3 — 03/12/2026.
+Noctiloom Studio — édition 1.4 — 10/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -131,6 +131,19 @@ Règles de collecte établies : scan obligatoire, portée de référence 400 uni
 - Prévoir une première recette réalisable avec le Vega, sans exiger d’ennemis ou gaz encore inaccessibles. Garder les ressources communes utiles aux grandes coques.
 - Capacités proposées (non définitives hors Vega), en m³ S/M/L/XL : Astrion 3/7/15/30 ; Karvex 6/14/32/70 ; Meridian 12/30/75/180 ; Vanth 2/5/10/22. Emplacements proposés 3/5/7/10 ; coefficients indicatifs de coût 1/4/15/50. Ne pas les implémenter comme canon chiffré sans validation d’équilibrage.
 - Progression indicative : S Havre/Vigie, M Vigie/Brèche, L Brèche/Rupture, XL Rupture/Abysse. Pas de recette définitive ni de verrou strict de grade à ce stade.
+
+### 8.1. Boucle industrielle et perte de vaisseau — décisions validées le 10/12/2026
+
+- Chaque fabrication ou reconstruction de vaisseau exige le plan de fabrication correspondant (blueprint) et une recette combinant les produits du minage, de l'exploration et du combat, directement ou via des composants intermédiaires fabriqués en station.
+- Le plan est une condition d'accès à la fabrication, non un achat direct de vaisseau. Les objets et composants nécessaires alimentent une véritable chaîne de production en station.
+- Un vaisseau détruit est perdu : il faut le reconstruire pour le posséder à nouveau. Pas de réapparition automatique gratuite de la coque détruite. Le Vega offert au démarrage reste l'exception initiale, pas une règle de remplacement gratuit.
+- Ces règles prévalent sur les recettes provisoires exclusivement minières du chantier 15. Ne pas modifier ces recettes avant que les sources de ressources, les plans et la solution de reprise après perte totale soient jouables.
+
+**Propositions à valider séparément :** un plan appris durablement et réutilisable lors de chaque fabrication (les matériaux sont consommés à chaque fois) ; une collection de plans par modèle et pour certains modules/objets ; plans obtenus par exploration, progression ou missions ; ressources renouvelables dans chaque filière ; spécialisation des stations selon leurs services ; hangars conservant les coques non engagées ; distinction entre perte de la coque, des modules équipés et de la soute, avec récupération éventuelle à définir. Aucun choix d'assurance, récupération de butin personnel, inventaire de secours ou prix n'est canon à ce stade.
+
+**Reprise après perte du dernier vaisseau, proposition :** garantir un moyen de reprendre la collecte, sans rendre gratuitement le modèle perdu. Par exemple une navette de secours prêtée, non vendable et non exploitable comme source de composants, capable d'assurer une progression de base, avec un accès aux ressources nécessaires pour reconstruire une première coque. Le moyen d'obtenir le plan du Vega et les premiers matériaux de combat doit éviter tout verrou circulaire ; modalités à valider.
+
+**Dépendances techniques :** renouveler les sites scientifiques (17.1), définir les plans et composants (18), rendre les ressources de combat réellement accessibles (19), puis activer conjointement les recettes multifilières, la destruction persistante et la reconstruction. L'actuel hangar enregistre des modèles possédés et la sauvegarde v1 impose la présence du Vega : migrer ces hypothèses avant de permettre sa perte, préserver les possessions existantes, tester la reprise avec zéro coque et la persistance locale/cloud. Aucune activation de destruction ni de coût supplémentaire par cette seule documentation.
 
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 
