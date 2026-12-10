@@ -40,9 +40,20 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Préparer le jeu statique
         run: |
-          mkdir -p _site
+          mkdir -p _site/releases/$GITHUB_SHA
           cp index.html _site/
           cp -R src assets _site/
+          cp index.html _site/releases/$GITHUB_SHA/
+          cp -R src assets _site/releases/$GITHUB_SHA/
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          sha=os.environ["GITHUB_SHA"]
+          page=Path("_site/index.html")
+          html=page.read_text()
+          assert "<head>" in html
+          page.write_text(html.replace("<head>", '<head><base href="./releases/'+sha+'/"><meta name="oro-build" content="'+sha+'">',1))
+          PY
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -65,3 +76,33 @@ jobs:
       - name: Publier le jeu
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Vérifier les fichiers réellement publiés
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            if curl -fsSL "${SITE_URL%/}?build=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html" &&
+               grep -Fq "content=\"$GITHUB_SHA\"" "$RUNNER_TEMP/live.html" &&
+               curl -fsSL "${SITE_URL%/}/releases/$GITHUB_SHA/src/world/fleet-art.js" -o "$RUNNER_TEMP/live-fleet.js" &&
+               cmp "$RUNNER_TEMP/live-fleet.js" src/world/fleet-art.js; then
+              break
+            fi
+            if [ "$attempt" = 18 ]; then echo "::error::Version publique non actualisée"; exit 1; fi
+            sleep 10
+          done
+          for file in assets/ships/fleet/*/*.png assets/ships/fleet/manifest.json; do
+            curl -fsSL "${SITE_URL%/}/releases/$GITHUB_SHA/$file" -o "$RUNNER_TEMP/live-asset"
+            cmp "$RUNNER_TEMP/live-asset" "$file"
+          done
+          echo "Version publique et 33 fichiers flotte conformes au commit $GITHUB_SHA."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Tester la flotte sur le site public
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node tests/pages-fleet.mjs
