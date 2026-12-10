@@ -489,6 +489,11 @@
   global.addEventListener('online', function () { planifier(1000); });
 
   global.NoctiloomCompte = {
+    // Identité locale uniquement si elle appartient au compte de la session de jeu.
+    identite: function (uid) {
+      if (!uid || !utilisateur || utilisateur.uid !== uid) return {connecte:false,profil:null};
+      return {connecte:true,profil:lireUid() === uid ? P.obtenir() : null};
+    },
     init: init,
     connecter: connecter,
     deconnecter: deconnecter,

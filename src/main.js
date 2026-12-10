@@ -17,7 +17,7 @@ let localSave=createLocalSave(storage,initial),activeKey=SAVE_KEY,cloudSession=n
 let accountUid=null,accountBusy=false,selection=null;
 const saveStatus=document.querySelector("#save-status"),play=document.querySelector("#play");
 if(initial.world){play.textContent="Reprendre";saveStatus.textContent="Progression locale disponible";}else if(!initial.ok)saveStatus.textContent="Sauvegarde inaccessible ou incompatible : aucune écriture ne sera effectuée.";
-function saveProgress(){if(!started)return;const r=localSave.write(world);if(!r.ok&&cloudSession&&!cloudSession.blocked)cloudSession.block();if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
+function saveProgress(){if(!started)return;const r=localSave.write(world);if(r.ok&&!r.unchanged&&cloudSession&&!cloudSession.blocked&&pilotCloudState==="ok")cloudMessage({status:"pending",message:"Modifications locales en attente de synchronisation."});if(!r.ok&&cloudSession&&!cloudSession.blocked)cloudSession.block();if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
 window.addEventListener("storage",e=>{if(e.key===activeKey&&started){localSave.block();if(cloudSession)cloudSession.block();saveStatus.textContent="Autre session détectée. Rechargez pour éviter un écrasement.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}});
 world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
 const canvas=document.querySelector("#world"),launch=document.querySelector("#launch"),controls=document.querySelector("#controls"),nav=document.querySelector("#nav");
@@ -46,13 +46,35 @@ window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.al
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 function startGame(){
- if(started)return;started=true;document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
+ if(started)return;started=true;renderPilot();document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
  if(cloudSession&&!localSave.blocked)void cloudSession.sync();
 }
 const accountButton=document.querySelector("#account-play"),accountMessage=document.querySelector("#account-status"),accountOptions=document.querySelector("#account-options"),cloudStatus=document.querySelector("#cloud-indicator");
 const compte=window.NoctiloomCompte,partie=compte?.partie;
 function busy(value){accountBusy=value;for(const b of [accountButton,play,document.querySelector("#account-retry"),document.querySelector("#account-close"),document.querySelector("#account-guest"),document.querySelector("#account-signout")])b.disabled=value;for(const b of accountOptions.querySelectorAll("button"))b.disabled=value;}
-function cloudMessage(info){cloudStatus.textContent=info.message;cloudStatus.dataset.state=info.status;}
+let pilotCloudState="guest",pilotCloudMessage="";
+const pilotIdentity=document.querySelector("#pilot-identity"),pilotName=document.querySelector("#pilot-name"),pilotState=document.querySelector("#pilot-state"),pilotAvatar=document.querySelector("#pilot-avatar"),pilotDetail=document.querySelector("#pilot-detail"),defaultAvatar=pilotAvatar.getAttribute("src");
+function renderPilot(){
+ const identity=accountUid?compte?.identite?.(accountUid):null,connected=identity?.connecte===true;
+ const profile=connected?identity.profil:null;
+ const state=!accountUid?"guest":!connected?"offline":pilotCloudState==="guest"?"pending":pilotCloudState;
+ const labels={guest:"Local",pending:"Cloud…",ok:"Cloud OK",error:"Cloud HS",conflict:"En conflit",offline:"Déconnecté"};
+ const details={guest:"Mode invité · sauvegarde locale",pending:"Compte Noctiloom connecté · synchronisation en attente",ok:"Compte Noctiloom connecté · sauvegarde cloud synchronisée",error:"Compte Noctiloom connecté · cloud indisponible, sauvegarde locale conservée",conflict:"Compte Noctiloom connecté · synchronisation suspendue",offline:"Compte Noctiloom déconnecté · sauvegarde locale du compte conservée"};
+ const name=profile?.pseudo||(accountUid?"Pilote Noctiloom":"Pilote invité");
+ const photo=typeof profile?.photo==="string"&&profile.photo.length<=60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(profile.photo)?profile.photo:null;
+ if(pilotAvatar.getAttribute("src")!==(photo||defaultAvatar))pilotAvatar.setAttribute("src",photo||defaultAvatar);
+ pilotAvatar.dataset.photo=String(!!photo);pilotIdentity.dataset.state=state;
+ pilotName.textContent=name;pilotState.textContent=labels[state]||"Cloud…";
+ pilotIdentity.title=name+" · "+details[state];pilotDetail.textContent=name+" · "+details[state];
+}
+function cloudMessage(info){
+ const stale=info.status==="ok"&&info.raw!==localSave.raw;
+ pilotCloudState=stale?"pending":info.status;pilotCloudMessage=stale?"Modifications locales en attente de synchronisation.":info.message;
+ cloudStatus.textContent=pilotCloudMessage;cloudStatus.dataset.state=pilotCloudState;renderPilot();
+}
+pilotAvatar.addEventListener("error",()=>{if(pilotAvatar.dataset.photo==="true"){pilotAvatar.dataset.photo="false";pilotAvatar.setAttribute("src",defaultAvatar);}});
+window.addEventListener("noctiloom:profil",renderPilot);
+window.addEventListener("storage",e=>{if(e.key==="noctiloom:profil"||e.key==="noctiloom:compte-uid")renderPilot();});
 function showChoices(){
  document.querySelector("#account-signout").hidden=false;
  accountOptions.replaceChildren();
@@ -117,7 +139,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!started){if(!newsS
 document.querySelector("#account-signout").addEventListener("click",async()=>{if(started||accountBusy)return;busy(true);selection=null;accountOptions.replaceChildren();try{const result=await compte.deconnecter();if(!result.ok)throw Error("Déconnexion impossible.");document.querySelector("#account-signout").hidden=true;accountMessage.textContent="Compte déconnecté. Choisissez un autre compte Google.";}catch(e){accountMessage.textContent=e.message;}finally{busy(false);}});
 play.addEventListener("click",()=>{if(!accountBusy)startGame();});
 document.querySelector("#account-home").addEventListener("click",async()=>{saveProgress();if(cloudSession&&!localSave.blocked)await Promise.race([cloudSession.sync(),new Promise(resolve=>setTimeout(resolve,3000))]);location.reload();});
-window.addEventListener("noctiloom:compte",()=>{if(started&&cloudSession&&!compte.etat().connecte&&!cloudSession.blocked)cloudSession.block();});
+window.addEventListener("noctiloom:compte",()=>{if(started&&cloudSession&&compte?.identite?.(accountUid)?.connecte!==true&&!cloudSession.blocked)cloudSession.block();renderPilot();});
 window.addEventListener("online",()=>{if(cloudSession&&!localSave.blocked)void cloudSession.sync();});
 setInterval(()=>{if(started&&cloudSession&&!localSave.blocked)void cloudSession.sync();},30000);
 let last=null;

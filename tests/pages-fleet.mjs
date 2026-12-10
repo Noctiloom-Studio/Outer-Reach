@@ -6,7 +6,7 @@ const browser=await chromium.launch();
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});
- await page.goto(url.href);await page.locator(".title-logo").evaluate(img=>img.decode());await page.locator(".title-hero").evaluate(img=>img.decode());assert.equal(await page.locator("#account-play").isVisible(),true);await page.locator("#title-news").tap();await page.locator("#news-back").tap();await page.locator("#play").tap();
+ await page.goto(url.href);await page.locator(".title-logo").evaluate(img=>img.decode());await page.locator(".title-hero").evaluate(img=>img.decode());assert.equal(await page.locator("#account-play").isVisible(),true);await page.locator("#title-news").tap();await page.locator("#news-back").tap();await page.locator("#play").tap();assert.equal(await page.locator("#pilot-identity").getAttribute("data-state"),"guest");
  await page.waitForFunction(()=>document.querySelector("#world").dataset.shipArt==="astrion-vega");
  await page.locator('[data-window="ship"]').tap();
  assert.equal(await page.locator(".ship-preview").count(),16);

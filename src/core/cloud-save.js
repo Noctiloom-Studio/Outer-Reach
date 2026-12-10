@@ -31,7 +31,7 @@ export function installAccountSave(storage,key,observedRaw,selectedRaw){
 // No client timestamp decides which progress wins.
 export function createCloudSession({partie,uid,remote,getRaw,onChange=()=>{}}){
  let baseline=remote,busy=false,blocked=false;
- const report=(status,message)=>{onChange({status,message});return {status,message};};
+ const report=(status,message,raw)=>{onChange({status,message,raw});return {status,message};};
  return {
  get blocked(){return blocked;},
  async sync(){
@@ -40,7 +40,7 @@ export function createCloudSession({partie,uid,remote,getRaw,onChange=()=>{}}){
   try{
    const raw=getRaw();if(raw===null)return {status:"empty"};
    if(await partie.session()!==uid){blocked=true;return report("conflict","Compte changé : cloud suspendu. Votre partie reste sur cet appareil.");}
-   if(baseline.existe&&baseline.contenu===raw)return report("ok","Sauvegarde cloud synchronisée");
+   if(baseline.existe&&baseline.contenu===raw)return report("ok","Sauvegarde cloud synchronisée",raw);
    const result=await partie.ecrirePrivee(CLOUD_GAME_ID,uid,baseline,raw);
    if(!result?.ok){
     if(["conflit","compte"].includes(result?.raison)){blocked=true;return report("conflict","Une autre sauvegarde existe : cloud suspendu. Revenez à l’accueil pour choisir.");}
@@ -48,7 +48,7 @@ export function createCloudSession({partie,uid,remote,getRaw,onChange=()=>{}}){
    }
    if(result.uid!==uid||result.contenu!==raw||result.existe!==true||!Number.isSafeInteger(result.maj)){blocked=true;return report("conflict","Réponse cloud incohérente : envoi suspendu.");}
    baseline=result;
-   return report("ok","Sauvegarde cloud synchronisée");
+   return report("ok","Sauvegarde cloud synchronisée",raw);
   }catch{return report("error","Cloud indisponible : sauvegarde locale conservée.");}
   finally{busy=false;}
  },
