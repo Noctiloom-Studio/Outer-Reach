@@ -1,3 +1,4 @@
+import {expandSector} from "./sector-layout.js";
 import {getOrionGrade} from "./orion.js";
 import {createStations} from "./stations.js";
 import {createDeposits,createGasClouds,getResourceType,GAS_TYPES} from "./resources.js";
@@ -27,7 +28,7 @@ const layouts=Object.freeze({
  onyx:{stations:[[1250,800],[650,1700],[1750,2500]],rocks:[[600,700],[1450,1250],[950,2000],[1650,2050]],structures:[[800,1100],[1050,1400],[450,2300]],forward:[1600,2850]},
  vesper:{stations:[[500,800],[1650,1600],[900,2600]],rocks:[[900,600],[1450,1000],[650,2050],[1500,2650]],structures:[[1100,1300],[900,1750],[1850,2100]]}
 });
-export function createSector(id){
+export function createLegacySector(id){
  const def=getSector(id);if(!def)return null;
  const profile=DANGER_PROFILES.find(p=>p.level===def.danger);
  if(!profile||def.minerals.length>2||def.gases.length>2||def.minerals.some(x=>!profile.minerals.includes(x)||!getResourceType(x))||def.gases.some(x=>!profile.gases.includes(x)||!GAS_TYPES.some(g=>g.id===x)))throw new RangeError("Profil ORION invalide : "+id);
@@ -42,3 +43,5 @@ export function createSector(id){
  for(let i=0;i<structures.length;i++)if(structures[i].type==="derelict"&&!structures[i].siteKind)structures[i]=decorateScienceSite(structures[i],"wreck");
  return {id:def.id,label:def.label,name:def.name,danger:def.danger,depth:def.depth,profile,minerals:def.minerals,gases:def.gases,width:2400,height:3600,stations,rocks,gasClouds:relocate(createGasClouds(def.gases),"gasClouds"),structures};
 }
+
+export function createSector(id){const legacy=createLegacySector(id);return legacy?expandSector(legacy,getSector(id)):null;}

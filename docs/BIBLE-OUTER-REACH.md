@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.5 — 10/12/2026.
+Noctiloom Studio — édition 1.6 — 10/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -146,6 +146,11 @@ Règles de collecte établies : scan obligatoire, portée de référence 400 uni
 **Exploration — canon validé le 10/12/2026 :** plusieurs types de sites scientifiques, renouvelables après étude et réapparaissant à une autre position. Les prix, quantités et visuels restent provisoires ; ils seront travaillés ultérieurement. Le chantier 17.1 introduit quatre variantes de travail (épave, anomalie, anomalie gravimétrique, sonde perdue) sans figer leur nomenclature ni leur esthétique.
 
 **Dépendances techniques :** renouveler les sites scientifiques (17.1), définir les plans et composants (18), rendre les ressources de combat réellement accessibles (19), puis activer conjointement les recettes multifilières, la destruction persistante et la reconstruction. L'actuel hangar enregistre des modèles possédés et la sauvegarde v1 impose la présence du Vega : migrer ces hypothèses avant de permettre sa perte, préserver les possessions existantes, tester la reprise avec zéro coque et la persistance locale/cloud. Aucune activation de destruction ni de coût supplémentaire par cette seule documentation.
+
+### 8.2. Échelle des secteurs et logistique — canon validé le 10/12/2026
+Dimensions multipliées par dix : 24 000 × 36 000 unités (surface ×100), vitesse et taille des coques inchangées. Cinq stations par secteur : deux grands hubs commerciaux (vente), deux stations industrielles (assemblage et fabrication), une station minière (raffinage). Les entrepôts sont locaux. Les ressources sont transportées physiquement entre les infrastructures. Astéroïdes en ceintures de 5 à 10 ; aucun renouvellement individuel, la ceinture complète épuisée réapparaît ailleurs. Deux à quatre nuages gazeux par secteur, plus rares, chacun ne se renouvelle qu'une fois vidé. Aucun gisement ou nuage près d'une station ou porte de saut, ni lors du placement initial ni lors du renouvellement. Conserver deux types de minerais et deux types de gaz au maximum par secteur.
+Équilibrage de travail : quatre ceintures de huit, trois nuages, quatre sites scientifiques, 1 800 u de marge autour des infrastructures, 4 500 u de déplacement minimal d'une ceinture. La recherche est un service d'une station industrielle pour conserver la chaîne scientifique sans ajouter une sixième station. Hangar, équipement et entrepôt disponibles partout ; fabrication réservée aux stations industrielles. Carte de navigation et signaux approximatifs, scan local nécessaire. Les positions et les seuils sont provisoires. Préparer les métiers de transport et futurs contrats entre joueurs sans introduire de multijoueur ni promettre une capacité serveur. Le solo doit rester accessible avec le Vega, sans obligation de posséder un transporteur ; le transporteur réduit fortement les rotations.
+Migration : préserver propriété, crédits, cargaison, entrepôts et historique scientifique, replacer les anciens pilotes près de leur station historique la plus proche ; repositionner les ressources, réinitialiser leurs découvertes et conserver les stocks historiques correspondants. Prix et illustrations définitifs reportés.
 
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

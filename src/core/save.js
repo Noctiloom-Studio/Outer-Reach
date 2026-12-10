@@ -1,7 +1,8 @@
 import {isScientificSite} from "../world/science-sites.js";
 import {createWorld} from "./simulation.js";
 import {cargoUsed} from "./mining.js";
-import {createSector,SECTOR_DEFS} from "../world/sectors.js";
+import {LAYOUT_VERSION,SECTOR_WIDTH,SECTOR_HEIGHT,infrastructureClear} from "../world/sector-layout.js";
+import {createSector,createLegacySector,SECTOR_DEFS} from "../world/sectors.js";
 import {CARGO_TYPES} from "../world/resources.js";
 import {SHIP_SPECS,getModule,shipStats} from "../world/ship-config.js";
 import {STARTER_SHIP} from "../world/ships.js";
@@ -24,15 +25,15 @@ function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned,..
 function deposits(entries){return entries.map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,remaining:o.remaining,generation:o.generation,scanned:!!o.scanned}));}
 export function snapshot(world){
  const p=world.player;
- return {version:SAVE_VERSION,sectorId:world.sectorId,player:{x:p.x,y:p.y,heading:p.heading,credits:p.credits,shipType:p.shipType,cargo:{...p.cargo.items},hangar:{ownedShips:[...p.hangar.ownedShips],ownedModules:[...p.hangar.ownedModules],equipped:{...p.hangar.equipped},warehouses:Object.fromEntries(Object.entries(p.hangar.warehouses).map(([k,v])=>[k,{...v}]))}},sectors:Object.fromEntries(Object.entries(world.sectors).map(([id,s])=>[id,{stations:scanned(s.stations),structures:scanned(s.structures),rocks:deposits(s.rocks),gasClouds:deposits(s.gasClouds)}]))};
+ return {version:SAVE_VERSION,layoutVersion:LAYOUT_VERSION,sectorId:world.sectorId,player:{x:p.x,y:p.y,heading:p.heading,credits:p.credits,shipType:p.shipType,cargo:{...p.cargo.items},hangar:{ownedShips:[...p.hangar.ownedShips],ownedModules:[...p.hangar.ownedModules],equipped:{...p.hangar.equipped},warehouses:Object.fromEntries(Object.entries(p.hangar.warehouses).map(([k,v])=>[k,{...v}]))}},sectors:Object.fromEntries(Object.entries(world.sectors).map(([id,s])=>[id,{stations:scanned(s.stations),structures:scanned(s.structures),rocks:deposits(s.rocks),gasClouds:deposits(s.gasClouds)}]))};
 }
-function restoreContacts(target,source,deposit=false){
+function restoreContacts(target,source,deposit=false,width=SECTOR_WIDTH,height=SECTOR_HEIGHT){
  check(Array.isArray(source),"Contacts invalides");
  const byId=new Map(source.map(o=>[o?.id,o]));check(byId.size===source.length&&source.every(o=>target.some(t=>t.id===o.id)),"Contacts inconnus ou dupliqués");
  const optional=t=>t.siteKind==="anomaly"||t.siteKind==="gravimetric"||t.siteKind==="lost-probe";
  check(target.every(t=>byId.has(t.id)||optional(t)),"Contacts manquants");
- for(const t of target){const s=byId.get(t.id);if(!s&&optional(t))continue;check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;if(isScientificSite(t)){check(s.explored===undefined||typeof s.explored==="boolean","Exploration invalide");check(!s.explored||s.scanned,"Site non identifié");t.explored=!!s.explored;const legacy=s.x===undefined&&s.y===undefined&&s.generation===undefined;if(!legacy){check(finite(s.x,t.size/2,2400-t.size/2)&&finite(s.y,t.size/2,3600-t.size/2)&&integer(s.generation),"Position scientifique invalide");Object.assign(t,{x:s.x,y:s.y,generation:s.generation});}}
- if(deposit){check(s.type===t.type&&finite(s.x,t.r,2400-t.r)&&finite(s.y,t.r,3600-t.r)&&integer(s.remaining)&&s.remaining<=t.initial&&integer(s.generation),"Gisement invalide");Object.assign(t,{x:s.x,y:s.y,remaining:s.remaining,generation:s.generation});}}
+ for(const t of target){const s=byId.get(t.id);if(!s&&optional(t))continue;check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;if(isScientificSite(t)){check(s.explored===undefined||typeof s.explored==="boolean","Exploration invalide");check(!s.explored||s.scanned,"Site non identifié");t.explored=!!s.explored;const legacy=s.x===undefined&&s.y===undefined&&s.generation===undefined;if(!legacy){check(finite(s.x,t.size/2,width-t.size/2)&&finite(s.y,t.size/2,height-t.size/2)&&integer(s.generation),"Position scientifique invalide");Object.assign(t,{x:s.x,y:s.y,generation:s.generation});}}
+ if(deposit){check(s.type===t.type&&finite(s.x,t.r,width-t.r)&&finite(s.y,t.r,height-t.r)&&integer(s.remaining)&&s.remaining<=t.initial&&integer(s.generation),"Gisement invalide");Object.assign(t,{x:s.x,y:s.y,remaining:s.remaining,generation:s.generation});}}
 }
 export function restoreSnapshot(data){
  check(object(data)&&data.version===SAVE_VERSION,"Version de sauvegarde non compatible");
@@ -44,13 +45,20 @@ export function restoreSnapshot(data){
  const modules=list(h.ownedModules,id=>typeof id==="string"&&!!getModule(id));
  check(object(h.equipped)&&object(h.warehouses),"Hangar invalide");
  const equipped={};for(const slot of slots){const id=h.equipped[slot]??null;check(id===null||modules.includes(id)&&getModule(id).slot===slot,"Module incompatible");equipped[slot]=id;}
+ const legacy=data.layoutVersion===undefined;check(legacy||data.layoutVersion===LAYOUT_VERSION,"Version de carte incompatible");
  const sectors={};for(const [id,s] of Object.entries(data.sectors)){
  const target=createSector(id);check(target&&object(s),"Secteur inconnu");
- restoreContacts(target.stations,s.stations);restoreContacts(target.structures,s.structures);restoreContacts(target.rocks,s.rocks,true);restoreContacts(target.gasClouds,s.gasClouds,true);sectors[id]=target;}
+ if(legacy){const old=createLegacySector(id);restoreContacts(old.stations,s.stations,false,2400,3600);restoreContacts(old.structures,s.structures,false,2400,3600);restoreContacts(old.rocks,s.rocks,true,2400,3600);restoreContacts(old.gasClouds,s.gasClouds,true,2400,3600);
+ for(const a of target.stations){const b=old.stations.find(x=>x.id===a.id);if(b)a.scanned=b.scanned;}
+ for(const a of target.structures){const b=old.structures.find(x=>x.id===a.id);if(b){if(isScientificSite(a)){a.generation=b.generation||0;a.explored=!!b.explored;a.scanned=a.explored;}else a.scanned=b.scanned;}}
+ for(const a of [...target.rocks,...target.gasClouds]){const b=[...old.rocks,...old.gasClouds].find(x=>x.id===a.id);if(b){a.remaining=b.remaining;a.generation=b.generation||0;}}
+ }else{restoreContacts(target.stations,s.stations);restoreContacts(target.structures,s.structures);restoreContacts(target.rocks,s.rocks,true);restoreContacts(target.gasClouds,s.gasClouds,true);for(const d of [...target.rocks,...target.gasClouds,...target.structures.filter(isScientificSite)])check(infrastructureClear(target,d),"Ressource trop proche d’une infrastructure");}
+ sectors[id]=target;}
  check(Object.hasOwn(sectors,data.sectorId)&&Object.hasOwn(sectors,"oree-a"),"Position inconnue");
- const sector=sectors[data.sectorId];check(finite(d.x,16,sector.width-16)&&finite(d.y,16,sector.height-16),"Position invalide");
+ const sector=sectors[data.sectorId];check(finite(d.x,16,(legacy?2400:sector.width)-16)&&finite(d.y,16,(legacy?3600:sector.height)-16),"Position invalide");
+ const position=legacy?(()=>{const old=createLegacySector(data.sectorId),nearest=old.stations.slice().sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y))[0],station=sector.stations.find(s=>s.id===nearest.id);return {x:station.x+station.size/2+180,y:station.y};})():d;
  const warehouses={};for(const [key,stock] of Object.entries(h.warehouses)){const [sid,stid,...rest]=key.split("/");check(!rest.length&&Object.hasOwn(sectors,sid)&&sectors[sid].stations.some(s=>s.id===stid),"Entrepôt inconnu");warehouses[key]=items(stock);}
- Object.assign(p,{x:d.x,y:d.y,heading:d.heading,credits:d.credits,shipType:d.shipType,hangar:{ownedShips:ships,ownedModules:modules,equipped,warehouses}});
+ Object.assign(p,{x:position.x,y:position.y,heading:d.heading,credits:d.credits,shipType:d.shipType,hangar:{ownedShips:ships,ownedModules:modules,equipped,warehouses}});
  p.cargo.items=items(d.cargo);p.cargo.capacity=shipStats(p).capacity;
  check(cargoUsed(p.cargo)<=p.cargo.capacity,"Soute surchargée");
  Object.assign(w,{sectors,sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,gasClouds:sector.gasClouds,structures:sector.structures});

@@ -1,3 +1,5 @@
+import {stationSupports} from "../world/sector-layout.js";
+import {renderStorage} from "./ship-panel.js";
 import {analyzeData} from "../core/exploration.js";
 import {getCargoType} from "../world/resources.js";
 import {renderIndustry} from "./industry-panel.js";
@@ -15,9 +17,11 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
  document.querySelector("#station-undock").addEventListener("click",onUndock);
  function refresh(){
   const station=dockedStation(world);if(!station)return;
+  const available=key=>key==="industry"?stationSupports(station,"refining")||stationSupports(station,"assembly"):stationSupports(station,key);if(!available(tab))tab="storage";
   heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
-  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs){b.hidden=b.dataset.stationTab==="research"&&station.type!=="research-array";b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));}
+  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs){b.hidden=!available(b.dataset.stationTab);b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));}
   const update=r=>{feedback.textContent=hangarMessage(r.reason);if(r.ok)onChange();refresh();};
+  if(tab==="storage"){renderStorage(world,body,update);return;}
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
   if(tab==="industry"){renderIndustry(world,body,update);return;}
@@ -37,5 +41,5 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
   const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);if(r.ok)onChange();refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
- return {open(){tab="market";feedback.textContent="Vendez les marchandises de votre soute, ou transformez-les dans Industrie.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+ return {open(){const s=dockedStation(world);tab=stationSupports(s,"market")?"market":stationSupports(s,"refining")||stationSupports(s,"assembly")?"industry":"storage";feedback.textContent="Entrepôt local · services selon le type de station.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
 }

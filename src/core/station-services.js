@@ -1,3 +1,4 @@
+import {stationSupports} from "../world/sector-layout.js";
 import {cargoUsed,stopMining} from "./mining.js";
 import {CARGO_TYPES,getCargoType} from "../world/resources.js";
 export const DOCK_MARGIN=65,DOCK_MAX_SPEED=30,UNDOCK_MARGIN=85;
@@ -30,13 +31,13 @@ export function saleQuote(world,id,amount){
  const value=price*amount;return Number.isSafeInteger(value)?{id,amount,value}:null;
 }
 export function sellResource(world,id,amount){
- if(!dockedStation(world))return {ok:false,reason:"not-docked"};
+ if(!dockedStation(world))return {ok:false,reason:"not-docked"};if(!stationSupports(dockedStation(world),"market"))return {ok:false,reason:"service"};
  const quote=saleQuote(world,id,amount);if(!quote)return {ok:false,reason:"quantity"};
  const balance=world.player.credits+quote.value;if(!Number.isSafeInteger(balance))return {ok:false,reason:"overflow"};
  world.player.cargo.items[id]-=amount;world.player.credits=balance;return {ok:true,...quote};
 }
 export function sellAll(world){
- if(!dockedStation(world))return {ok:false,reason:"not-docked"};
+ if(!dockedStation(world))return {ok:false,reason:"not-docked"};if(!stationSupports(dockedStation(world),"market"))return {ok:false,reason:"service"};
  const cargo=world.player.cargo,quotes=[];
  for(const type of CARGO_TYPES){const qty=cargo.items[type.id]??0;if(qty===0)continue;const q=saleQuote(world,type.id,qty);if(!q)return {ok:false,reason:"quantity"};quotes.push(q);}
  if(!quotes.length)return {ok:false,reason:"empty"};
@@ -45,4 +46,4 @@ export function sellAll(world){
  for(const q of quotes)cargo.items[q.id]-=q.amount;
  world.player.credits=balance;return {ok:true,amount,value};
 }
-export function stationMessage(reason){return ({scan:"Scannez les contacts avant d’amarrer",distance:"Approchez d’une station",speed:"Ralentissez pour amarrer",docked:"Déjà amarré","not-docked":"Amarrage nécessaire",empty:"Soute vide",quantity:"Quantité indisponible",overflow:"Solde maximal atteint"})[reason]||"Service indisponible";}
+export function stationMessage(reason){return ({scan:"Scannez les contacts avant d’amarrer",distance:"Approchez d’une station",speed:"Ralentissez pour amarrer",docked:"Déjà amarré","not-docked":"Amarrage nécessaire",empty:"Soute vide",quantity:"Quantité indisponible",overflow:"Solde maximal atteint",service:"Ce service est réservé aux hubs commerciaux"})[reason]||"Service indisponible";}

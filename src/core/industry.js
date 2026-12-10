@@ -1,3 +1,4 @@
+import {stationSupports} from "../world/sector-layout.js";
 import {RAW_TYPES,getCargoType,volumeUnits} from "../world/resources.js";
 import {INDUSTRY_ITEMS,getIndustryItem,getProcessRecipe} from "../world/industry.js";
 import {cargoFit} from "./mining.js";
@@ -33,13 +34,13 @@ export function consumeRecipe(world,recipe){
 export function stockVolume(stock){return INDUSTRY_ITEMS.reduce((sum,t)=>sum+(stock?.[t.id]||0)*volumeUnits(t),0);}
 
 export function maxProcessBatches(world,id){
- const p=getProcessRecipe(id),stock=stationStock(world);if(!p||!stock)return 0;
+ const p=getProcessRecipe(id),stock=stationStock(world);if(!p||!stock||!stationSupports(dockedStation(world),p.kind))return 0;
  const current=stock[id]??0;if(!Number.isSafeInteger(current)||current<0)return 0;
  return Math.min(Number.MAX_SAFE_INTEGER-current,...Object.entries(p.inputs).map(([key,n])=>Number.isSafeInteger(stock[key])&&stock[key]>=0?Math.floor(stock[key]/n):0));
 }
 export function processReadiness(world,id,batches=1){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};
- const p=getProcessRecipe(id);if(!p)return {ok:false,reason:"unknown"};
+ const p=getProcessRecipe(id);if(!p)return {ok:false,reason:"unknown"};if(!stationSupports(dockedStation(world),p.kind))return {ok:false,reason:"service"};
  if(!Number.isSafeInteger(batches)||batches<=0)return {ok:false,reason:"quantity"};
  const inputs=Object.fromEntries(Object.entries(p.inputs).map(([key,n])=>[key,n*batches]));
  if(Object.values(inputs).some(n=>!Number.isSafeInteger(n)))return {ok:false,reason:"overflow"};
