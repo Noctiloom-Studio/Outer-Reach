@@ -281,5 +281,5 @@ test("migration v1 : sauvegardes antérieures au chantier exploration",()=>{
  const w=createWorld();w.player.credits=123;const legacy=snapshot(w);
  for(const s of Object.values(legacy.sectors)){s.structures=s.structures.filter(x=>!x.id.endsWith("-anomaly"));for(const x of s.structures)delete x.explored;}
  for(const id of ["telemetry","wreck-archive","scientific-data"])delete legacy.player.cargo[id];
- const restored=restoreSnapshot(legacy);assert.equal(restored.player.credits,123);assert.equal(restored.player.cargo.telemetry,0);assert.equal(restored.structures.find(x=>x.type==="anomaly").scanned,false);
+ const restored=restoreSnapshot(legacy);assert.equal(restored.player.credits,123);for(const id of ["telemetry","wreck-archive","scientific-data"])assert.equal(restored.player.cargo.items[id],0);assert.equal(restored.structures.find(x=>x.type==="anomaly").scanned,false);
 });
