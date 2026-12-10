@@ -1,7 +1,7 @@
 import {getShipType} from "../world/ships.js";
 import {FLEET_ART,activeFleetArt,setFleetTestVisual} from "../world/fleet-art.js";
 import {SHIP_SPECS,MODULE_TYPES,shipStats,getModule} from "../world/ship-config.js";
-import {SHIP_RECIPES,MODULE_RECIPES} from "../world/industry.js";
+import {SHIP_RECIPES,MODULE_RECIPES,getIndustryItem,REFINED_TYPES,COMPONENT_TYPES,rawEquivalent} from "../world/industry.js";
 import {stationStock,moveOre,stockVolume} from "../core/industry.js";
 import {cargoFit} from "../core/mining.js";
 import {RESOURCE_TYPES,formatVolume,getResourceType} from "../world/resources.js";
@@ -9,12 +9,14 @@ import {craftShip,switchShip,craftModule,fitModule,shipCraftReadiness,shipSwitch
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function action(label,fn,ready,attr,id,update){const b=el("button",label,"oro-button");b.type="button";b.dataset[attr]=id;b.disabled=!ready.ok;if(!ready.ok)b.title=hangarMessage(ready.reason);b.addEventListener("click",()=>update(fn()));return b;}
 function statsLine(s){return formatVolume(s.capacity)+" m³ · "+s.speed+" u/s · Scan "+s.scanRange+" u · "+s.miningYield+" u/cycle";}
-function recipeText(recipe,stock){return recipe?Object.entries(recipe).map(([id,n])=>getResourceType(id).label+" "+(stock?(stock[id]||0)+"/":"")+n).join(" · "):"Offert au départ";}
-function storage(world,body,update){
+function recipeText(recipe,stock){return recipe?Object.entries(recipe).map(([id,n])=>getIndustryItem(id).label+" "+(stock?(stock[id]||0)+"/":"")+n).join(" · "):"Offert au départ";}
+export function renderStorage(world,body,update){
  const stock=stationStock(world)||{},p=world.player,wrap=el("details",undefined,"fleet-storage");wrap.open=true;
- wrap.append(el("summary","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³"),el("small","Déposez des minerais ici pour fabriquer. Stock propre à cette station ; session uniquement."));
+ wrap.append(el("summary","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³"),el("small","Déposez vos minerais puis transformez-les dans Industrie. Stock propre à cette station ; session uniquement."));
  for(const t of RESOURCE_TYPES){const row=el("div",undefined,"fleet-storage-row"),qty=p.cargo.items[t.id]||0,stored=stock[t.id]||0,n=Math.min(stored,cargoFit(p.cargo,t.id));
  row.append(el("span",t.label+" · soute "+qty+" / stock "+stored),action("Déposer",()=>moveOre(world,t.id,qty,true),{ok:qty>0,reason:"quantity"},"depositOre",t.id,update),action("Retirer",()=>moveOre(world,t.id,n,false),{ok:n>0,reason:"cargo"},"withdrawOre",t.id,update));wrap.append(row);}
+ const processed=[...REFINED_TYPES,...COMPONENT_TYPES].filter(t=>(stock[t.id]||0)>0);
+ if(processed.length){wrap.append(el("strong","Matériaux industriels (stock local)"));for(const t of processed)wrap.append(el("small",t.label+" · "+stock[t.id]+" u"));}
  body.append(wrap);
 }
 function icon(art,legacyId){const im=el("img");im.src=new URL("../../assets/ships/"+(art?"fleet/"+art.icon:legacyId+".png"),import.meta.url).href;im.alt="";im.width=48;im.height=48;return im;}
@@ -34,15 +36,15 @@ export function renderShipOverview(world,body){
 export function renderHangar(world,body,update){
  const p=world.player,art=activeFleetArt(p),refresh=()=>update({ok:true,reason:"fleet-preview"});
  body.append(el("p","Vaisseau actif : "+(art?modelName(art):getShipType(p.shipType).label),"hangar-heading"));
- testNotice(p,body,refresh);storage(world,body,update);
+ testNotice(p,body,refresh);renderStorage(world,body,update);
  groups(body,models=>{const group=el("div");for(const a of models){const id=a.profileId,row=el("div",undefined,"hangar-row"),info=el("div"),buttons=el("div",undefined,"fleet-actions");row.dataset.fleetModel=a.id;
  info.append(el("strong",modelName(a)+" · "+a.role));
- const s=shipStats(p,id),owned=p.hangar.ownedShips.includes(id);info.append(el("small",statsLine(s)),el("small","Coque "+s.hull+" · Bouclier "+s.shield+" · Énergie "+s.energy),el("small",owned?"Possédé":recipeText(SHIP_RECIPES[id],stationStock(world)||{})));
+ const s=shipStats(p,id),owned=p.hangar.ownedShips.includes(id);info.append(el("small",statsLine(s)),el("small","Coque "+s.hull+" · Bouclier "+s.shield+" · Énergie "+s.energy),el("small",owned?"Possédé":recipeText(SHIP_RECIPES[id],stationStock(world)||{})));if(!owned)info.append(el("small","Équivalent brut : "+recipeText(rawEquivalent(SHIP_RECIPES[id]))));
  buttons.append(id===p.shipType?el("span","Actif","hangar-active"):owned?action("Activer",()=>switchShip(world,id),shipSwitchReadiness(world,id),"activateShip",id,update):action("Fabriquer",()=>craftShip(world,id),shipCraftReadiness(world,id),"craftShip",id,update));
  if(p.fleetTest)buttons.append(testButton(p,a,refresh));row.append(icon(a),info,buttons);group.append(row);}return group;});
 }
 export function renderModules(world,body,update){
- const p=world.player;body.append(el("p","3 emplacements actifs · modules transférés au vaisseau actif. Budget de coque prévu : "+shipStats(p).slotBudget+".","hangar-heading"));storage(world,body,update);
- for(const m of MODULE_TYPES){const row=el("div",undefined,"module-row"),info=el("div"),owned=p.hangar.ownedModules.includes(m.id),active=p.hangar.equipped[m.slot]===m.id;info.append(el("strong",m.label),el("small",m.description),el("small",active?"Installé":owned?"Possédé":recipeText(MODULE_RECIPES[m.id],stationStock(world)||{})));
+ const p=world.player;body.append(el("p","3 emplacements actifs · modules transférés au vaisseau actif. Budget de coque prévu : "+shipStats(p).slotBudget+".","hangar-heading"));renderStorage(world,body,update);
+ for(const m of MODULE_TYPES){const row=el("div",undefined,"module-row"),info=el("div"),owned=p.hangar.ownedModules.includes(m.id),active=p.hangar.equipped[m.slot]===m.id;info.append(el("strong",m.label),el("small",m.description),el("small",active?"Installé":owned?"Possédé":recipeText(MODULE_RECIPES[m.id],stationStock(world)||{})));if(!owned)info.append(el("small","Équivalent brut : "+recipeText(rawEquivalent(MODULE_RECIPES[m.id]))));
  const b=owned?action(active?"Retirer":"Installer",()=>fitModule(world,m.id,!active),moduleFitReadiness(world,m.id,!active),active?"removeModule":"fitModule",m.id,update):action("Fabriquer",()=>craftModule(world,m.id),moduleCraftReadiness(world,m.id),"craftModule",m.id,update);row.append(info,b);body.append(row);}
 }

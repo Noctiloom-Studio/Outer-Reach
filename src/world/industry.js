@@ -1,5 +1,6 @@
 import {FLEET_ART} from "./fleet-art.js";
-// Temporary ore-only recipes: gas, data, loot and refining are not collectible yet.
+import {RESOURCE_TYPES,getResourceType} from "./resources.js";
+// Provisional raw-equivalent costs; gas, data and loot are not collectible yet.
 const ore=(ferrite,cobalt=0,silica=0,aetherite=0,noctyrite=0,vesperite=0)=>Object.freeze(Object.fromEntries(Object.entries({ferrite,cobalt,silica,aetherite,noctyrite,vesperite}).filter(([,n])=>n>0)));
 const recipes={
  astrion:[null,ore(42,14,8),ore(150,45,24,10,5),ore(480,140,80,32,20,8)],
@@ -7,5 +8,41 @@ const recipes={
  meridian:[ore(18,3),ore(72,20,8),ore(270,75,30,10,7),ore(900,220,96,36,26,10)],
  vanth:[ore(10,4),ore(40,20,8),ore(150,70,26,12,9),ore(500,210,84,40,30,12)]
 };
-export const SHIP_RECIPES=Object.freeze(Object.fromEntries(FLEET_ART.filter(a=>a.profileId!=="pathfinder").map(a=>[a.profileId,recipes[a.corp][["S","M","L","XL"].indexOf(a.grade)]])));
-export const MODULE_RECIPES=Object.freeze({"scanner-i":ore(6),"extractor-i":ore(8,2),"cargo-i":ore(10,2)});
+export const RAW_SHIP_COSTS=Object.freeze(Object.fromEntries(FLEET_ART.filter(a=>a.profileId!=="pathfinder").map(a=>[a.profileId,recipes[a.corp][["S","M","L","XL"].indexOf(a.grade)]])));
+export const RAW_MODULE_COSTS=Object.freeze({"scanner-i":ore(6),"extractor-i":ore(8,2),"cargo-i":ore(10,2)});
+
+const freeze=Object.freeze;
+export const REFINED_TYPES=freeze(RESOURCE_TYPES.map(t=>freeze({id:"refined-"+t.id,label:t.label+" (raffiné)",volume:t.volume,ore:t.id})));
+export const COMPONENT_TYPES=freeze([
+ {id:"hull-plate",label:"Plaque structurelle",volume:.20},
+ {id:"control-circuit",label:"Circuit de contrôle",volume:.20},
+ {id:"optical-array",label:"Bloc optique",volume:.30},
+ {id:"energy-cell",label:"Cellule énergétique",volume:.40}
+].map(freeze));
+export const INDUSTRY_ITEMS=freeze([...RESOURCE_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
+export function getIndustryItem(id){return INDUSTRY_ITEMS.find(t=>t.id===id)||null;}
+const recipe=(id,inputs,kind)=>freeze({id,inputs:freeze(inputs),kind});
+export const REFINING_RECIPES=freeze(REFINED_TYPES.map(t=>recipe(t.id,{[t.ore]:1},"refining")));
+export const ASSEMBLY_RECIPES=freeze([
+ recipe("hull-plate",{"refined-ferrite":2},"assembly"),
+ recipe("control-circuit",{"refined-cobalt":1},"assembly"),
+ recipe("optical-array",{"refined-silica":1},"assembly"),
+ recipe("energy-cell",{"refined-aetherite":1},"assembly")
+]);
+export const PROCESS_RECIPES=freeze([...REFINING_RECIPES,...ASSEMBLY_RECIPES]);
+export function getProcessRecipe(id){return PROCESS_RECIPES.find(p=>p.id===id)||null;}
+function industrialCost(raw){
+ const out={};const add=(id,n)=>{if(n>0)out[id]=n;};
+ add("hull-plate",Math.floor((raw.ferrite||0)/2));add("refined-ferrite",(raw.ferrite||0)%2);
+ add("control-circuit",raw.cobalt||0);add("optical-array",raw.silica||0);add("energy-cell",raw.aetherite||0);
+ add("refined-noctyrite",raw.noctyrite||0);add("refined-vesperite",raw.vesperite||0);
+ return freeze(out);
+}
+const convert=raw=>freeze(Object.fromEntries(Object.entries(raw).map(([id,cost])=>[id,industrialCost(cost)])));
+export const SHIP_RECIPES=convert(RAW_SHIP_COSTS),MODULE_RECIPES=convert(RAW_MODULE_COSTS);
+export function rawEquivalent(cost){
+ const total={};
+ function expand(id,n){if(getResourceType(id)){total[id]=(total[id]||0)+n;return;}const p=getProcessRecipe(id);if(!p)throw new RangeError("Unknown industrial item: "+id);for(const [k,v] of Object.entries(p.inputs))expand(k,v*n);}
+ for(const [id,n] of Object.entries(cost||{}))expand(id,n);
+ return total;
+}

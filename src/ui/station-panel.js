@@ -1,3 +1,4 @@
+import {renderIndustry} from "./industry-panel.js";
 import {renderHangar,renderModules} from "./ship-panel.js";
 import {hangarMessage} from "../core/hangar.js";
 import {cargoUsed} from "../core/mining.js";
@@ -17,6 +18,7 @@ export function createStationPanel(world,onUndock){
   const update=r=>{feedback.textContent=hangarMessage(r.reason);refresh();};
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
+  if(tab==="industry"){renderIndustry(world,body,update);return;}
   for(const type of RESOURCE_TYPES){
    const quantity=cargo.items[type.id],row=node("div",undefined,"station-resource"),img=node("img");
    img.src=new URL("../../assets/resources/icons/"+type.id+".png",import.meta.url).href;img.alt="";img.width=32;img.height=32;
@@ -32,5 +34,5 @@ export function createStationPanel(world,onUndock){
   const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
- return {open(){tab="market";feedback.textContent="Vendez vos minerais ou déposez-les dans l’entrepôt du hangar.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+ return {open(){tab="market";feedback.textContent="Vendez vos minerais ou transformez-les dans Industrie.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
 }
