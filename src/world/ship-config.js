@@ -8,10 +8,11 @@ const values={
  meridian:[[12,140,350,3,200,120,100,6],[30,130,365,3,310,175,145,5],[75,115,380,4,480,255,200,3.8],[180,95,400,5,750,390,300,2.7]],
  vanth:[[2,300,450,2,85,150,140,11],[5,265,470,2,155,240,200,9],[10,230,490,3,275,390,300,7],[22,185,510,4,475,620,450,5]]
 };
-const slots=[3,5,7,10];
+const slots=[3,5,7,10]; // separate future fitting budget, not the number of sockets
+const sockets=[3,4,5,5];
 export const SHIP_SPECS=Object.freeze(Object.fromEntries(FLEET_ART.map(a=>{
  const i=["S","M","L","XL"].indexOf(a.grade),[cap,speed,scanRange,miningYield,hull,shield,energy,response]=values[a.corp][i];
- return [a.profileId,Object.freeze({capacity:cap*100,speed,scanRange,miningYield,hull,shield,energy,response,slotBudget:slots[i]})];
+ return [a.profileId,Object.freeze({capacity:cap*100,speed,scanRange,miningYield,hull,shield,energy,response,slotBudget:slots[i],moduleSlots:sockets[i]})];
 })));
 export const MODULE_TYPES=Object.freeze([
  {id:"scanner-i",slot:"scanner",label:"Scanner amplifié I",bonus:150,stat:"scanRange",description:"Portée de scan +150 u"},
@@ -24,4 +25,19 @@ export function shipStats(player,shipId=player.shipType,equipped=player.hangar?.
  const id=fleetArt(shipId)?.profileId||STARTER_SHIP,base=SHIP_SPECS[id]||SHIP_SPECS[STARTER_SHIP],stats={...base};
  for(const id of Object.values(equipped||{})){const m=getModule(id);if(m)stats[m.stat]+=m.bonus;}
  return stats;
+}
+
+export const COCKPIT_MODULE_SLOTS=Object.freeze([
+ {id:"scanner",label:"Scan",asset:"scan.svg"},
+ {id:"mining",label:"Mine",asset:"mine.png"},
+ {id:"cargo",label:"Soute",asset:"cargo.svg"},
+ {id:"reserve-1",label:"4"},
+ {id:"reserve-2",label:"5"}
+].map(Object.freeze));
+export function cockpitModuleSlots(player){
+ const limit=shipStats(player).moduleSlots;
+ return COCKPIT_MODULE_SLOTS.map((s,i)=>{
+  const module=i<3?getModule(player.hangar?.equipped?.[s.id]):null;
+  return {...s,locked:i>=limit,installed:!!module,module,state:i>=limit?"locked":module?"passive":i<3?"empty":"reserved"};
+ });
 }

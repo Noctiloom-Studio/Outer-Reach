@@ -33,7 +33,7 @@ export function renderShipOverview(world,body){
  const p=world.player,s=shipStats(p),type=getShipType(p.shipType),art=activeFleetArt(p);body.replaceChildren();
  const top=el("div",undefined,"ship-current"),info=el("div");
  info.append(el("strong",(art?modelName(art)+" · ":"")+type.label+" · "+type.role),el("small",statsLine(s)),el("small","Coque "+s.hull+" · Bouclier "+s.shield+" · Énergie "+s.energy+" (réserves pour combat)"));top.append(icon(art,type.id),info);body.append(top);
- const mods=el("div",undefined,"ship-loadout");for(const [slot,label] of [["scanner","Scanner"],["mining","Extraction"],["cargo","Soute"]]){const m=getModule(p.hangar.equipped[slot]);mods.append(el("p",label+" : "+(m?m.label:"Standard")));}body.append(mods);
+ const mods=el("div",undefined,"ship-loadout");for(const [slot,label] of [["scanner","Scanner"],["mining","Extraction"],["cargo","Soute"]]){const m=getModule(p.hangar.equipped[slot]);mods.append(el("p",label+" : "+(m?m.label:"Standard")));}mods.append(el("p","Emplacements : "+shipStats(p).moduleSlots+" / 5"));body.append(mods);
  const refresh=()=>renderShipOverview(world,body);testNotice(p,body,refresh);
  groups(body,models=>{const grid=el("div",undefined,"ship-gallery");for(const a of models){const id=a.profileId,c=el("div",undefined,"ship-preview");c.dataset.fleetModel=a.id;c.append(icon(a),el("strong",modelName(a)),el("small",a.id===art?.id?"Actuel":p.hangar.ownedShips.includes(id)?"Possédé":"À fabriquer"));c.append(el("small",statsLine(SHIP_SPECS[id])));if(p.fleetTest)c.append(testButton(p,a,refresh));grid.append(c);}return grid;});
  
@@ -50,7 +50,7 @@ export function renderHangar(world,body,update){
  if(p.fleetTest)buttons.append(testButton(p,a,refresh));row.append(icon(a),info,buttons);group.append(row);}hangarCorp=models[0].corp;return group;},!p.fleetTest,hangarCorp);
 }
 export function renderModules(world,body,update){
- const p=world.player;body.append(el("p","Modules · "+Object.values(p.hangar.equipped).filter(Boolean).length+"/3 équipés","hangar-heading"));
+ const p=world.player;body.append(el("p","Modules · "+Object.values(p.hangar.equipped).filter(Boolean).length+"/"+shipStats(p).moduleSlots+" équipés","hangar-heading"));
  for(const m of MODULE_TYPES){const row=el("div",undefined,"module-row"),info=el("div"),owned=p.hangar.ownedModules.includes(m.id),active=p.hangar.equipped[m.slot]===m.id;info.append(el("strong",m.label),el("small",m.description),el("small",active?"Installé":owned?"Possédé":recipeText(MODULE_RECIPES[m.id],stationStock(world)||{})));
  const b=owned?action(active?"Retirer":"Installer",()=>fitModule(world,m.id,!active),moduleFitReadiness(world,m.id,!active),active?"removeModule":"fitModule",m.id,update):action("Fabriquer",()=>craftModule(world,m.id),moduleCraftReadiness(world,m.id),"craftModule",m.id,update);row.append(info,b);body.append(row);}
 }

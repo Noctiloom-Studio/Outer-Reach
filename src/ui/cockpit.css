@@ -54,3 +54,12 @@
 #station-tabs{display:flex;flex-wrap:wrap;gap:3px}#station-tabs .oro-button{flex:1 1 28%;min-height:38px}#station-tabs [hidden]{display:none}
 #station-summary,#station-feedback{margin:4px 0}#station-undock{margin-top:5px}
 .fleet-filter{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}.fleet-filter .oro-button{flex:1 1 42%;min-height:38px;font-size:11px}.fleet-filter .oro-button[aria-pressed=true]{color:#87def0;border-color:#87def0}
+
+/* Five sockets, including the two reserved positions. No overflow on narrow phones. */
+#module-rack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;align-items:center}
+.module-socket{width:100%;min-width:0;max-width:44px;box-sizing:border-box;overflow:hidden}
+.module-socket small{font-size:clamp(7px,2.1cqw,9px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.module-socket .socket-symbol{font-size:17px;line-height:18px;color:#8fb7ca}
+.module-socket[data-state=locked]{opacity:.42;border-style:dashed;background:#09121c}
+.module-socket[data-state=locked] .socket-symbol{font-size:13px;color:#8998a7}
+.module-socket[data-state=reserved]{border-style:dashed;opacity:.85}

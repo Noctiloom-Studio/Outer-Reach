@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.8 — 10/12/2026.
+Noctiloom Studio — édition 1.9 — 10/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -157,7 +157,7 @@ Le pilotage automatique doit être plus lent que le pilotage manuel afin de valo
 Le développeur est seul testeur à ce stade et accepte un éventuel reset de progression pour les changements structurels nécessaires. Cette autorisation n'impose pas de reset systématique ; la sauvegarde existante est conservée lorsque possible.
 
 ### 8.4. Refonte ergonomique — chantier 17.4
-Mobile portrait prioritaire, écran de vol sans défilement, identité et ORION dans un cadre élargi, radar conservé. Cockpit inférieur : jauges circulaires coque, bouclier, soute, énergie, vitesse et arrêt Auto, trois emplacements correspondant au modèle d'équipement réellement fonctionnel. Les trois modules actuels sont passifs ; ne pas présenter une activation fictive. Préparer l'activation/cooldown avec le moteur de combat et les nouveaux modules. Aide permanente et objectif de démonstration retirés ; messages contextuels brefs et infobulles conservés.
+Mobile portrait prioritaire, écran de vol sans défilement, identité et ORION dans un cadre élargi, radar conservé. Cockpit inférieur : jauges circulaires coque, bouclier, soute, énergie, vitesse et arrêt Auto, cinq emplacements visibles pour toutes les coques ; capacité par taille S=3, M=4, L=5, XL=5. Les positions non disponibles sont verrouillées visuellement ; les positions supplémentaires accessibles sont réservées aux futurs modules. Le budget d'équipement distinct (3/5/7/10) reste provisoire. Seuls les trois équipements historiques sont effectivement installables à ce stade. Les trois modules actuels sont passifs ; ne pas présenter une activation fictive. Préparer l'activation/cooldown avec le moteur de combat et les nouveaux modules. Aide permanente et objectif de démonstration retirés ; messages contextuels brefs et infobulles conservés.
 Carte à deux niveaux : secteur en cours avec points sélectionnables, filtres et destination unique ; réseau des régions et systèmes existants avec liens réciproques, grade ORION, sélection de la prochaine porte vers la destination. Ne pas inventer une nouvelle hiérarchie géographique tant que le lore n'est pas fixé. Pilotage Auto à 60 % inchangé, aucun saut ni scan automatique. Navigation possible par sélecteur clavier/tactile en complément des points.
 Station : barre de services et désamarrage fixes, contenu seul défilant, marchandises présentes en priorité, hangar filtré par constructeur. Fiches actives, inventaire et catalogue à enrichir après essais. Conserver les fonctionnalités, les illustrations officielles et le mode de test de flotte. Pas de modification des règles économiques ni des sauvegardes.
 

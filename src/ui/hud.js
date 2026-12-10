@@ -1,7 +1,7 @@
 import {startAutopilot,cancelAutopilot,AUTOPILOT_SPEED_RATIO} from "../core/autopilot.js";
 import {renderNavigationMap} from "./navigation-map.js";
 import {investigation,investigationMessage,INVESTIGATE_RANGE,scienceLog} from "../core/exploration.js";
-import {shipStats,getModule} from "../world/ship-config.js";
+import {shipStats,cockpitModuleSlots,COCKPIT_MODULE_SLOTS} from "../world/ship-config.js";
 import {renderShipOverview} from "./ship-panel.js";
 import {dockingReadiness} from "../core/station-services.js";
 import {cargoUsed,miningOpportunity,miningHint,MINE_CYCLE} from "../core/mining.js";
@@ -20,7 +20,7 @@ export function createHud(world,state,onPause,onJump,onScan,onMine,onDock){
  const contacts=makeContacts(world.stations,"station"),rocks=makeContacts(world.rocks,"rock");
  let waypoint=null;const guide=document.querySelector("#navigation-guide"),autoStop=document.querySelector("#autopilot-stop"),autoState=document.querySelector("#autopilot-state");autoStop.addEventListener("click",()=>{cancelAutopilot(world);status.textContent="Pilotage manuel";});
  function chart(){renderNavigationMap(world,body,{current:waypoint,onManual:q=>{cancelAutopilot(world);waypoint={...q,sector:world.sectorId};panel.close();finishPanel();},onAuto:q=>{waypoint={...q,sector:world.sectorId};if(startAutopilot(world,waypoint)){panel.close();finishPanel();status.textContent="Pilotage automatique";}},onClear:()=>{cancelAutopilot(world);waypoint=null;guide.hidden=true;}});}
- const moduleRack=document.querySelector("#module-rack"),moduleSlots=[["scanner","Scan","scan.svg"],["mining","Mine","mine.png"],["cargo","Soute","cargo.svg"]].map(([slot,label,asset])=>{const e=document.createElement("span");e.className="module-socket";e.dataset.moduleSlot=slot;const img=document.createElement("img");img.alt="";img.src="assets/ui/icons/"+asset;const name=document.createElement("small");name.textContent=label;e.append(img,name);moduleRack.append(e);return {slot,label,e,name};});
+ const moduleRack=document.querySelector("#module-rack"),moduleSlots=COCKPIT_MODULE_SLOTS.map(({id:slot,label,asset})=>{const e=document.createElement("span");e.className="module-socket";e.dataset.moduleSlot=slot;const img=asset?document.createElement("img"):document.createElement("span");if(asset){img.alt="";img.src=new URL("../../assets/ui/icons/"+asset,import.meta.url).href;}else{img.className="socket-symbol";img.setAttribute("aria-hidden","true");img.textContent="+";}const name=document.createElement("small");name.textContent=label;e.append(img,name);moduleRack.append(e);return {slot,label,e,img,name};});
  let previousLoadout="",lastStatus="",statusAt=0;
  let structureContacts=[];
  function rebuildStructureContacts(){for(const el of structureContacts)el.remove();structureContacts=world.structures.map(s=>{const el=document.createElement("span");el.className="blip unknown-blip";el.dataset.structure=s.id;el.title="Contact inconnu";el.hidden=true;radar.append(el);return el;});}
@@ -43,7 +43,7 @@ export function createHud(world,state,onPause,onJump,onScan,onMine,onDock){
  return {render(){
  const p=world.player,v=Math.round(Math.hypot(p.vx,p.vy));
  if(status.textContent!==lastStatus){lastStatus=status.textContent;statusAt=performance.now();}status.classList.toggle("status-visible",!!lastStatus&&performance.now()-statusAt<4200);
- const key=moduleSlots.map(s=>p.hangar.equipped[s.slot]||"").join("/");if(key!==previousLoadout){previousLoadout=key;for(const s of moduleSlots){const m=getModule(p.hangar.equipped[s.slot]);s.e.dataset.installed=String(!!m);s.e.title=m?m.label+" · Passif":"Emplacement "+s.label+" · Vide";s.e.setAttribute("aria-label",s.e.title);s.name.textContent=m?"Passif":s.label;}}
+ const loadout=cockpitModuleSlots(p),key=p.shipType+"/"+loadout.map(s=>s.state+":"+(s.module?.id||"")).join("/");if(key!==previousLoadout){previousLoadout=key;for(let i=0;i<moduleSlots.length;i++){const s=moduleSlots[i],m=loadout[i];s.e.dataset.installed=String(m.installed);s.e.dataset.state=m.state;s.e.title=m.locked?"Emplacement verrouillé · coque de taille supérieure requise":m.module?m.module.label+" · Passif":m.state==="reserved"?"Emplacement disponible pour un futur module":"Emplacement "+s.label+" · Vide";s.e.setAttribute("aria-label",s.e.title);s.name.textContent=m.locked?"—":m.installed?"Passif":s.label;if(!m.asset)s.img.textContent=m.locked?"▣":"+";}}
  scan.title="Scanner les contacts à "+shipStats(p).scanRange+" u (R)";
  state.cargo=displayPercent(cargoUsed(p.cargo),p.cargo.capacity);
  const mr=miningOpportunity(world),mining=!!world.mining.targetId,site=investigation(world),explore=!mining&&!mr.ok&&site.target&&site.distance<=INVESTIGATE_RANGE;mine.setAttribute("aria-pressed",String(mining));mine.dataset.ready=String(mining||(explore?site.ok:mr.ok));mine.dataset.mode=explore?"explore":"mining";const hint=explore?investigationMessage(site):miningHint(world);mine.title=hint;miningLabel.textContent=explore?"Étudier":mining?"Arrêter":mr.target?.kind==="gas"?"Collecter":"Miner";if(miningHintEl.textContent!==hint)miningHintEl.textContent=hint;

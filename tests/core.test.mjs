@@ -336,3 +336,11 @@ test("autopilote : plafond relatif pour chaque coque, reprise manuelle et arrêt
  assert.equal(w.autopilot,null);assert.equal(p.vx,0);assert.ok(Math.abs(Math.hypot(p.x-station.x,p.y-station.y)-(station.size/2+45))<=3);assert.equal(w.docking.stationId,null);assert.equal(station.scanned,false);
  assert.ok(startAutopilot(w,{id:"point",sector:w.sectorId,x:p.x+1000,y:p.y}));assert.equal(restoreSnapshot(snapshot(w)).autopilot,null);assert.ok(cancelAutopilot(w));
 });
+
+import {cockpitModuleSlots} from "../src/world/ship-config.js";
+test("cockpit : cinq emplacements, limites par coque et équipement passif",()=>{
+ const w=createWorld(),p=w.player;const limits={S:3,M:4,L:5,XL:5};
+ for(const a of FLEET_ART){p.shipType=a.profileId;const s=cockpitModuleSlots(p);assert.equal(s.length,5);assert.equal(s.filter(x=>!x.locked).length,limits[a.grade]);assert.equal(s.filter(x=>x.state==="reserved").length,limits[a.grade]-3);}
+ p.shipType="pathfinder";p.hangar.equipped.scanner="scanner-i";assert.equal(cockpitModuleSlots(p)[0].state,"passive");assert.equal(cockpitModuleSlots(p)[3].state,"locked");
+ p.fleetTest=true;assert.ok(setFleetTestVisual(p,"vanth-oblivion"));assert.equal(cockpitModuleSlots(p).filter(x=>!x.locked).length,3);
+});
