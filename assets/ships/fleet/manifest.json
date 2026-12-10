@@ -1,0 +1,261 @@
+{
+  "status": "prototype: visual approval and engine integration pending",
+  "source": "four official fleet boards supplied in conversation; Astrion prior prototype reused",
+  "columns": 4,
+  "rows": 4,
+  "order": "clockwise from north",
+  "assets": [
+    {
+      "id": "astrion-vega",
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "atlas": "astrion/astrion-vega-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "414754f7f65ec1bdfea8d25287aab6536387a42075b4630485eb1dec68771244",
+      "corp": "astrion",
+      "grade": "S"
+    },
+    {
+      "id": "astrion-kepler",
+      "cellWidth": 96,
+      "cellHeight": 96,
+      "atlas": "astrion/astrion-kepler-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "5dc4fafda0b1be604b319aa4fc1bed8d14fd9744132c2748c99dfdc2513b02b1",
+      "corp": "astrion",
+      "grade": "M"
+    },
+    {
+      "id": "astrion-pulsar",
+      "cellWidth": 128,
+      "cellHeight": 128,
+      "atlas": "astrion/astrion-pulsar-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "39eb4ebb7b4e155d5b9e819caee89984ca4c60a6a0b44382f6fe2e409cb949e1",
+      "corp": "astrion",
+      "grade": "L"
+    },
+    {
+      "id": "astrion-odyssey",
+      "cellWidth": 192,
+      "cellHeight": 192,
+      "atlas": "astrion/astrion-odyssey-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "854597009cf90c762e0832055ae959f89f3c146b09ebf01e34a18fd61a7a5220",
+      "corp": "astrion",
+      "grade": "XL"
+    },
+    {
+      "id": "karvex-bore",
+      "corp": "karvex",
+      "grade": "S",
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "atlas": "karvex/karvex-bore-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "27342e109c936022f80419d044b8612455a733b0b7cb41fe052e4def71ebdb4b",
+      "minMarginPx": 4
+    },
+    {
+      "id": "karvex-stratum",
+      "corp": "karvex",
+      "grade": "M",
+      "cellWidth": 96,
+      "cellHeight": 96,
+      "atlas": "karvex/karvex-stratum-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "08e2de05be0aab0431ec902083c65e23eea5b24ec89525a5a84e78ce8da989e5",
+      "minMarginPx": 4
+    },
+    {
+      "id": "karvex-mantle",
+      "corp": "karvex",
+      "grade": "L",
+      "cellWidth": 128,
+      "cellHeight": 128,
+      "atlas": "karvex/karvex-mantle-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "9ec839c59a101e47d45bef668d06db71ad70b5974b56df282a4946f2a38c4954",
+      "minMarginPx": 4
+    },
+    {
+      "id": "karvex-titanis",
+      "corp": "karvex",
+      "grade": "XL",
+      "cellWidth": 192,
+      "cellHeight": 192,
+      "atlas": "karvex/karvex-titanis-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "f5078ce35570daffbff2f1ee201a50a0ad38c175a8aec0933ec19f7f7dabfa3d",
+      "minMarginPx": 5
+    },
+    {
+      "id": "meridian-relay",
+      "corp": "meridian",
+      "grade": "S",
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "atlas": "meridian/meridian-relay-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "ff1e57bcbd02e701f0dfa2f75a3077f041986191181afd729be6c45fdd020d3f",
+      "minMarginPx": 4
+    },
+    {
+      "id": "meridian-transit",
+      "corp": "meridian",
+      "grade": "M",
+      "cellWidth": 96,
+      "cellHeight": 96,
+      "atlas": "meridian/meridian-transit-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "4d6aaa56e8bfd165abc6c3b7bd4148931e8c94c83958dff8f60b7d84145ab442",
+      "minMarginPx": 4
+    },
+    {
+      "id": "meridian-caravan",
+      "corp": "meridian",
+      "grade": "L",
+      "cellWidth": 128,
+      "cellHeight": 128,
+      "atlas": "meridian/meridian-caravan-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "2a480b19c3f4676fc9b3c035a421e88813eecc4ed0960060dc39b87aefde367e",
+      "minMarginPx": 4
+    },
+    {
+      "id": "meridian-monolith",
+      "corp": "meridian",
+      "grade": "XL",
+      "cellWidth": 192,
+      "cellHeight": 192,
+      "atlas": "meridian/meridian-monolith-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "104d5121b63da8cf05d91d6fa161c36051585ded606562a06bb83d1bc4594c20",
+      "minMarginPx": 5
+    },
+    {
+      "id": "vanth-raven",
+      "corp": "vanth",
+      "grade": "S",
+      "cellWidth": 64,
+      "cellHeight": 64,
+      "atlas": "vanth/vanth-raven-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "e4a3085eceb0a3b9078c9e113e7b1c6f8a1c4ed1dcea66d0ff43799cb73dad9a",
+      "minMarginPx": 4
+    },
+    {
+      "id": "vanth-spectre",
+      "corp": "vanth",
+      "grade": "M",
+      "cellWidth": 96,
+      "cellHeight": 96,
+      "atlas": "vanth/vanth-spectre-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "18de2c5fb468851d2fbe4f20257ee50ff25bf3fb3f6b3c6f5e61243c65799931",
+      "minMarginPx": 4
+    },
+    {
+      "id": "vanth-nemesis",
+      "corp": "vanth",
+      "grade": "L",
+      "cellWidth": 128,
+      "cellHeight": 128,
+      "atlas": "vanth/vanth-nemesis-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "2e7199b341ab90c498342d5491d8ec0014f26347669520ba31015708747c83f9",
+      "minMarginPx": 4
+    },
+    {
+      "id": "vanth-oblivion",
+      "corp": "vanth",
+      "grade": "XL",
+      "cellWidth": 192,
+      "cellHeight": 192,
+      "atlas": "vanth/vanth-oblivion-sheet.png",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "orientations": 16,
+      "stepDegrees": 22.5,
+      "sha256": "09d63ee37cd65aa03042a9bb3e7b723039060700e36bc92232256d11db6ce88c",
+      "minMarginPx": 5
+    }
+  ]
+}
