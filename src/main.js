@@ -1,3 +1,4 @@
+import {cancelAutopilot} from "./core/autopilot.js";
 import {investigation,investigate,investigationMessage,INVESTIGATE_RANGE} from "./core/exploration.js";
 import {scanContacts} from "./core/scanner.js";
 import {updateScienceRespawns,updateRespawns} from "./world/respawns.js";
@@ -27,10 +28,10 @@ const input=createInput(document.querySelector("#stick"),document.querySelector(
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
 function requestScan(){if(!enabled())return;const r=scanContacts(world);saveProgress();hudState.scanSerial++;status.textContent=r.found?r.found+" contact(s) identifié(s) · "+r.deposits+" gisement(s)":"Aucun contact à portée";}
-function requestMine(){if(!enabled())return;const site=investigation(world);if(!world.mining.targetId&&!miningOpportunity(world).ok&&site.target&&site.distance<=INVESTIGATE_RANGE){const r=investigate(world);status.textContent=investigationMessage(r);if(r.ok){input.clear();clock.accumulator=0;saveProgress();}return;}const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
+function requestMine(){if(!enabled())return;cancelAutopilot(world);const site=investigation(world);if(!world.mining.targetId&&!miningOpportunity(world).ok&&site.target&&site.distance<=INVESTIGATE_RANGE){const r=investigate(world);status.textContent=investigationMessage(r);if(r.ok){input.clear();clock.accumulator=0;saveProgress();}return;}const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
 const stationPanel=createStationPanel(world,requestUndock,saveProgress);
 function requestDock(){
- if(!enabled())return;const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}
+ if(!enabled())return;cancelAutopilot(world);const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}
  miningSerial=world.mining.serial;input.clear();clock.accumulator=0;status.textContent="Amarré : "+r.station.label;stationPanel.open();saveProgress();
 }
 function requestUndock(){
@@ -38,7 +39,7 @@ function requestUndock(){
 }
 function requestJump(){
  if(!enabled())return;
- const result=travel(world);
+ cancelAutopilot(world);const result=travel(world);
  if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();saveProgress();}
  else document.querySelector("#status").textContent=result.reason==="scan"?"Scannez les contacts avant de sauter":result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
 }
@@ -144,7 +145,7 @@ window.addEventListener("noctiloom:compte",()=>{if(started&&cloudSession&&compte
 window.addEventListener("online",()=>{if(cloudSession&&!localSave.blocked)void cloudSession.sync();});
 setInterval(()=>{if(started&&cloudSession&&!localSave.blocked)void cloudSession.sync();},30000);
 let last=null;
-document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden)saveProgress();});
+document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden){cancelAutopilot(world);saveProgress();}});
 window.addEventListener("pagehide",saveProgress);
 setInterval(saveProgress,5000);
 function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}

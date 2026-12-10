@@ -163,4 +163,13 @@ try{
  await ep.locator('[data-window="inventory"]').tap();assert.equal(await ep.locator('[data-resource="wreck-archive"]').textContent(),"3");await ep.locator("#panel-close").tap();
  await ep.reload();await ep.locator("#play").tap();await ep.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===15);await ep.locator('[data-window="missions"]').tap();assert.match(await ep.locator("#panel-body").textContent(),/Données récupérées/);
  await ec.close();console.log("Exploration : épave, données et reprise OK");
+
+ // Autopilot through actual map controls, cap and manual override.
+ const auc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),aup=await auc.newPage();
+ await aup.goto(base);await aup.locator("#play").tap();await aup.locator('[data-window="map"]').tap();await aup.locator('[data-autopilot="station-2"]').tap();
+ await aup.waitForFunction(()=>document.querySelector("#world").dataset.autopilot==="active"&&parseInt(document.querySelector("#speed").textContent)>100);
+ assert.ok(parseInt(await aup.locator("#speed").textContent())<=132);assert.equal(await aup.locator("#autopilot-state").textContent(),"AUTO · 132 u/s max");
+ await aup.keyboard.down("ArrowRight");await aup.waitForFunction(()=>document.querySelector("#world").dataset.autopilot==="idle"&&parseInt(document.querySelector("#speed").textContent)>150);await aup.keyboard.up("ArrowRight");
+ await aup.locator('[data-window="map"]').tap();await aup.locator('[data-autopilot="station-2"]').tap();await aup.locator("#autopilot-stop").tap();await aup.waitForFunction(()=>document.querySelector("#world").dataset.autopilot==="idle");
+ await auc.close();console.log("Pilotage automatique : cap, commandes manuelles et stop OK");
 }finally{if(browser)await browser.close();server.kill();}

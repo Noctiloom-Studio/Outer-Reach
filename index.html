@@ -20,7 +20,7 @@
  <button class="context-action" data-action="scan" type="button" title="Scanner les contacts à 400 u (R)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
  <button class="context-action" data-action="mine" type="button" aria-pressed="false" data-ready="false" aria-describedby="mining-hint" title="Approcher un gisement puis miner (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
  </div>
-<div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div><div class="flight-info"><span id="speed">0 u/s</span><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress><small>Flèches · ZQSD · WASD</small></div></div>
+<div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div><div class="flight-info"><span id="speed">0 u/s</span><span id="autopilot-state" hidden>AUTO</span><button id="autopilot-stop" class="oro-button" type="button" hidden>Stop auto</button><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress><small>Flèches · ZQSD · WASD</small></div></div>
 <nav class="oro-nav" id="nav" aria-label="Navigation principale">
 <button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/map.svg" alt=""><span>Carte</span></button>
 <button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>Vaisseau</span></button>

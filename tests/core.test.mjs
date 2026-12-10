@@ -320,3 +320,19 @@ test("logistique 17.2 : raffinage, fret local, assemblage, construction et vente
  at("industry");assert.equal(stationStock(w),null);assert.equal(processMaterials(w,"refined-ferrite",1).reason,"service");assert.ok(moveCargo(w,"refined-ferrite",18).ok);assert.ok(processMaterials(w,"hull-plate",9).ok);assert.ok(craftShip(w,"prospector").ok);assert.ok(switchShip(w,"prospector").ok);assert.ok(moveCargo(w,"hull-plate",3,false).ok);assert.equal(refinery["refined-ferrite"],0);assert.equal(sellAll(w).reason,"service");
  at("market");assert.equal(craftModule(w,"scanner-i").reason,"service");assert.equal(sellAll(w).value,72);assert.equal(p.credits,72);assert.equal(p.cargo.capacity,600);
 });
+
+import {startAutopilot,cancelAutopilot,AUTOPILOT_SPEED_RATIO} from "../src/core/autopilot.js";
+test("autopilote : plafond relatif pour chaque coque, reprise manuelle et arrêt",()=>{
+ for(const id of Object.keys(SHIP_SPECS)){
+  const w=createWorld(),p=w.player;p.shipType=id;p.vx=SHIP_SPECS[id].speed;
+  assert.ok(startAutopilot(w,{id:"point",sector:w.sectorId,x:p.x+3000,y:p.y}));
+  assert.ok(Math.hypot(p.vx,p.vy)<=SHIP_SPECS[id].speed*AUTOPILOT_SPEED_RATIO+1e-8);
+  for(let i=0;i<120;i++){step(w,{x:0,y:0},1/60);assert.ok(Math.hypot(p.vx,p.vy)<=SHIP_SPECS[id].speed*.6+1e-8);}
+  assert.ok(w.autopilot);for(let i=0;i<180;i++)step(w,{x:1,y:0},1/60);assert.equal(w.autopilot,null);assert.ok(p.vx>SHIP_SPECS[id].speed*.99);
+ }
+ const w=createWorld(),p=w.player,station=w.stations[0];assert.equal(startAutopilot(w,{sector:"onyx",x:p.x,y:p.y}),false);
+ assert.ok(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}));
+ for(let i=0;i<600&&w.autopilot;i++)step(w,{x:0,y:0},1/60);
+ assert.equal(w.autopilot,null);assert.equal(p.vx,0);assert.ok(Math.abs(Math.hypot(p.x-station.x,p.y-station.y)-(station.size/2+45))<=3);assert.equal(w.docking.stationId,null);assert.equal(station.scanned,false);
+ assert.ok(startAutopilot(w,{id:"point",sector:w.sectorId,x:p.x+1000,y:p.y}));assert.equal(restoreSnapshot(snapshot(w)).autopilot,null);assert.ok(cancelAutopilot(w));
+});
