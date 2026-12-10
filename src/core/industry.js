@@ -8,14 +8,14 @@ export function stationStock(world,create=false){
  if(!Object.hasOwn(stores,key)){if(!create)return null;stores[key]=Object.fromEntries(INDUSTRY_ITEMS.map(t=>[t.id,0]));}
  return stores[key];
 }
-export function moveOre(world,id,amount,deposit=true){
+export function moveCargo(world,id,amount,deposit=true){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};
  if(!getCargoType(id)||!Number.isSafeInteger(amount)||amount<=0)return {ok:false,reason:"quantity"};
  const cargo=world.player.cargo,stock=stationStock(world,true),from=deposit?cargo.items:stock,to=deposit?stock:cargo.items;
- if(!Number.isSafeInteger(from[id])||from[id]<amount)return {ok:false,reason:"quantity"};
+ if(!Number.isSafeInteger(from[id]??0)||(from[id]??0)<amount)return {ok:false,reason:"quantity"};
  if(!deposit&&cargoFit(cargo,id)<amount)return {ok:false,reason:"cargo"};
- if(!Number.isSafeInteger(to[id]+amount))return {ok:false,reason:"overflow"};
- from[id]-=amount;to[id]+=amount;return {ok:true,reason:deposit?"deposited":"withdrawn"};
+ if(!Number.isSafeInteger(to[id]??0)||(to[id]??0)<0||!Number.isSafeInteger((to[id]??0)+amount))return {ok:false,reason:"overflow"};
+ from[id]-=amount;to[id]=(to[id]??0)+amount;return {ok:true,reason:deposit?"deposited":"withdrawn"};
 }
 export function recipeReadiness(world,recipe){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};
@@ -54,3 +54,6 @@ export function processMaterials(world,id,batches=1){
  stock[id]=(stock[id]??0)+batches;
  return {ok:true,reason:p.kind==="refining"?"refined":"assembled",id,amount:batches};
 }
+
+// Compatibility alias for previous callers.
+export const moveOre=moveCargo;

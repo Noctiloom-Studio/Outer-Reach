@@ -204,3 +204,26 @@ test("gaz : secteurs, stocks, scan, collecte, volume et spécialisation",()=>{
 });
 
 import {stopMining} from "../src/core/mining.js";
+
+import {CARGO_TYPES,CARGO_GROUPS} from "../src/world/resources.js";
+import {moveCargo} from "../src/core/industry.js";
+test("logistique : catalogue commun, volumes et transfert industriel entre stations",()=>{
+ assert.equal(CARGO_TYPES.length,22);assert.equal(new Set(CARGO_TYPES.map(t=>t.id)).size,22);assert.equal(CARGO_GROUPS.flatMap(g=>g.items).length,22);
+ const w=createWorld(),p=w.player;assert.equal(moveCargo(w,"hull-plate",1,false).reason,"not-docked");
+ Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);
+ p.cargo.items.ferrite=18;assert.ok(moveCargo(w,"ferrite",18).ok);assert.ok(processMaterials(w,"refined-ferrite",18).ok);assert.ok(processMaterials(w,"hull-plate",9).ok);
+ const source=stationStock(w);assert.equal(source["hull-plate"],9);
+ assert.equal(moveCargo(w,"hull-plate",10,false).reason,"quantity");assert.equal(source["hull-plate"],9);
+ assert.ok(moveCargo(w,"hull-plate",9,false).ok);assert.equal(cargoUsed(p.cargo),180);assert.equal(source["hull-plate"],0);
+ p.cargo.items.cobalt=6;assert.equal(cargoUsed(p.cargo),300);source["refined-cobalt"]=1;assert.equal(moveCargo(w,"refined-cobalt",1,false).reason,"cargo");assert.equal(source["refined-cobalt"],1);
+ assert.ok(undock(w).ok);const gate=nearestGate(w).gate;Object.assign(p,{x:gate.x,y:gate.y});scanContacts(w);assert.ok(travel(w).ok);assert.equal(p.cargo.items["hull-plate"],9);
+ const st=w.stations[0];Object.assign(p,{x:st.x,y:st.y});scanContacts(w);assert.ok(dock(w).ok);assert.equal(stationStock(w),null);assert.ok(moveCargo(w,"hull-plate",6).ok);assert.equal(stationStock(w)["hull-plate"],6);assert.equal(source["hull-plate"],0);
+ assert.ok(craftShip(w,"prospector").ok);assert.equal(stationStock(w)["hull-plate"],0);assert.equal(p.cargo.items["hull-plate"],3);
+ assert.equal(sellResource(w,"hull-plate",1).value,24);assert.equal(sellAll(w).value,168);assert.equal(p.credits,192);assert.equal(cargoUsed(p.cargo),0);
+});
+test("commerce industriel : prix cohérents, refus atomiques et soute pleine",()=>{
+ for(const t of CARGO_TYPES){assert.ok(Number.isSafeInteger(t.price)&&t.price>0);assert.ok(volumeUnits(t)>0);if(t.kind==="refined"||t.kind==="component"){const raw=rawEquivalent({[t.id]:1});assert.ok(t.price>Object.entries(raw).reduce((sum,[id,n])=>sum+RESOURCE_PRICES[id]*n,0));}}
+ const w=createWorld(),p=w.player;Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);p.cargo.items["energy-cell"]=1;const stock=stationStock(w,true);stock["hull-plate"]=20;
+ assert.equal(moveCargo(w,"hull-plate",14,false).reason,"cargo");assert.equal(stock["hull-plate"],20);assert.equal(moveCargo(w,"hull-plate",1.5,false).reason,"quantity");
+ p.credits=Number.MAX_SAFE_INTEGER;const before={...p.cargo.items};assert.equal(sellAll(w).reason,"overflow");assert.deepEqual(p.cargo.items,before);
+});

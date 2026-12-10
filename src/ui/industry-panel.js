@@ -14,7 +14,7 @@ function renderGroup(world,body,update,heading,recipes){
  }
 }
 export function renderIndustry(world,body,update){
- body.append(el("p","Minerais bruts → matériaux raffinés → composants → fabrication.","hangar-heading"),el("small","Raffinage et assemblage instantanés, sans frais. Les produits restent dans cet entrepôt ; transport des produits industriels à venir."));
+ body.append(el("p","Minerais bruts → matériaux raffinés → composants → fabrication.","hangar-heading"),el("small","Raffinage et assemblage instantanés, sans frais. Les produits sont déposés dans cet entrepôt ; retirez-les en soute pour les transporter ou les vendre."));
  renderStorage(world,body,update);renderGroup(world,body,update,"01 · Raffinage",REFINING_RECIPES);renderGroup(world,body,update,"02 · Assemblage",ASSEMBLY_RECIPES);
  body.append(el("small","Utilisez les composants dans les services Hangar et Modules."));
 }

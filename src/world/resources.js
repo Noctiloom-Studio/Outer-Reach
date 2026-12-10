@@ -18,7 +18,7 @@ export const GAS_TYPES=Object.freeze([
 export const VOLUME_SCALE=100;
 export function volumeUnits(type){return Math.round(type.volume*VOLUME_SCALE);}
 export function formatVolume(units){return (units/VOLUME_SCALE).toFixed(2).replace(".",",");}
-export function getCargoType(id){return getResourceType(id)||GAS_TYPES.find(g=>g.id===id)||null;}
+export function getCargoType(id){return CARGO_TYPES.find(t=>t.id===id)||null;}
 const placements=[{x:1000,y:1580,r:25,type:"ferrite"},{x:1510,y:1920,r:36,type:"cobalt"},{x:850,y:2130,r:18,type:"silica"},{x:1340,y:2250,r:29,type:"aetherite"}];
 export function getResourceType(id){return RESOURCE_TYPES.find(r=>r.id===id)||null;}
 export function createDeposits(types=["ferrite","cobalt"]){
@@ -34,4 +34,12 @@ export function createGasClouds(types){
  return types.map((id,i)=>{const t=getGasType(id),[x,y]=[[650,1150],[2100,3150]][i];return {id:"gas-"+(i+1),kind:"gas",type:id,x,y,r:42,scanned:false,generation:0,remaining:t.stock,initial:t.stock};});
 }
 export function allDeposits(world){return [...world.rocks,...(world.gasClouds||[])];}
-export function resourceIcon(type){return type.id+(type.kind==="gas"?".svg":".png");}
+export function resourceIcon(type){return type.id+(["gas","refined","component"].includes(type.kind)?".svg":".png");}
+
+ // Shared catalogue: all transportable goods use integer hundredths of m³.
+export const REFINED_TYPES=Object.freeze(RESOURCE_TYPES.map(t=>Object.freeze({id:"refined-"+t.id,label:t.label+" (raffiné)",volume:t.volume,ore:t.id,price:Math.ceil(t.price*1.2),kind:"refined",color:t.color})));
+export const COMPONENT_TYPES=Object.freeze([{"id":"hull-plate","label":"Plaque structurelle","volume":0.2,"price":24,"color":"#aebac7","kind":"component"},{"id":"control-circuit","label":"Circuit de contrôle","volume":0.2,"price":30,"color":"#72b5ef","kind":"component"},{"id":"optical-array","label":"Bloc optique","volume":0.3,"price":72,"color":"#c8d6a8","kind":"component"},{"id":"energy-cell","label":"Cellule énergétique","volume":0.4,"price":150,"color":"#c49aee","kind":"component"}].map(Object.freeze));
+export const CARGO_TYPES=Object.freeze([...RAW_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
+export const CARGO_GROUPS=Object.freeze([
+ {label:"Minerais",items:RESOURCE_TYPES},{label:"Gaz",items:GAS_TYPES},{label:"Matériaux raffinés",items:REFINED_TYPES},{label:"Composants",items:COMPONENT_TYPES}
+].map(Object.freeze));

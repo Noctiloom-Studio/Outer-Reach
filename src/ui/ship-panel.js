@@ -2,9 +2,9 @@ import {getShipType} from "../world/ships.js";
 import {FLEET_ART,activeFleetArt,setFleetTestVisual} from "../world/fleet-art.js";
 import {SHIP_SPECS,MODULE_TYPES,shipStats,getModule} from "../world/ship-config.js";
 import {SHIP_RECIPES,MODULE_RECIPES,getIndustryItem,REFINED_TYPES,COMPONENT_TYPES,rawEquivalent} from "../world/industry.js";
-import {stationStock,moveOre,stockVolume} from "../core/industry.js";
+import {stationStock,moveCargo,stockVolume} from "../core/industry.js";
 import {cargoFit} from "../core/mining.js";
-import {RAW_TYPES,formatVolume} from "../world/resources.js";
+import {CARGO_GROUPS,formatVolume,volumeUnits} from "../world/resources.js";
 import {craftShip,switchShip,craftModule,fitModule,shipCraftReadiness,shipSwitchReadiness,moduleCraftReadiness,moduleFitReadiness,hangarMessage} from "../core/hangar.js";
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function action(label,fn,ready,attr,id,update){const b=el("button",label,"oro-button");b.type="button";b.dataset[attr]=id;b.disabled=!ready.ok;if(!ready.ok)b.title=hangarMessage(ready.reason);b.addEventListener("click",()=>update(fn()));return b;}
@@ -12,11 +12,17 @@ function statsLine(s){return formatVolume(s.capacity)+" m³ · "+s.speed+" u/s �
 function recipeText(recipe,stock){return recipe?Object.entries(recipe).map(([id,n])=>getIndustryItem(id).label+" "+(stock?(stock[id]||0)+"/":"")+n).join(" · "):"Offert au départ";}
 export function renderStorage(world,body,update){
  const stock=stationStock(world)||{},p=world.player,wrap=el("details",undefined,"fleet-storage");wrap.open=true;
- wrap.append(el("summary","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³"),el("small","Déposez vos ressources ; les minerais peuvent être transformés dans Industrie. Stock propre à cette station ; session uniquement."));
- for(const t of RAW_TYPES){const row=el("div",undefined,"fleet-storage-row"),qty=p.cargo.items[t.id]||0,stored=stock[t.id]||0,n=Math.min(stored,cargoFit(p.cargo,t.id));
- row.append(el("span",t.label+" · soute "+qty+" / stock "+stored),action("Déposer",()=>moveOre(world,t.id,qty,true),{ok:qty>0,reason:"quantity"},"depositOre",t.id,update),action("Retirer",()=>moveOre(world,t.id,n,false),{ok:n>0,reason:"cargo"},"withdrawOre",t.id,update));wrap.append(row);}
- const processed=[...REFINED_TYPES,...COMPONENT_TYPES].filter(t=>(stock[t.id]||0)>0);
- if(processed.length){wrap.append(el("strong","Matériaux industriels (stock local)"));for(const t of processed)wrap.append(el("small",t.label+" · "+stock[t.id]+" u"));}
+ wrap.append(el("summary","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³"),el("small","Transférez vos marchandises entre la soute et cet entrepôt. Stock propre à cette station ; session uniquement."));
+ for(const group of CARGO_GROUPS){
+ const section=el("details",undefined,"cargo-category");section.open=group.items.some(t=>(p.cargo.items[t.id]||0)>0||(stock[t.id]||0)>0);
+ // Keep raw minerals visible for first-time pilots, even with no stock.
+ if(group.label==="Minerais")section.open=true;
+ section.append(el("summary",group.label));
+ for(const t of group.items){const row=el("div",undefined,"fleet-storage-row"),qty=p.cargo.items[t.id]||0,stored=stock[t.id]||0,n=Math.min(stored,cargoFit(p.cargo,t.id));
+ const info=el("div");info.append(el("span",t.label),el("small","Soute "+qty+" / stock "+stored+" · "+formatVolume(volumeUnits(t))+" m³/u"));
+ row.append(info,action("Déposer",()=>moveCargo(world,t.id,qty,true),{ok:qty>0,reason:"quantity"},"depositOre",t.id,update),action("Retirer",()=>moveCargo(world,t.id,n,false),{ok:n>0,reason:"cargo"},"withdrawOre",t.id,update));section.append(row);}
+ wrap.append(section);
+ }
  body.append(wrap);
 }
 function icon(art,legacyId){const im=el("img");im.src=new URL("../../assets/ships/"+(art?"fleet/"+art.icon:legacyId+".png"),import.meta.url).href;im.alt="";im.width=48;im.height=48;return im;}

@@ -1,6 +1,6 @@
 import {FLEET_ART} from "./fleet-art.js";
-import {RESOURCE_TYPES,RAW_TYPES,getResourceType} from "./resources.js";
-// Provisional raw-equivalent costs; gas, data and loot are not collectible yet.
+import {RESOURCE_TYPES,CARGO_TYPES,REFINED_TYPES,COMPONENT_TYPES,getResourceType} from "./resources.js";
+// Provisional raw-equivalent costs; gases are collected but not yet used in recipes.
 const ore=(ferrite,cobalt=0,silica=0,aetherite=0,noctyrite=0,vesperite=0)=>Object.freeze(Object.fromEntries(Object.entries({ferrite,cobalt,silica,aetherite,noctyrite,vesperite}).filter(([,n])=>n>0)));
 const recipes={
  astrion:[null,ore(42,14,8),ore(150,45,24,10,5),ore(480,140,80,32,20,8)],
@@ -12,14 +12,8 @@ export const RAW_SHIP_COSTS=Object.freeze(Object.fromEntries(FLEET_ART.filter(a=
 export const RAW_MODULE_COSTS=Object.freeze({"scanner-i":ore(6),"extractor-i":ore(8,2),"cargo-i":ore(10,2)});
 
 const freeze=Object.freeze;
-export const REFINED_TYPES=freeze(RESOURCE_TYPES.map(t=>freeze({id:"refined-"+t.id,label:t.label+" (raffiné)",volume:t.volume,ore:t.id})));
-export const COMPONENT_TYPES=freeze([
- {id:"hull-plate",label:"Plaque structurelle",volume:.20},
- {id:"control-circuit",label:"Circuit de contrôle",volume:.20},
- {id:"optical-array",label:"Bloc optique",volume:.30},
- {id:"energy-cell",label:"Cellule énergétique",volume:.40}
-].map(freeze));
-export const INDUSTRY_ITEMS=freeze([...RAW_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
+export {REFINED_TYPES,COMPONENT_TYPES};
+export const INDUSTRY_ITEMS=CARGO_TYPES;
 export function getIndustryItem(id){return INDUSTRY_ITEMS.find(t=>t.id===id)||null;}
 const recipe=(id,inputs,kind)=>freeze({id,inputs:freeze(inputs),kind});
 export const REFINING_RECIPES=freeze(REFINED_TYPES.map(t=>recipe(t.id,{[t.ore]:1},"refining")));

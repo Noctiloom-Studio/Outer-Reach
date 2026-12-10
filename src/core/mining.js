@@ -1,7 +1,7 @@
 import {shipStats} from "../world/ship-config.js";
-import {RAW_TYPES,getCargoType,volumeUnits,allDeposits} from "../world/resources.js";
+import {CARGO_TYPES,getCargoType,volumeUnits,allDeposits} from "../world/resources.js";
 export const CARGO_CAPACITY=300,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
-export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RAW_TYPES.map(r=>[r.id,0]))};}
+export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(CARGO_TYPES.map(r=>[r.id,0]))};}
 export function cargoUsed(cargo){return Object.entries(cargo.items).reduce((sum,[id,n])=>sum+n*(getCargoType(id)?volumeUnits(getCargoType(id)):0),0);}
 export function cargoFree(cargo){return Math.max(0,cargo.capacity-cargoUsed(cargo));}
 export function cargoFit(cargo,id){const t=getCargoType(id);return t?Math.floor(cargoFree(cargo)/volumeUnits(t)):0;}

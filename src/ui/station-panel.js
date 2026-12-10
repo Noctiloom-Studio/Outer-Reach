@@ -2,7 +2,7 @@ import {renderIndustry} from "./industry-panel.js";
 import {renderHangar,renderModules} from "./ship-panel.js";
 import {hangarMessage} from "../core/hangar.js";
 import {cargoUsed} from "../core/mining.js";
-import {RAW_TYPES,formatVolume,volumeUnits,resourceIcon} from "../world/resources.js";
+import {CARGO_TYPES,CARGO_GROUPS,formatVolume,volumeUnits,resourceIcon} from "../world/resources.js";
 import {dockedStation,sellResource,sellAll,RESOURCE_PRICES,stationMessage} from "../core/station-services.js";
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function button(text,action,disabled=false){const b=node("button",text,"oro-button");b.type="button";b.disabled=disabled;b.addEventListener("click",action);return b;}
@@ -19,8 +19,8 @@ export function createStationPanel(world,onUndock){
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
   if(tab==="industry"){renderIndustry(world,body,update);return;}
-  for(const type of RAW_TYPES){
-   const quantity=cargo.items[type.id],row=node("div",undefined,"station-resource"),img=node("img");
+  for(const group of CARGO_GROUPS){const section=node("details",undefined,"cargo-category");section.open=group.label==="Minerais"||group.items.some(t=>(cargo.items[t.id]||0)>0);section.append(node("summary",group.label));for(const type of group.items){
+   const quantity=cargo.items[type.id]??0,row=node("div",undefined,"station-resource"),img=node("img");
    img.src=new URL("../../assets/resources/icons/"+resourceIcon(type),import.meta.url).href;img.alt="";img.width=32;img.height=32;
    const details=node("div",undefined,"station-resource-details"),label=node("strong",type.label),qty=node("small",quantity+" u · "+formatVolume(volumeUnits(type))+" m³/u · "+RESOURCE_PRICES[type.id]+" cr/u");qty.dataset.stationResource=type.id;
    details.append(label,qty);
@@ -28,11 +28,11 @@ export function createStationPanel(world,onUndock){
    const sell=(amount)=>{const r=sellResource(world,type.id,amount);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();};
    const one=button("1 u",()=>sell(1),quantity===0);one.dataset.sellOne=type.id;one.setAttribute("aria-label","Vendre une unité de "+type.label);
    const all=button("Lot",()=>sell(quantity),quantity===0);all.dataset.sellLot=type.id;all.setAttribute("aria-label","Vendre le lot de "+type.label);
-   actions.append(one,all);row.append(img,details,actions);body.append(row);
-  }
-  const total=RAW_TYPES.reduce((sum,t)=>sum+cargo.items[t.id]*RESOURCE_PRICES[t.id],0);
+   actions.append(one,all);row.append(img,details,actions);section.append(row);
+  }body.append(section);}
+  const total=CARGO_TYPES.reduce((sum,t)=>sum+(cargo.items[t.id]??0)*RESOURCE_PRICES[t.id],0);
   const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
- return {open(){tab="market";feedback.textContent="Vendez vos ressources ou raffinez vos minerais dans Industrie.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
+ return {open(){tab="market";feedback.textContent="Vendez les marchandises de votre soute, ou transformez-les dans Industrie.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};
 }
