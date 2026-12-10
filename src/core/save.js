@@ -1,7 +1,7 @@
 import {createWorld} from "./simulation.js";
 import {cargoUsed} from "./mining.js";
 import {createSector,SECTOR_DEFS} from "../world/sectors.js";
-import {CARGO_TYPES} from "../world/resources.js";
+import {CARGO_TYPES,DATA_TYPES} from "../world/resources.js";
 import {SHIP_SPECS,getModule,shipStats} from "../world/ship-config.js";
 import {STARTER_SHIP} from "../world/ships.js";
 export const SAVE_VERSION=1,SAVE_KEY="oro.solo.save.v1";
@@ -9,9 +9,9 @@ const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 const integer=v=>Number.isSafeInteger(v)&&v>=0;
 const finite=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
 const check=(condition,message)=>{if(!condition)throw new Error(message);};
-const ids=CARGO_TYPES.map(t=>t.id),slots=["scanner","mining","cargo"];
+const ids=[...new Set([...CARGO_TYPES,...DATA_TYPES].map(t=>t.id))],slots=["scanner","mining","cargo"];
 function items(input){
- check(object(input),"Inventaire invalide");const result={};
+ check(object(input),"Inventaire invalide");const result=Object.fromEntries(DATA_TYPES.map(t=>[t.id,0]));
  for(const id of ids){const n=Object.hasOwn(input,id)?input[id]:0;check(integer(n),"Quantité invalide : "+id);result[id]=n;}
  check(Object.keys(input).every(k=>ids.includes(k)),"Ressource inconnue");
  return result;
@@ -49,7 +49,7 @@ export function restoreSnapshot(data){
  const sector=sectors[data.sectorId];check(finite(d.x,16,sector.width-16)&&finite(d.y,16,sector.height-16),"Position invalide");
  const warehouses={};for(const [key,stock] of Object.entries(h.warehouses)){const [sid,stid,...rest]=key.split("/");check(!rest.length&&Object.hasOwn(sectors,sid)&&sectors[sid].stations.some(s=>s.id===stid),"Entrepôt inconnu");warehouses[key]=items(stock);}
  Object.assign(p,{x:d.x,y:d.y,heading:d.heading,credits:d.credits,shipType:d.shipType,hangar:{ownedShips:ships,ownedModules:modules,equipped,warehouses}});
- p.cargo.items=items(d.cargo);p.cargo.capacity=shipStats(p).capacity;
+ p.cargo.items={...p.cargo.items,...items(d.cargo)};p.cargo.capacity=shipStats(p).capacity;
  check(cargoUsed(p.cargo)<=p.cargo.capacity,"Soute surchargée");
  Object.assign(w,{sectors,sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,gasClouds:sector.gasClouds,structures:sector.structures});
  // No active mining, speed, docking or visual-test state is restored.
