@@ -23,7 +23,7 @@ export function shipSwitchReadiness(world,id){
 }
 export function switchShip(world,id){
  const r=shipSwitchReadiness(world,id);if(!r.ok)return r;
- const p=world.player;p.shipType=id;p.cargo.capacity=shipStats(p).capacity;p.vx=0;p.vy=0;return ok("switched",id);
+ const p=world.player;p.shipType=id;p.shipVisualId=null;p.cargo.capacity=shipStats(p).capacity;p.vx=0;p.vy=0;return ok("switched",id);
 }
 export function modulePurchaseReadiness(world,id){
  const p=world.player,m=getModule(id);if(!dockedStation(world))return fail("not-docked");
@@ -45,4 +45,4 @@ export function fitModule(world,id,install=true){
  const r=moduleFitReadiness(world,id,install);if(!r.ok)return r;
  const p=world.player,m=getModule(id);p.hangar.equipped[m.slot]=install?id:null;p.cargo.capacity=shipStats(p).capacity;return ok(install?"fitted":"removed",id);
 }
-export function hangarMessage(reason){return ({bought:"Achat effectué",switched:"Vaisseau activé",fitted:"Module installé",removed:"Module retiré",credits:"Crédits insuffisants",cargo:"Videz une partie de la soute avant ce changement",active:"Déjà dans cet état",owned:"Déjà possédé","not-owned":"Équipement non possédé","not-docked":"Amarrage nécessaire",unknown:"Objet inconnu"})[reason]||"Action indisponible";}
+export function hangarMessage(reason){return ({"fleet-preview":"Coque d’essai actualisée",bought:"Achat effectué",switched:"Vaisseau activé",fitted:"Module installé",removed:"Module retiré",credits:"Crédits insuffisants",cargo:"Videz une partie de la soute avant ce changement",active:"Déjà dans cet état",owned:"Déjà possédé","not-owned":"Équipement non possédé","not-docked":"Amarrage nécessaire",unknown:"Objet inconnu"})[reason]||"Action indisponible";}

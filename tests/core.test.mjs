@@ -133,3 +133,14 @@ test("flotte officielle : 16 identifiants, classes et atlas variables",()=>{
  }
  assert.equal(fleetArt("pathfinder").id,"astrion-vega");assert.equal(fleetArt("vanth-oblivion").cellSize,192);assert.equal(fleetArt("inconnu"),null);assert.throws(()=>shipFrameRect(0,0),RangeError);
 });
+
+import {activeFleetArt,setFleetTestVisual,nozzleOffsets} from "../src/world/fleet-art.js";
+test("flotte : essai visuel indépendant de la propriété et des statistiques",()=>{
+ const w=createWorld(),p=w.player,stats=shipStats(p),credits=p.credits,owned=[...p.hangar.ownedShips];
+ assert.equal(activeFleetArt(p).id,"astrion-vega");assert.equal(setFleetTestVisual(p,"vanth-oblivion"),false);
+ p.fleetTest=true;
+ for(const a of FLEET_ART){assert.ok(setFleetTestVisual(p,a.id));assert.equal(activeFleetArt(p).id,a.id);assert.deepEqual(shipStats(p),stats);assert.equal(p.credits,credits);assert.deepEqual(p.hangar.ownedShips,owned);
+ for(const [x,y] of a.nozzles){assert.ok(x>=0&&x<a.cellSize&&y>=0&&y<a.cellSize);}
+ for(let i=0;i<16;i++){const offsets=nozzleOffsets(a,i*Math.PI/8);assert.equal(offsets.length,a.nozzles.length);assert.ok(offsets.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)));}}
+ assert.equal(setFleetTestVisual(p,"bad"),false);assert.ok(setFleetTestVisual(p,null));assert.equal(activeFleetArt(p).id,"astrion-vega");
+});

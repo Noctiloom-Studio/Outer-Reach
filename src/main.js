@@ -10,6 +10,7 @@ import {createRenderer} from "./render/space.js";
 import {createHud} from "./ui/hud.js";
 import {createHudState} from "./ui/hud-model.js";
 const world=createWorld(),hudState=createHudState(),clock={accumulator:0};let started=false,paused=false;
+world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
 const canvas=document.querySelector("#world"),launch=document.querySelector("#launch"),controls=document.querySelector("#controls"),nav=document.querySelector("#nav");
 const enabled=()=>started&&!paused&&!document.hidden&&!world.docking.stationId;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);

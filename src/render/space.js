@@ -35,7 +35,7 @@ export function createRenderer(canvas,world,hudState){
   ships.draw(ctx,p,effects.time,effects.reduced);
   if(hudState.markers){
     const corners=(x,y,r)=>{ctx.beginPath();for(const sx of [-1,1])for(const sy of [-1,1]){ctx.moveTo(x+sx*(r-8),y+sy*r);ctx.lineTo(x+sx*r,y+sy*r);ctx.lineTo(x+sx*r,y+sy*(r-8));}ctx.stroke();};
-    ctx.strokeStyle="#60E1FF";ctx.lineWidth=1;ctx.globalAlpha=.75;corners(p.x,p.y,24);
+    ctx.strokeStyle="#60E1FF";ctx.lineWidth=1;ctx.globalAlpha=.75;corners(p.x,p.y,Math.max(24,Number(canvas.dataset.shipDrawSize)/2));
     ctx.strokeStyle="#FFCA5C";ctx.font="11px system-ui";ctx.fillStyle="#FFCA5C";for(const st of visibleStations){if(!st.scanned)continue;const r=st.size/2+3;corners(st.x,st.y,r);ctx.textAlign="center";ctx.fillText(st.label,st.x,st.y-r-5);}ctx.textAlign="start";
     for(const r of visibleDeposits){if(r.scanned&&r.remaining>0&&Math.hypot(r.x-p.x,r.y-p.y)<300){const type=r.scanned?getResourceType(r.type):null;ctx.strokeStyle=type?.color||"#9DB5C8";ctx.fillStyle=type?.color||"#9DB5C8";corners(r.x,r.y,r.r+6);ctx.textAlign="center";ctx.fillText(r.remaining===0?"Épuisé":type?type.label+" · "+r.remaining+" u · "+formatVolume(volumeUnits(type))+" m³/u":"Gisement inconnu",r.x,r.y-r.r-10);}}ctx.textAlign="start";
     for(const s of visibleStructures){if(s.scanned&&Math.hypot(s.x-p.x,s.y-p.y)<=400){const r=s.size/2+5;ctx.strokeStyle=s.color;ctx.fillStyle=s.color;corners(s.x,s.y,r);ctx.textAlign="center";ctx.fillText(s.label,s.x,s.y-r-5);if(s.type==="jump-gate"&&s.destination){const dest=getSector(s.destination);if(dest)ctx.fillText(formatOrion(dest.danger),s.x,s.y-r-17);}}}ctx.textAlign="start";

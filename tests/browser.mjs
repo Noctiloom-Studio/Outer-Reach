@@ -9,7 +9,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true});const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});page.on("response",r=>{if(r.status()>=400)errors.push(r.status()+" "+r.url());});await page.goto(base);await page.locator("#play").click();await page.waitForFunction(()=>document.querySelector("#launch").hidden);
   await page.waitForFunction(()=>document.querySelector("#world").dataset.environment==="ready");
   await page.waitForFunction(()=>document.querySelector("#world").dataset.stations==="ready");
-  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.ships==="ready"&&d.shipDrawn==="pathfinder"&&d.shipFrame==="0"&&d.shipPropulsion==="idle";});
+  await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.ships==="ready"&&d.shipDrawn==="pathfinder"&&d.shipArt==="astrion-vega"&&d.shipFrame==="0"&&d.shipPropulsion==="idle";});
   await page.waitForFunction(()=>document.querySelector("#world").dataset.resources==="ready");
   await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.structures==="ready";});
   await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="active");
@@ -19,7 +19,7 @@ try{
   const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,6,"Gisements chargés");
   assert.equal(await page.locator("[data-rock]").count(),4);
   const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite","noctyrite","vesperite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,Array.from({length:6},()=>[32,32]));
-  const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
+  const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/fleet/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
   assert.equal(await page.locator("[data-station]").count(),3);
   const stationAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).length);assert.equal(stationAssets,3,"Sprites de station chargés");
   const backgroundAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).length);assert.equal(backgroundAssets,4,"Textures chargées");
@@ -35,7 +35,7 @@ try{
   await page.keyboard.down("ArrowRight");await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)>50);await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.shipFrame==="4"&&d.shipPropulsion==="active";});assert.ok(Number(await page.locator("#world").getAttribute("data-thrust-length"))>0);await page.keyboard.up("ArrowRight");
   await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)<10);assert.equal(await page.locator("#flight-objective").textContent(),"Commandes testées");await page.waitForFunction(()=>document.querySelector("#world").dataset.scanEffect==="idle");
   const stick=await page.locator("#stick").boundingBox();await page.mouse.move(stick.x+stick.width*.8,stick.y+stick.height*.5);await page.mouse.down();await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)>30);await page.mouse.up();
-  for(const id of ["map","ship","inventory","missions","comms"]){await page.locator('[data-window="'+id+'"]').click();await page.waitForFunction(()=>document.querySelector("#panel").open);const box=await page.locator("#panel").boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5);await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="paused");if(id==="map"){assert.match(await page.locator("#panel-body").textContent(),/ORION I · Havre/);assert.match(await page.locator("#panel-body").textContent(),/ORION III · Brèche/);}if(id==="ship"){assert.equal(await page.locator(".ship-preview").count(),4);await page.waitForFunction(()=>[...document.querySelectorAll(".ship-preview img")].every(i=>i.complete&&i.naturalWidth===48));}await page.locator("#panel-close").click();await page.waitForFunction(()=>!document.querySelector("#panel").open);}
+  for(const id of ["map","ship","inventory","missions","comms"]){await page.locator('[data-window="'+id+'"]').click();await page.waitForFunction(()=>document.querySelector("#panel").open);const box=await page.locator("#panel").boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5);await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="paused");if(id==="map"){assert.match(await page.locator("#panel-body").textContent(),/ORION I · Havre/);assert.match(await page.locator("#panel-body").textContent(),/ORION III · Brèche/);}if(id==="ship"){assert.equal(await page.locator(".ship-preview").count(),16);await page.waitForFunction(()=>[...document.querySelectorAll(".ship-preview img")].every(i=>i.complete&&[64,96,128,192].includes(i.naturalWidth)&&i.naturalWidth===i.naturalHeight));}await page.locator("#panel-close").click();await page.waitForFunction(()=>!document.querySelector("#panel").open);}
   await page.emulateMedia({reducedMotion:"reduce"});await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="reduced");await scanner.click();assert.equal(await page.locator("#world").getAttribute("data-scan-effect"),"idle");
   assert.equal(await page.locator("#sector-name").textContent(),"Zone d’essai A");assert.equal(await page.locator("#sector-security").textContent(),"ORION I · Havre");
   assert.deepEqual(errors,[],"Erreurs navigateur "+width+"x"+height);await context.close();console.log(width+"x"+height+" OK");
@@ -96,7 +96,33 @@ try{
  await tp.locator("#station-sell-all").tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"144");
  await tp.locator('[data-station-tab="hangar"]').tap();await tp.locator('[data-buy-ship="prospector"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"44");await tp.locator('[data-activate-ship="prospector"]').tap();assert.match(await tp.locator("#station-summary").textContent(),/6,00 m³/);
  await tp.locator('[data-station-tab="modules"]').tap();await tp.locator('[data-buy-module="scanner-i"]').tap();await tp.locator('[data-fit-module="scanner-i"]').tap();assert.equal(await tp.locator("#station-summary").getAttribute("data-credits"),"4");
- await tp.locator("#station-undock").tap();await tp.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.docked===""&&d.shipDrawn==="prospector"&&d.capacity==="600"&&d.scanRange==="550"&&d.miningYield==="5";});
+ await tp.locator("#station-undock").tap();await tp.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.docked===""&&d.shipDrawn==="prospector"&&d.shipArt==="karvex-bore"&&d.capacity==="600"&&d.scanRange==="550"&&d.miningYield==="5";});
  await tp.locator('[data-window="ship"]').tap();assert.match(await tp.locator("#panel-body").textContent(),/Prospecteur/);assert.match(await tp.locator("#panel-body").textContent(),/Scanner amplifié I/);
  assert.deepEqual(touchErrors,[]);await tc.close();console.log("Scan, minage tactile, réapparition, achat, activation et modules OK");
+
+ // Full visual test catalogue, using the actual game UI on mobile.
+ const fleetContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const fp=await fleetContext.newPage(),fleetErrors=[];fp.on("pageerror",e=>fleetErrors.push(e.message));fp.on("console",m=>{if(m.type()==="error")fleetErrors.push(m.text());});fp.on("response",r=>{if(r.status()>=400)fleetErrors.push(r.url());});
+ await fp.goto(base+"?fleet-test=1");await fp.locator("#play").tap();
+ await fp.locator('[data-window="ship"]').tap();
+ const ids=await fp.locator("[data-test-fleet]").evaluateAll(els=>els.map(e=>e.dataset.testFleet));assert.equal(ids.length,16);
+ for(const id of ids){const b=fp.locator('[data-test-fleet="'+id+'"]');if(!await b.isDisabled())await b.tap();
+  await fp.waitForFunction(id=>document.querySelector("#world").dataset.shipArt===id,id);
+  assert.equal(await fp.locator("#world").getAttribute("data-capacity"),"300");assert.equal(await fp.locator("#world").getAttribute("data-credits"),"0");}
+ assert.equal(await fp.locator("#world").getAttribute("data-ship-draw-size"),"144");
+ await fp.locator("#panel-close").tap();await fp.keyboard.down("ArrowRight");
+ await fp.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.shipArt==="vanth-oblivion"&&d.shipFrame==="4"&&d.shipPropulsion==="active"&&Number(d.thrustLength)>0;});await fp.keyboard.up("ArrowRight");
+ // Load and draw every direction of every atlas with the real renderer and canvas.
+ const checked=await fp.evaluate(async()=>{
+  const {createShipRenderer}=await import("/src/render/ships.js"),{FLEET_ART}=await import("/src/world/fleet-art.js");
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;const ctx=canvas.getContext("2d");const renderer=createShipRenderer(canvas);
+  let count=0;for(const art of FLEET_ART){
+   const p={shipType:"pathfinder",fleetTest:true,shipVisualId:art.id,x:128,y:128,vx:0,vy:0,heading:0};
+   for(let retry=0;retry<150;retry++){renderer.draw(ctx,p);if(canvas.dataset.shipArt===art.id)break;await new Promise(r=>setTimeout(r,20));}
+   if(canvas.dataset.shipArt!==art.id)throw new Error("Missing atlas "+art.id);
+   for(let i=0;i<16;i++){p.heading=i*Math.PI/8;ctx.clearRect(0,0,256,256);renderer.draw(ctx,p);
+    if(canvas.dataset.shipFrame!==String(i)||canvas.dataset.shipDrawSize!==String(art.drawSize)||!ctx.getImageData(0,0,256,256).data.some((v,j)=>j%4===3&&v>0))throw new Error("Invalid rendered frame "+art.id+" "+i);
+    count++;}
+  }return count;
+ });assert.equal(checked,256);assert.deepEqual(fleetErrors,[]);await fleetContext.close();console.log("Flotte officielle : 16 coques, 256 frames, essai XL et propulsion OK");
 }finally{if(browser)await browser.close();server.kill();}
