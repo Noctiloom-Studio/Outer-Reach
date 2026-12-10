@@ -62,7 +62,7 @@ export function readSave(storage,key=SAVE_KEY){
 }
 export function createLocalSave(storage,initial,key=SAVE_KEY){
  let baseline=initial?.ok?initial.raw:null,revision=initial?.envelope?.revision||0,blocked=!initial?.ok;
- return {get blocked(){return blocked;},write(world,now=Date.now()){
+ return {get blocked(){return blocked;},get raw(){return baseline;},write(world,now=Date.now()){
  if(blocked)return {ok:false,reason:"blocked"};
  try{
  if(storage.getItem(key)!==baseline){blocked=true;return {ok:false,reason:"conflict"};}

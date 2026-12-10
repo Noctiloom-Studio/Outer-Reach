@@ -54,6 +54,7 @@ const compte=window.NoctiloomCompte,partie=compte?.partie;
 function busy(value){accountBusy=value;accountButton.disabled=value;play.disabled=value;for(const b of accountOptions.querySelectorAll("button"))b.disabled=value;}
 function cloudMessage(info){cloudStatus.textContent=info.message;cloudStatus.dataset.state=info.status;}
 function showChoices(){
+ document.querySelector("#account-signout").hidden=false;
  accountOptions.replaceChildren();
  const {local,remote,decoded,guest}=selection,choices=accountChoices(local,decoded,guest);
  const label={local:"Reprendre la partie de cet appareil (compte)",cloud:"Reprendre la partie du cloud",guest:"Copier ma partie invité vers ce compte",new:"Nouvelle partie connectée"};
@@ -70,8 +71,8 @@ async function prepareAccount(){
  let uid=await partie.session();
  if(!uid){const result=await compte.connecter();if(!result.ok)throw Error(result.raison==="bloque"?"Fenêtre Google bloquée. Autorisez les pop-ups puis réessayez.":"Connexion Google annulée ou indisponible.");uid=await partie.session();}
  if(!uid)throw Error("Connexion Google indisponible.");
- const key=accountKey(uid),remote=await partie.lirePrivee(CLOUD_GAME_ID,uid),decoded=decodeCloud(remote,uid),local=readSave(storage,key),guest=readSave(storage);
- const observedRaw=storage.getItem(key);
+ const key=accountKey(uid),remote=await partie.lirePrivee(CLOUD_GAME_ID,uid),decoded=decodeCloud(remote,uid),guest=readSave(storage);
+ const observedRaw=storage.getItem(key),local=readSave({getItem:()=>observedRaw},key);
  selection={uid,key,remote,decoded,local,guest,observedRaw};
  showChoices();
  }catch(e){accountMessage.textContent=e.message||"Compte indisponible. Vous pouvez jouer en invité.";}
@@ -95,15 +96,16 @@ async function chooseAccount(choice){
  Object.assign(world,replacement,{navigationSerial:world.navigationSerial+1});
  world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
  activeKey=s.key;accountUid=s.uid;localSave=createLocalSave(storage,loaded,activeKey);
- cloudSession=createCloudSession({partie,uid:s.uid,remote:latest,getRaw:()=>{if(localSave.blocked)throw Error("blocked");return storage.getItem(activeKey);},onChange:cloudMessage});
+ cloudSession=createCloudSession({partie,uid:s.uid,remote:latest,getRaw:()=>{if(localSave.blocked)throw Error("blocked");if(storage.getItem(activeKey)!==localSave.raw){localSave.block();throw Error("conflict");}return localSave.raw;},onChange:cloudMessage});
  cloudMessage({status:"pending",message:"Compte Noctiloom · synchronisation en attente"});
  startGame();
  }catch(e){accountMessage.textContent=e.message;selection=null;accountOptions.replaceChildren();}
  finally{busy(false);}
 }
 accountButton.addEventListener("click",prepareAccount);
+document.querySelector("#account-signout").addEventListener("click",async()=>{if(started||accountBusy)return;busy(true);selection=null;accountOptions.replaceChildren();try{const result=await compte.deconnecter();if(!result.ok)throw Error("Déconnexion impossible.");document.querySelector("#account-signout").hidden=true;accountMessage.textContent="Compte déconnecté. Choisissez un autre compte Google.";}catch(e){accountMessage.textContent=e.message;}finally{busy(false);}});
 play.addEventListener("click",()=>{if(!accountBusy)startGame();});
-document.querySelector("#account-home").addEventListener("click",()=>{saveProgress();location.reload();});
+document.querySelector("#account-home").addEventListener("click",async()=>{saveProgress();if(cloudSession&&!localSave.blocked)await Promise.race([cloudSession.sync(),new Promise(resolve=>setTimeout(resolve,3000))]);location.reload();});
 window.addEventListener("noctiloom:compte",()=>{if(started&&cloudSession&&!compte.etat().connecte&&!cloudSession.blocked)cloudSession.block();});
 window.addEventListener("online",()=>{if(cloudSession&&!localSave.blocked)void cloudSession.sync();});
 setInterval(()=>{if(started&&cloudSession&&!localSave.blocked)void cloudSession.sync();},30000);
