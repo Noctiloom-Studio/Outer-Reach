@@ -156,8 +156,7 @@ try{
 
  // Actual browser controls: scan, fly to the wreck, investigate, preserve through reload.
  const ec=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),ep=await ec.newPage();
- await ep.goto(base);await ep.locator("#play").tap();await ep.locator('[data-action="scan"]').tap();
- await ep.keyboard.down("ArrowLeft");await ep.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=1035);await ep.keyboard.up("ArrowLeft");
+ await positionAt(ep,"wreck",0,55,0);await ep.locator('[data-action="scan"]').tap();
  await ep.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.mode==="explore"&&document.querySelector('[data-action="mine"]').dataset.ready==="true");await ep.locator('[data-action="mine"]').tap();
  await ep.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===15);
  await ep.waitForFunction(()=>document.querySelector('[data-structure="structure-3"]').dataset.identified==="false");

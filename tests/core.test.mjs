@@ -274,7 +274,7 @@ test("exploration : scan, portée, spécialisation, collecte unique et analyse",
  p.shipType="prospector";assert.equal(scientificYield(w),1);p.shipType="pathfinder";
  const a=w.structures.find(s=>s.type==="anomaly");Object.assign(p,{x:a.x,y:a.y});scanContacts(w);assert.equal(investigate(w).amount,3);assert.equal(p.cargo.items.telemetry,3);
  assert.equal(analyzeData(w,"telemetry",1).reason,"research");const research=w.stations.find(s=>s.type==="research-array");Object.assign(p,{x:research.x,y:research.y});scanContacts(w);assert.ok(dock(w).ok);
- assert.equal(analyzeData(w,"telemetry",4).ok,false);assert.equal(analyzeData(w,"telemetry",3).ok,true);assert.equal(analyzeData(w,"wreck-archive",3).ok,true);assert.equal(p.cargo.items["scientific-data"],6);assert.equal(cargoUsed(p.cargo),30);assert.equal(sellResource(w,"scientific-data",1).value,32);
+ assert.equal(analyzeData(w,"telemetry",4).ok,false);assert.equal(analyzeData(w,"telemetry",3).ok,true);assert.equal(analyzeData(w,"wreck-archive",3).ok,true);assert.equal(p.cargo.items["scientific-data"],6);assert.equal(cargoUsed(p.cargo),30);assert.equal(sellResource(w,"scientific-data",1).reason,"service");assert.ok(undock(w).ok);const hub=w.stations[0];Object.assign(p,{x:hub.x,y:hub.y});scanContacts(w);assert.ok(dock(w).ok);assert.equal(sellResource(w,"scientific-data",1).value,32);
  const restored=restoreSnapshot(snapshot(w));assert.equal(restored.player.cargo.items["scientific-data"],5);assert.ok(restored.structures.filter(s=>s.explored).length===2);assert.equal(restored.player.credits,32);
 });
 test("migration v1 : sauvegardes antérieures au chantier exploration",()=>{
