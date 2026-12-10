@@ -1,3 +1,4 @@
+import {isScientificSite} from "./science-sites.js";
 import {allDeposits} from "./resources.js";
 // Replacement deposits retain the resource distribution, not the discovery.
 export const RESPAWN_CLEARANCE=100,RESPAWN_MIN_DISTANCE=450,RESPAWN_EDGE=120;
@@ -6,8 +7,8 @@ export function isRespawnSafe(world,d,x,y){
  if(Math.hypot(x-world.player.x,y-world.player.y)<RESPAWN_MIN_DISTANCE||Math.hypot(x-d.x,y-d.y)<RESPAWN_MIN_DISTANCE)return false;
  for(const o of [...allDeposits(world),...world.stations,...world.structures]){
   if(o===d)continue;
-  if(Math.hypot(x-o.x,y-o.y)<d.r+(o.r??o.size/2)+RESPAWN_CLEARANCE)return false;
-  if(o.type==="jump-gate"&&Math.hypot(x-o.x-110,y-o.y)<d.r+RESPAWN_CLEARANCE)return false;
+  if(Math.hypot(x-o.x,y-o.y)<(d.r??d.size/2)+(o.r??o.size/2)+RESPAWN_CLEARANCE)return false;
+  if(o.type==="jump-gate"&&Math.hypot(x-o.x-110,y-o.y)<(d.r??d.size/2)+RESPAWN_CLEARANCE)return false;
  }
  return true;
 }
@@ -22,3 +23,12 @@ export function respawnDeposit(world,d,random=Math.random){
 export function updateRespawns(world,random=Math.random){
  let count=0;for(const d of allDeposits(world))if(respawnDeposit(world,d,random))count++;return count;
 }
+
+export function respawnScienceSite(world,site,random=Math.random){
+ if(!isScientificSite(site)||!site.explored||!world.structures.includes(site)||!Number.isSafeInteger(site.generation)||site.generation>=Number.MAX_SAFE_INTEGER)return false;
+ const place=(x,y)=>{if(!isRespawnSafe(world,site,x,y))return false;Object.assign(site,{x,y,scanned:false,explored:false,generation:site.generation+1});return true;};
+ for(let i=0;i<32;i++){const x=Math.round(RESPAWN_EDGE+random()*(world.width-2*RESPAWN_EDGE)),y=Math.round(RESPAWN_EDGE+random()*(world.height-2*RESPAWN_EDGE));if(place(x,y))return true;}
+ for(let y=RESPAWN_EDGE;y<=world.height-RESPAWN_EDGE;y+=120)for(let x=RESPAWN_EDGE;x<=world.width-RESPAWN_EDGE;x+=120)if(place(x,y))return true;
+ return false;
+}
+export function updateScienceRespawns(world,random=Math.random){let count=0;for(const site of world.structures)if(respawnScienceSite(world,site,random))count++;return count;}

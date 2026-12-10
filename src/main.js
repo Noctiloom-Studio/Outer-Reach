@@ -1,6 +1,6 @@
 import {investigation,investigate,investigationMessage,INVESTIGATE_RANGE} from "./core/exploration.js";
 import {scanContacts} from "./core/scanner.js";
-import {updateRespawns} from "./world/respawns.js";
+import {updateScienceRespawns,updateRespawns} from "./world/respawns.js";
 import {dock,undock,stationMessage} from "./core/station-services.js";
 import {createStationPanel} from "./ui/station-panel.js";
 import {engageMining,stepMining,miningMessage,miningEventText,miningHint,miningOpportunity} from "./core/mining.js";
@@ -147,5 +147,5 @@ let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden)saveProgress();});
 window.addEventListener("pagehide",saveProgress);
 setInterval(saveProgress,5000);
-function frame(now){const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);});else clock.accumulator=0;if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
+function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

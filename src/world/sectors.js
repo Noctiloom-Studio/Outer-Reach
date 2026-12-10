@@ -1,6 +1,7 @@
 import {getOrionGrade} from "./orion.js";
 import {createStations} from "./stations.js";
 import {createDeposits,createGasClouds,getResourceType,GAS_TYPES} from "./resources.js";
+import {decorateScienceSite} from "./science-sites.js";
 import {createStructures,getStructureType} from "./structures.js";
 
 export const START_SECTOR="oree-a";
@@ -35,7 +36,9 @@ export function createSector(id){
  const stations=relocate(createStations(),"stations"),rocks=relocate(createDeposits(def.minerals),"rocks"),structures=relocate(createStructures(),"structures").map(s=>s.type==="jump-gate"?{...s,destination:def.destinations[0]}:s);
  if(def.destinations[1]){const t=getStructureType("jump-gate"),[x,y]=layout.forward;structures.push({id:id+"-structure-forward",type:t.id,label:t.label,size:t.size,color:t.color,symbol:t.symbol,x,y,scanned:false,destination:def.destinations[1]});}
  // One new scientific anomaly per sector, outside the initial scanner radius.
- const a=getStructureType("anomaly");structures.push({...a,id:id+"-anomaly",type:a.id,x:1950,y:900,scanned:false,explored:false});
- for(const s of structures)if(s.type==="derelict")s.explored=false;
+ const a=getStructureType("anomaly"),wreck=getStructureType("derelict");
+ const make=(base,suffix,kind,x,y)=>decorateScienceSite({...base,id:id+"-"+suffix,type:base.id,x,y},kind);
+ structures.push(make(a,"anomaly","anomaly",1950,900),make(a,"science-gravimetric","gravimetric",350,2750),make(wreck,"science-probe","lost-probe",2050,350));
+ for(let i=0;i<structures.length;i++)if(structures[i].type==="derelict"&&!structures[i].siteKind)structures[i]=decorateScienceSite(structures[i],"wreck");
  return {id:def.id,label:def.label,name:def.name,danger:def.danger,depth:def.depth,profile,minerals:def.minerals,gases:def.gases,width:2400,height:3600,stations,rocks,gasClouds:relocate(createGasClouds(def.gases),"gasClouds"),structures};
 }

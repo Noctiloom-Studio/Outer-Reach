@@ -1,3 +1,4 @@
+import {isScientificSite} from "../world/science-sites.js";
 import {createWorld} from "./simulation.js";
 import {cargoUsed} from "./mining.js";
 import {createSector,SECTOR_DEFS} from "../world/sectors.js";
@@ -19,7 +20,7 @@ function items(input){
 function list(input,valid){
  check(Array.isArray(input)&&new Set(input).size===input.length&&input.every(valid),"Propriété invalide");return [...input];
 }
-function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned,...(o.type==="derelict"||o.type==="anomaly"?{explored:!!o.explored}:{})}));}
+function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned,...(isScientificSite(o)?{explored:!!o.explored,x:o.x,y:o.y,generation:o.generation||0}:{})}));}
 function deposits(entries){return entries.map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,remaining:o.remaining,generation:o.generation,scanned:!!o.scanned}));}
 export function snapshot(world){
  const p=world.player;
@@ -28,8 +29,9 @@ export function snapshot(world){
 function restoreContacts(target,source,deposit=false){
  check(Array.isArray(source),"Contacts invalides");
  const byId=new Map(source.map(o=>[o?.id,o]));check(byId.size===source.length&&source.every(o=>target.some(t=>t.id===o.id)),"Contacts inconnus ou dupliqués");
- check(target.every(t=>byId.has(t.id)||t.type==="anomaly"),"Contacts manquants");
- for(const t of target){const s=byId.get(t.id);if(!s&&t.type==="anomaly")continue;check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;if(t.type==="derelict"||t.type==="anomaly"){check(s.explored===undefined||typeof s.explored==="boolean","Exploration invalide");check(!s.explored||s.scanned,"Site non identifié");t.explored=!!s.explored;}
+ const optional=t=>t.siteKind==="anomaly"||t.siteKind==="gravimetric"||t.siteKind==="lost-probe";
+ check(target.every(t=>byId.has(t.id)||optional(t)),"Contacts manquants");
+ for(const t of target){const s=byId.get(t.id);if(!s&&optional(t))continue;check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;if(isScientificSite(t)){check(s.explored===undefined||typeof s.explored==="boolean","Exploration invalide");check(!s.explored||s.scanned,"Site non identifié");t.explored=!!s.explored;const legacy=s.x===undefined&&s.y===undefined&&s.generation===undefined;if(!legacy){check(finite(s.x,t.size/2,2400-t.size/2)&&finite(s.y,t.size/2,3600-t.size/2)&&integer(s.generation),"Position scientifique invalide");Object.assign(t,{x:s.x,y:s.y,generation:s.generation});}}
  if(deposit){check(s.type===t.type&&finite(s.x,t.r,2400-t.r)&&finite(s.y,t.r,3600-t.r)&&integer(s.remaining)&&s.remaining<=t.initial&&integer(s.generation),"Gisement invalide");Object.assign(t,{x:s.x,y:s.y,remaining:s.remaining,generation:s.generation});}}
 }
 export function restoreSnapshot(data){

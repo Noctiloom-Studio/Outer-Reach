@@ -1,10 +1,11 @@
+import {isScientificSite,scienceSiteType} from "../world/science-sites.js";
 import {fleetArt} from "../world/fleet-art.js";
 import {getSector} from "../world/sectors.js";
 import {getCargoType} from "../world/resources.js";
 import {cargoFit,stopMining} from "./mining.js";
 import {dockedStation} from "./station-services.js";
 export const INVESTIGATE_RANGE=100,INVESTIGATE_SPEED=30;
-export const isScientificSite=s=>s.type==="derelict"||s.type==="anomaly";
+export {isScientificSite};
 export function scientificYield(world){
  const art=fleetArt(world.player.shipType),grade=["S","M","L","XL"].indexOf(art?.grade);
  return 1+Math.max(0,grade)+(art?.corp==="astrion"?2:0)+getSector(world.sectorId).depth;
@@ -12,10 +13,10 @@ export function scientificYield(world){
 export function investigation(world){
  const p=world.player,target=world.structures.filter(s=>isScientificSite(s)&&s.scanned&&!s.explored).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id))[0]||null;
  const distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
- const type=target?.type==="anomaly"?"telemetry":"wreck-archive",amount=scientificYield(world),result={target,distance,type,amount};
+ const variant=scienceSiteType(target),type=variant?.data||"telemetry",amount=scientificYield(world)+(variant?.bonus||0),result={target,distance,type,amount};
  if(world.docking.stationId)return {...result,ok:false,reason:"docked"};
  if(!target||distance>INVESTIGATE_RANGE)return {...result,ok:false,reason:"distance"};
- if(Math.hypot(p.vx,p.vy)>INVESTIGATE_SPEED)return {...result,ok:false,reason:"speed"};
+ if(!Number.isFinite(Math.hypot(p.vx,p.vy))||Math.hypot(p.vx,p.vy)>INVESTIGATE_SPEED)return {...result,ok:false,reason:"speed"};
  if(cargoFit(p.cargo,type)<amount)return {...result,ok:false,reason:"cargo"};
  return {...result,ok:true,reason:"ready"};
 }
@@ -38,5 +39,5 @@ export function analyzeData(world,id,amount){
  items[id]-=amount;items["scientific-data"]=next;return {ok:true,reason:"analyzed",amount};
 }
 export function scienceLog(world){
- return Object.values(world.sectors).flatMap(s=>s.structures.filter(x=>isScientificSite(x)&&x.scanned).map(x=>({sector:s.label,label:x.label,explored:!!x.explored})));
+ return Object.values(world.sectors).flatMap(s=>s.structures.filter(x=>isScientificSite(x)&&(x.scanned||x.generation>0)).map(x=>({sector:s.label,label:x.label,explored:!!x.explored,scanned:!!x.scanned,count:(x.generation||0)+(x.explored?1:0)})));
 }

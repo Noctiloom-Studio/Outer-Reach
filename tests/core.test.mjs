@@ -28,7 +28,7 @@ test("ressources : catalogue, identifiants, coordonnées et indépendance",()=>{
 test("ressources : visibilité de bord et exclusion hors caméra",()=>{const d={x:100,y:100,r:20};assert.equal(depositVisible(d,{x:120,y:80},100,100,0),true);assert.equal(depositVisible(d,{x:121,y:80},100,100,0),false);assert.equal(depositVisible(d,{x:121,y:80},100,100),true);});
 
 import {STRUCTURE_TYPES,getStructureType,createStructures,structureVisible} from "../src/world/structures.js";
-test("structures : catalogue, symboles distincts et état indépendant",()=>{const a=createWorld(),b=createWorld();assert.equal(STRUCTURE_TYPES.length,4);assert.equal(a.structures.length,4);assert.equal(new Set(a.structures.map(s=>s.id)).size,4);assert.equal(new Set(a.structures.map(s=>s.symbol)).size,4);for(const s of createStructures()){assert.ok(getStructureType(s.type));assert.ok(s.x>s.size/2&&s.x<2400-s.size/2&&s.y>s.size/2&&s.y<3600-s.size/2);for(const o of [...a.stations,...a.rocks,...a.structures.filter(o=>o.id!==s.id)])assert.ok(Math.hypot(s.x-o.x,s.y-o.y)>s.size/2+(o.size?o.size/2:o.r));}a.structures[0].x=0;assert.equal(b.structures[0].x,1405);assert.equal(getStructureType("unknown"),null);});
+test("structures : catalogue, symboles distincts et état indépendant",()=>{const a=createWorld(),b=createWorld();assert.equal(STRUCTURE_TYPES.length,4);assert.equal(a.structures.length,6);assert.equal(new Set(a.structures.map(s=>s.id)).size,6);assert.equal(new Set(a.structures.map(s=>s.symbol)).size,4);for(const s of createStructures()){assert.ok(getStructureType(s.type));assert.ok(s.x>s.size/2&&s.x<2400-s.size/2&&s.y>s.size/2&&s.y<3600-s.size/2);for(const o of [...a.stations,...a.rocks,...a.structures.filter(o=>o.id!==s.id)])assert.ok(Math.hypot(s.x-o.x,s.y-o.y)>s.size/2+(o.size?o.size/2:o.r));}a.structures[0].x=0;assert.equal(b.structures[0].x,1405);assert.equal(getStructureType("unknown"),null);});
 test("structures : visibilité bornée",()=>{const s={x:100,y:100,size:40};assert.equal(structureVisible(s,{x:120,y:80},100,100,0),true);assert.equal(structureVisible(s,{x:121,y:80},100,100,0),false);assert.equal(structureVisible(s,{x:121,y:80},100,100),true);});
 
 import {EFFECT_CYCLE,SCAN_DURATION,SCAN_RANGE,createEffectsState,advanceEffects,pulse,scanVisual,thrustLength} from "../src/render/effects-model.js";
@@ -279,7 +279,26 @@ test("exploration : scan, portée, spécialisation, collecte unique et analyse",
 });
 test("migration v1 : sauvegardes antérieures au chantier exploration",()=>{
  const w=createWorld();w.player.credits=123;const legacy=snapshot(w);
- for(const s of Object.values(legacy.sectors)){s.structures=s.structures.filter(x=>!x.id.endsWith("-anomaly"));for(const x of s.structures)delete x.explored;}
+ for(const s of Object.values(legacy.sectors)){s.structures=s.structures.filter(x=>!x.id.endsWith("-anomaly")&&!x.id.includes("-science-"));for(const x of s.structures){delete x.explored;delete x.x;delete x.y;delete x.generation;}}
  for(const id of ["telemetry","wreck-archive","scientific-data"])delete legacy.player.cargo[id];
  const restored=restoreSnapshot(legacy);assert.equal(restored.player.credits,123);for(const id of ["telemetry","wreck-archive","scientific-data"])assert.equal(restored.player.cargo.items[id],0);assert.equal(restored.structures.find(x=>x.type==="anomaly").scanned,false);
+});
+
+import {SCIENCE_SITE_TYPES} from "../src/world/science-sites.js";
+import {respawnScienceSite,updateScienceRespawns} from "../src/world/respawns.js";
+test("sites scientifiques : quatre variantes par secteur, renouvellement sécurisé et historique",()=>{
+ assert.equal(SCIENCE_SITE_TYPES.length,4);
+ for(const def of SECTOR_DEFS){const s=createSector(def.id);assert.equal(new Set(s.structures.filter(x=>x.siteKind).map(x=>x.siteKind)).size,4);}
+ const w=createWorld(),p=w.player,site=w.structures.find(x=>x.siteKind==="wreck");Object.assign(p,{x:site.x,y:site.y});scanContacts(w);
+ assert.equal(investigate(w).amount,3);const old={x:site.x,y:site.y};assert.equal(respawnScienceSite(w,site,()=>.5),true);
+ assert.equal(site.generation,1);assert.equal(site.explored,false);assert.equal(site.scanned,false);assert.ok(Math.hypot(site.x-old.x,site.y-old.y)>=RESPAWN_MIN_DISTANCE);
+ for(const o of [...w.rocks,...w.gasClouds,...w.stations,...w.structures].filter(x=>x!==site))assert.ok(Math.hypot(site.x-o.x,site.y-o.y)>=site.size/2+(o.r??o.size/2)+100);
+ assert.equal(updateScienceRespawns(w),0);assert.equal(scienceLog(w).find(e=>e.label===site.label).count,1);
+ const restored=restoreSnapshot(snapshot(w)),replacement=restored.structures.find(x=>x.id===site.id);assert.deepEqual([replacement.x,replacement.y,replacement.generation,replacement.scanned],[site.x,site.y,1,false]);assert.equal(scienceLog(restored).find(e=>e.label===site.label).count,1);
+ Object.assign(restored.player,{x:replacement.x,y:replacement.y});assert.equal(investigate(restored).ok,false);scanContacts(restored);assert.equal(investigate(restored).amount,3);assert.equal(scienceLog(restored).find(e=>e.label===site.label).count,2);
+});
+test("migration 17.0 : sites déjà étudiés et nouvelles variantes",()=>{
+ const w=createWorld(),site=w.structures.find(x=>x.siteKind==="wreck");site.scanned=site.explored=true;
+ const data=snapshot(w);for(const sec of Object.values(data.sectors)){sec.structures=sec.structures.filter(s=>!s.id.includes("-science-"));for(const s of sec.structures){delete s.x;delete s.y;delete s.generation;}}
+ const restored=restoreSnapshot(data);assert.equal(restored.structures.filter(s=>s.siteKind).length,4);assert.equal(restored.structures.find(s=>s.siteKind==="wreck").explored,true);assert.equal(updateScienceRespawns(restored,()=>.5),1);assert.equal(scienceLog(restored)[0].count,1);
 });
