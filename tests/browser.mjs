@@ -137,4 +137,21 @@ try{
  await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await collect.tap();
  await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.match(await gp.locator("#panel-body").textContent(),/0,06 \/ 3,00 m³/);
  assert.deepEqual(gasErrors,[]);await gp.locator("#panel-close").tap();await gp.reload();assert.equal(await gp.locator("#play").textContent(),"Reprendre");await gp.locator("#play").tap();await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.deepEqual(gasErrors,[]);await gc.close();console.log("Collecte gazeuse, volume et reprise de sauvegarde OK");
+
+ // Simulated authenticated transport: same browser UI, no real Google account or external writes.
+ const ac=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const ap=await ac.newPage();
+ await ap.route("**/src/vendor/noctiloom-compte.js",route=>route.fulfill({contentType:"application/javascript",body:`window.NoctiloomCompte={etat:()=>({connecte:true}),connecter:async()=>({ok:true}),partie:{session:async()=>"test-uid",lirePrivee:async()=>({ok:true,existe:false,uid:"test-uid"}),ecrirePrivee:async(game,uid,expected,contenu)=>({ok:true,existe:true,uid,maj:1,contenu})}};`}));
+ await ap.goto(base);
+ await ap.locator("#account-play").tap();
+ await ap.locator('[data-account-choice="new"]').tap();
+ await ap.waitForFunction(()=>document.querySelector("#launch").hidden);
+ await ap.waitForFunction(()=>localStorage.getItem("oro.solo.save.v1.account.test-uid")!==null);
+ assert.equal(await ap.evaluate(()=>localStorage.getItem("oro.solo.save.v1")),null);
+ await ap.locator('[data-window="comms"]').tap();
+ await ap.waitForFunction(()=>document.querySelector("#cloud-indicator").dataset.state==="ok");
+ await ap.locator("#account-home").tap();
+ await ap.waitForFunction(()=>!document.querySelector("#launch").hidden);
+ assert.equal(await ap.locator("#play").textContent(),"Jouer");
+ await ac.close();console.log("Compte simulé, slot isolé et synchronisation conditionnelle OK");
 }finally{if(browser)await browser.close();server.kill();}

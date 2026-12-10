@@ -4,6 +4,7 @@ import {dock,undock,stationMessage} from "./core/station-services.js";
 import {createStationPanel} from "./ui/station-panel.js";
 import {engageMining,stepMining,miningMessage,miningEventText,miningHint} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
+import {accountKey,accountChoices,decodeCloud,installAccountSave,createCloudSession,CLOUD_GAME_ID} from "./core/cloud-save.js";
 import {readSave,createLocalSave,SAVE_KEY} from "./core/save.js";
 import {createWorld,step,advance} from "./core/simulation.js";
 import {createInput} from "./input/controller.js";
@@ -11,11 +12,13 @@ import {createRenderer} from "./render/space.js";
 import {createHud} from "./ui/hud.js";
 import {createHudState} from "./ui/hud-model.js";
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
-const initial=readSave(storage),world=initial.world||createWorld(),localSave=createLocalSave(storage,initial),hudState=createHudState(),clock={accumulator:0};let started=false,paused=false;
+const initial=readSave(storage),world=initial.world||createWorld(),hudState=createHudState(),clock={accumulator:0};
+let localSave=createLocalSave(storage,initial),activeKey=SAVE_KEY,cloudSession=null,started=false,paused=false;
+let accountUid=null,accountBusy=false,selection=null;
 const saveStatus=document.querySelector("#save-status"),play=document.querySelector("#play");
 if(initial.world){play.textContent="Reprendre";saveStatus.textContent="Progression locale disponible";}else if(!initial.ok)saveStatus.textContent="Sauvegarde inaccessible ou incompatible : aucune écriture ne sera effectuée.";
-function saveProgress(){if(!started)return;const r=localSave.write(world);if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
-window.addEventListener("storage",e=>{if(e.key===SAVE_KEY&&started){localSave.block();saveStatus.textContent="Autre session détectée. Rechargez pour éviter un écrasement.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}});
+function saveProgress(){if(!started)return;const r=localSave.write(world);if(!r.ok&&cloudSession&&!cloudSession.blocked)cloudSession.block();if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
+window.addEventListener("storage",e=>{if(e.key===activeKey&&started){localSave.block();if(cloudSession)cloudSession.block();saveStatus.textContent="Autre session détectée. Rechargez pour éviter un écrasement.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}});
 world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
 const canvas=document.querySelector("#world"),launch=document.querySelector("#launch"),controls=document.querySelector("#controls"),nav=document.querySelector("#nav");
 const enabled=()=>started&&!paused&&!document.hidden&&!world.docking.stationId;
@@ -42,7 +45,68 @@ const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accu
 window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine,c:requestDock}[key];if(action){event.preventDefault();action();}}});
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
-play.addEventListener("click",()=>{started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();});
+function startGame(){
+ if(started)return;started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
+ if(cloudSession&&!localSave.blocked)void cloudSession.sync();
+}
+const accountButton=document.querySelector("#account-play"),accountMessage=document.querySelector("#account-status"),accountOptions=document.querySelector("#account-options"),cloudStatus=document.querySelector("#cloud-indicator");
+const compte=window.NoctiloomCompte,partie=compte?.partie;
+function busy(value){accountBusy=value;accountButton.disabled=value;play.disabled=value;for(const b of accountOptions.querySelectorAll("button"))b.disabled=value;}
+function cloudMessage(info){cloudStatus.textContent=info.message;cloudStatus.dataset.state=info.status;}
+function showChoices(){
+ accountOptions.replaceChildren();
+ const {local,remote,decoded,guest}=selection,choices=accountChoices(local,decoded,guest);
+ const label={local:"Reprendre la partie de cet appareil (compte)",cloud:"Reprendre la partie du cloud",guest:"Copier ma partie invité vers ce compte",new:"Nouvelle partie connectée"};
+ const summary=d=>d?.envelope? " · "+d.world.player.credits+" CR · "+d.world.player.hangar.ownedShips.length+" vaisseau(x) · "+new Date(d.envelope.savedAt).toLocaleString("fr-FR"):"";
+ for(const choice of choices){const b=document.createElement("button");b.type="button";b.className="oro-button";b.dataset.accountChoice=choice;b.textContent=label[choice]+summary(choice==="local"?local:choice==="cloud"?decoded:choice==="guest"?guest:null);b.addEventListener("click",()=>chooseAccount(choice));accountOptions.append(b);}
+ if(local.world&&decoded&&local.raw!==decoded.raw)accountMessage.textContent="Deux parties différentes. Choisissez celle à conserver ; aucune fusion automatique.";
+ else if(!choices.length)accountMessage.textContent="Sauvegarde locale incompatible : conservée. Le mode invité reste disponible.";
+ else accountMessage.textContent="Compte Google connecté. Choisissez votre partie solo.";
+}
+async function prepareAccount(){
+ if(started||accountBusy||!partie)return;busy(true);selection=null;accountOptions.replaceChildren();
+ accountMessage.textContent="Connexion au compte Noctiloom…";
+ try{
+ let uid=await partie.session();
+ if(!uid){const result=await compte.connecter();if(!result.ok)throw Error(result.raison==="bloque"?"Fenêtre Google bloquée. Autorisez les pop-ups puis réessayez.":"Connexion Google annulée ou indisponible.");uid=await partie.session();}
+ if(!uid)throw Error("Connexion Google indisponible.");
+ const key=accountKey(uid),remote=await partie.lirePrivee(CLOUD_GAME_ID,uid),decoded=decodeCloud(remote,uid),local=readSave(storage,key),guest=readSave(storage);
+ const observedRaw=storage.getItem(key);
+ selection={uid,key,remote,decoded,local,guest,observedRaw};
+ showChoices();
+ }catch(e){accountMessage.textContent=e.message||"Compte indisponible. Vous pouvez jouer en invité.";}
+ finally{busy(false);}
+}
+async function chooseAccount(choice){
+ if(started||accountBusy||!selection)return;const s=selection;
+ if(!accountChoices(s.local,s.decoded,s.guest).includes(choice))return;
+ busy(true);
+ try{
+ if(await partie.session()!==s.uid)throw Error("Compte changé. Reconnectez-vous.");
+ const latest=await partie.lirePrivee(CLOUD_GAME_ID,s.uid);
+ decodeCloud(latest,s.uid);
+ if(latest.existe!==s.remote.existe||latest.maj!==s.remote.maj||latest.contenu!==s.remote.contenu)throw Error("La partie du compte a changé. Vérifiez à nouveau.");
+ const raw=choice==="cloud"?s.decoded.raw:choice==="local"?s.local.raw:choice==="guest"?s.guest.raw:null;
+ if(choice==="guest"&&storage.getItem(SAVE_KEY)!==s.guest.raw)throw Error("La partie invité a changé. Vérifiez à nouveau.");
+ // Keep the existing guest slot intact; a previous account slot is backed up before replacement.
+ const loaded=installAccountSave(storage,s.key,s.observedRaw,raw);
+ if(!loaded.ok)throw Error("Sauvegarde locale inaccessible.");
+ const replacement=loaded.world||createWorld();
+ Object.assign(world,replacement,{navigationSerial:world.navigationSerial+1});
+ world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
+ activeKey=s.key;accountUid=s.uid;localSave=createLocalSave(storage,loaded,activeKey);
+ cloudSession=createCloudSession({partie,uid:s.uid,remote:latest,getRaw:()=>{if(localSave.blocked)throw Error("blocked");return storage.getItem(activeKey);},onChange:cloudMessage});
+ cloudMessage({status:"pending",message:"Compte Noctiloom · synchronisation en attente"});
+ startGame();
+ }catch(e){accountMessage.textContent=e.message;selection=null;accountOptions.replaceChildren();}
+ finally{busy(false);}
+}
+accountButton.addEventListener("click",prepareAccount);
+play.addEventListener("click",()=>{if(!accountBusy)startGame();});
+document.querySelector("#account-home").addEventListener("click",()=>{saveProgress();location.reload();});
+window.addEventListener("noctiloom:compte",()=>{if(started&&cloudSession&&!compte.etat().connecte&&!cloudSession.blocked)cloudSession.block();});
+window.addEventListener("online",()=>{if(cloudSession&&!localSave.blocked)void cloudSession.sync();});
+setInterval(()=>{if(started&&cloudSession&&!localSave.blocked)void cloudSession.sync();},30000);
 let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden)saveProgress();});
 window.addEventListener("pagehide",saveProgress);

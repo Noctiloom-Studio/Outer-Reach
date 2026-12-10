@@ -243,3 +243,24 @@ test("stockage : écritures atomiques, révision, conflit et protection des donn
  map.set(SAVE_KEY,"broken");const bad=readSave(storage);assert.equal(bad.ok,false);assert.equal(createLocalSave(storage,bad).write(w).reason,"blocked");assert.equal(map.get(SAVE_KEY),"broken");
  const unavailable={getItem(){throw Error("denied")},setItem(){throw Error("denied")}};assert.equal(readSave(unavailable).ok,false);
 });
+
+import {accountKey,accountChoices,decodeCloud,installAccountSave,createCloudSession,CLOUD_GAME_ID} from "../src/core/cloud-save.js";
+test("comptes : choix explicite, slots indépendants et sauvegarde précédente",()=>{
+ const w=createWorld(),raw=JSON.stringify({revision:1,savedAt:10,data:snapshot(w)}),map=new Map([[SAVE_KEY,raw]]),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const key=accountKey("uid-a"),other=accountKey("uid-b");assert.notEqual(key,other);
+ const guest=readSave(storage),local=readSave(storage,key),remote={ok:true,existe:false,uid:"uid-a"};
+ assert.deepEqual(accountChoices(local,decodeCloud(remote,"uid-a"),guest),["guest","new"]);
+ assert.ok(installAccountSave(storage,key,null,raw).ok);assert.equal(map.get(SAVE_KEY),raw);assert.equal(storage.getItem(other),null);
+ w.player.credits=72;const changed=JSON.stringify({revision:2,savedAt:20,data:snapshot(w)});
+ assert.throws(()=>installAccountSave(storage,key,null,changed));assert.ok(installAccountSave(storage,key,raw,changed).ok);assert.equal(map.get(key+".backup"),raw);assert.equal(readSave(storage,key).world.player.credits,72);
+ assert.throws(()=>decodeCloud({ok:true,existe:true,uid:"uid-a",maj:1,contenu:"broken"},"uid-a"));assert.throws(()=>decodeCloud(remote,"uid-b"));
+});
+test("cloud : écritures conditionnelles, conflit, hors ligne et changement de compte",async()=>{
+ const w=createWorld();let raw=JSON.stringify({revision:1,savedAt:10,data:snapshot(w)}),uid="uid-a",cloud={ok:true,existe:false,uid},writes=0,offline=false;
+ const partie={session:async()=>uid,ecrirePrivee:async(game,owner,expected,body)=>{assert.equal(game,CLOUD_GAME_ID);assert.equal(owner,"uid-a");if(offline)return {ok:false,raison:"unavailable"};if(expected.existe!==cloud.existe||expected.maj!==cloud.maj||expected.contenu!==cloud.contenu)return {ok:false,raison:"conflit"};writes++;cloud={ok:true,existe:true,uid:owner,maj:writes,contenu:body};return cloud;}};
+ const session=createCloudSession({partie,uid,remote:cloud,getRaw:()=>raw});
+ assert.equal((await session.sync()).status,"ok");assert.equal(writes,1);assert.equal((await session.sync()).status,"ok");assert.equal(writes,1);
+ w.player.credits=8;raw=JSON.stringify({revision:2,savedAt:20,data:snapshot(w)});offline=true;assert.equal((await session.sync()).status,"error");offline=false;assert.equal((await session.sync()).status,"ok");assert.equal(writes,2);
+ cloud={...cloud,maj:99};w.player.credits=16;raw=JSON.stringify({revision:3,savedAt:30,data:snapshot(w)});assert.equal((await session.sync()).status,"conflict");assert.equal(writes,2);assert.equal(session.blocked,true);
+ const next=createCloudSession({partie,uid:"uid-a",remote:cloud,getRaw:()=>raw});uid="uid-b";assert.equal((await next.sync()).status,"conflict");assert.equal(writes,2);
+});
