@@ -34,12 +34,17 @@ export function createGasClouds(types){
  return types.map((id,i)=>{const t=getGasType(id),[x,y]=[[650,1150],[2100,3150]][i];return {id:"gas-"+(i+1),kind:"gas",type:id,x,y,r:42,scanned:false,generation:0,remaining:t.stock,initial:t.stock};});
 }
 export function allDeposits(world){return [...world.rocks,...(world.gasClouds||[])];}
-export function resourceIcon(type){return type.id+(["gas","refined","component"].includes(type.kind)?".svg":".png");}
+export function resourceIcon(type){return type.id+(["gas","refined","component","data"].includes(type.kind)?".svg":".png");}
 
  // Shared catalogue: all transportable goods use integer hundredths of m³.
 export const REFINED_TYPES=Object.freeze(RESOURCE_TYPES.map(t=>Object.freeze({id:"refined-"+t.id,label:t.label+" (raffiné)",volume:t.volume,ore:t.id,price:Math.ceil(t.price*1.2),kind:"refined",color:t.color})));
 export const COMPONENT_TYPES=Object.freeze([{"id":"hull-plate","label":"Plaque structurelle","volume":0.2,"price":24,"color":"#aebac7","kind":"component"},{"id":"control-circuit","label":"Circuit de contrôle","volume":0.2,"price":30,"color":"#72b5ef","kind":"component"},{"id":"optical-array","label":"Bloc optique","volume":0.3,"price":72,"color":"#c8d6a8","kind":"component"},{"id":"energy-cell","label":"Cellule énergétique","volume":0.4,"price":150,"color":"#c49aee","kind":"component"}].map(Object.freeze));
-export const CARGO_TYPES=Object.freeze([...RAW_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
+export const DATA_TYPES=Object.freeze([
+ {id:"telemetry",label:"Télémétrie brute",volume:.05,price:12,kind:"data",color:"#9ed8f1"},
+ {id:"wreck-archive",label:"Archives récupérées",volume:.05,price:18,kind:"data",color:"#d4be91"},
+ {id:"scientific-data",label:"Données scientifiques",volume:.05,price:32,kind:"data",color:"#baa4f6"}
+].map(Object.freeze));
+export const CARGO_TYPES=Object.freeze([...RAW_TYPES,...REFINED_TYPES,...COMPONENT_TYPES,...DATA_TYPES]);
 export const CARGO_GROUPS=Object.freeze([
- {label:"Minerais",items:RESOURCE_TYPES},{label:"Gaz",items:GAS_TYPES},{label:"Matériaux raffinés",items:REFINED_TYPES},{label:"Composants",items:COMPONENT_TYPES}
+ {label:"Minerais",items:RESOURCE_TYPES},{label:"Gaz",items:GAS_TYPES},{label:"Matériaux raffinés",items:REFINED_TYPES},{label:"Composants",items:COMPONENT_TYPES},{label:"Données",items:DATA_TYPES}
 ].map(Object.freeze));

@@ -1,3 +1,5 @@
+import {analyzeData} from "../core/exploration.js";
+import {getCargoType} from "../world/resources.js";
 import {renderIndustry} from "./industry-panel.js";
 import {renderHangar,renderModules} from "./ship-panel.js";
 import {hangarMessage} from "../core/hangar.js";
@@ -14,11 +16,12 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
  function refresh(){
   const station=dockedStation(world);if(!station)return;
   heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
-  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));
+  summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs){b.hidden=b.dataset.stationTab==="research"&&station.type!=="research-array";b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));}
   const update=r=>{feedback.textContent=hangarMessage(r.reason);if(r.ok)onChange();refresh();};
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
   if(tab==="industry"){renderIndustry(world,body,update);return;}
+  if(tab==="research"){body.append(node("p","Laboratoire scientifique · analyse gratuite des données en soute.","hangar-heading"),node("small","Une unité brute devient une unité de données scientifiques. Le volume reste identique."));for(const id of ["telemetry","wreck-archive"]){const qty=cargo.items[id]??0,row=node("div",undefined,"industry-row"),info=node("div"),btn=button("Analyser le lot",()=>{const r=analyzeData(world,id,qty);feedback.textContent=r.ok?r.amount+" u de données scientifiques produites":stationMessage(r.reason);if(r.ok)onChange();refresh();},qty===0);btn.dataset.analyze=id;info.append(node("strong",getCargoType(id).label),node("small","Soute : "+qty+" u"));row.append(info,btn);body.append(row);}body.append(node("p","Données scientifiques : "+(cargo.items["scientific-data"]??0)+" u en soute"));return;}
   for(const group of CARGO_GROUPS){const section=node("details",undefined,"cargo-category");section.open=group.label==="Minerais"||group.items.some(t=>(cargo.items[t.id]||0)>0);section.append(node("summary",group.label));for(const type of group.items){
    const quantity=cargo.items[type.id]??0,row=node("div",undefined,"station-resource"),img=node("img");
    img.src=new URL("../../assets/resources/icons/"+resourceIcon(type),import.meta.url).href;img.alt="";img.width=32;img.height=32;
@@ -31,7 +34,7 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
    actions.append(one,all);row.append(img,details,actions);section.append(row);
   }body.append(section);}
   const total=CARGO_TYPES.reduce((sum,t)=>sum+(cargo.items[t.id]??0)*RESOURCE_PRICES[t.id],0);
-  const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();},cargoUsed(cargo)===0);
+  const all=button("Tout vendre · "+total+" cr",()=>{const r=sellAll(world);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);if(r.ok)onChange();refresh();},cargoUsed(cargo)===0);
   all.id="station-sell-all";body.append(all);
  }
  return {open(){tab="market";feedback.textContent="Vendez les marchandises de votre soute, ou transformez-les dans Industrie.";refresh();if(!dialog.open)dialog.showModal();},close(){if(dialog.open)dialog.close();},refresh};

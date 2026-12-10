@@ -28,7 +28,7 @@ test("ressources : catalogue, identifiants, coordonnées et indépendance",()=>{
 test("ressources : visibilité de bord et exclusion hors caméra",()=>{const d={x:100,y:100,r:20};assert.equal(depositVisible(d,{x:120,y:80},100,100,0),true);assert.equal(depositVisible(d,{x:121,y:80},100,100,0),false);assert.equal(depositVisible(d,{x:121,y:80},100,100),true);});
 
 import {STRUCTURE_TYPES,getStructureType,createStructures,structureVisible} from "../src/world/structures.js";
-test("structures : catalogue, symboles distincts et état indépendant",()=>{const a=createWorld(),b=createWorld();assert.equal(STRUCTURE_TYPES.length,3);assert.equal(a.structures.length,3);assert.equal(new Set(a.structures.map(s=>s.id)).size,3);assert.equal(new Set(a.structures.map(s=>s.symbol)).size,3);for(const s of createStructures()){assert.ok(getStructureType(s.type));assert.ok(s.x>s.size/2&&s.x<2400-s.size/2&&s.y>s.size/2&&s.y<3600-s.size/2);for(const o of [...a.stations,...a.rocks,...a.structures.filter(o=>o.id!==s.id)])assert.ok(Math.hypot(s.x-o.x,s.y-o.y)>s.size/2+(o.size?o.size/2:o.r));}a.structures[0].x=0;assert.equal(b.structures[0].x,1405);assert.equal(getStructureType("unknown"),null);});
+test("structures : catalogue, symboles distincts et état indépendant",()=>{const a=createWorld(),b=createWorld();assert.equal(STRUCTURE_TYPES.length,4);assert.equal(a.structures.length,4);assert.equal(new Set(a.structures.map(s=>s.id)).size,4);assert.equal(new Set(a.structures.map(s=>s.symbol)).size,4);for(const s of createStructures()){assert.ok(getStructureType(s.type));assert.ok(s.x>s.size/2&&s.x<2400-s.size/2&&s.y>s.size/2&&s.y<3600-s.size/2);for(const o of [...a.stations,...a.rocks,...a.structures.filter(o=>o.id!==s.id)])assert.ok(Math.hypot(s.x-o.x,s.y-o.y)>s.size/2+(o.size?o.size/2:o.r));}a.structures[0].x=0;assert.equal(b.structures[0].x,1405);assert.equal(getStructureType("unknown"),null);});
 test("structures : visibilité bornée",()=>{const s={x:100,y:100,size:40};assert.equal(structureVisible(s,{x:120,y:80},100,100,0),true);assert.equal(structureVisible(s,{x:121,y:80},100,100,0),false);assert.equal(structureVisible(s,{x:121,y:80},100,100),true);});
 
 import {EFFECT_CYCLE,SCAN_DURATION,SCAN_RANGE,createEffectsState,advanceEffects,pulse,scanVisual,thrustLength} from "../src/render/effects-model.js";
@@ -208,7 +208,7 @@ import {stopMining} from "../src/core/mining.js";
 import {CARGO_TYPES,CARGO_GROUPS} from "../src/world/resources.js";
 import {moveCargo} from "../src/core/industry.js";
 test("logistique : catalogue commun, volumes et transfert industriel entre stations",()=>{
- assert.equal(CARGO_TYPES.length,22);assert.equal(new Set(CARGO_TYPES.map(t=>t.id)).size,22);assert.equal(CARGO_GROUPS.flatMap(g=>g.items).length,22);
+ assert.equal(CARGO_TYPES.length,25);assert.equal(new Set(CARGO_TYPES.map(t=>t.id)).size,25);assert.equal(CARGO_GROUPS.flatMap(g=>g.items).length,25);
  const w=createWorld(),p=w.player;assert.equal(moveCargo(w,"hull-plate",1,false).reason,"not-docked");
  Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);
  p.cargo.items.ferrite=18;assert.ok(moveCargo(w,"ferrite",18).ok);assert.ok(processMaterials(w,"refined-ferrite",18).ok);assert.ok(processMaterials(w,"hull-plate",9).ok);
@@ -263,4 +263,23 @@ test("cloud : écritures conditionnelles, conflit, hors ligne et changement de c
  w.player.credits=8;raw=JSON.stringify({revision:2,savedAt:20,data:snapshot(w)});offline=true;assert.equal((await session.sync()).status,"error");offline=false;assert.equal((await session.sync()).status,"ok");assert.equal(writes,2);
  cloud={...cloud,maj:99};w.player.credits=16;raw=JSON.stringify({revision:3,savedAt:30,data:snapshot(w)});assert.equal((await session.sync()).status,"conflict");assert.equal(writes,2);assert.equal(session.blocked,true);
  const next=createCloudSession({partie,uid:"uid-a",remote:cloud,getRaw:()=>raw});uid="uid-b";assert.equal((await next.sync()).status,"conflict");assert.equal(writes,2);
+});
+
+import {investigation,investigate,analyzeData,scienceLog,scientificYield} from "../src/core/exploration.js";
+test("exploration : scan, portée, spécialisation, collecte unique et analyse",()=>{
+ const w=createWorld(),p=w.player,site=w.structures.find(s=>s.type==="derelict");Object.assign(p,{x:site.x,y:site.y});
+ assert.equal(investigate(w).ok,false);scanContacts(w);assert.equal(scientificYield(w),3);p.vx=50;assert.equal(investigate(w).reason,"speed");p.vx=0;
+ p.cargo.items.ferrite=30;assert.equal(investigate(w).reason,"cargo");assert.equal(site.explored,false);p.cargo.items.ferrite=0;
+ assert.equal(investigate(w).amount,3);assert.equal(p.cargo.items["wreck-archive"],3);assert.equal(cargoUsed(p.cargo),15);assert.equal(investigate(w).ok,false);assert.equal(scienceLog(w).find(e=>e.label===site.label).explored,true);
+ p.shipType="prospector";assert.equal(scientificYield(w),1);p.shipType="pathfinder";
+ const a=w.structures.find(s=>s.type==="anomaly");Object.assign(p,{x:a.x,y:a.y});scanContacts(w);assert.equal(investigate(w).amount,3);assert.equal(p.cargo.items.telemetry,3);
+ assert.equal(analyzeData(w,"telemetry",1).reason,"research");const research=w.stations.find(s=>s.type==="research-array");Object.assign(p,{x:research.x,y:research.y});scanContacts(w);assert.ok(dock(w).ok);
+ assert.equal(analyzeData(w,"telemetry",4).ok,false);assert.equal(analyzeData(w,"telemetry",3).ok,true);assert.equal(analyzeData(w,"wreck-archive",3).ok,true);assert.equal(p.cargo.items["scientific-data"],6);assert.equal(cargoUsed(p.cargo),30);assert.equal(sellResource(w,"scientific-data",1).value,32);
+ const restored=restoreSnapshot(snapshot(w));assert.equal(restored.player.cargo.items["scientific-data"],5);assert.ok(restored.structures.filter(s=>s.explored).length===2);assert.equal(restored.player.credits,32);
+});
+test("migration v1 : sauvegardes antérieures au chantier exploration",()=>{
+ const w=createWorld();w.player.credits=123;const legacy=snapshot(w);
+ for(const s of Object.values(legacy.sectors)){s.structures=s.structures.filter(x=>!x.id.endsWith("-anomaly"));for(const x of s.structures)delete x.explored;}
+ for(const id of ["telemetry","wreck-archive","scientific-data"])delete legacy.player.cargo[id];
+ const restored=restoreSnapshot(legacy);assert.equal(restored.player.credits,123);assert.equal(restored.player.cargo.telemetry,0);assert.equal(restored.structures.find(x=>x.type==="anomaly").scanned,false);
 });

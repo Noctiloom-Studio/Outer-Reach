@@ -34,5 +34,8 @@ export function createSector(id){
  const relocate=(items,kind)=>items.map((item,i)=>{const pos=layout?.[kind]?.[i];return {...item,scanned:false,id:id===START_SECTOR?item.id:id+"-"+item.id,...(pos?{x:pos[0],y:pos[1]}:{})};});
  const stations=relocate(createStations(),"stations"),rocks=relocate(createDeposits(def.minerals),"rocks"),structures=relocate(createStructures(),"structures").map(s=>s.type==="jump-gate"?{...s,destination:def.destinations[0]}:s);
  if(def.destinations[1]){const t=getStructureType("jump-gate"),[x,y]=layout.forward;structures.push({id:id+"-structure-forward",type:t.id,label:t.label,size:t.size,color:t.color,symbol:t.symbol,x,y,scanned:false,destination:def.destinations[1]});}
+ // One new scientific anomaly per sector, outside the initial scanner radius.
+ const a=getStructureType("anomaly");structures.push({...a,id:id+"-anomaly",type:a.id,x:1950,y:900,scanned:false,explored:false});
+ for(const s of structures)if(s.type==="derelict")s.explored=false;
  return {id:def.id,label:def.label,name:def.name,danger:def.danger,depth:def.depth,profile,minerals:def.minerals,gases:def.gases,width:2400,height:3600,stations,rocks,gasClouds:relocate(createGasClouds(def.gases),"gasClouds"),structures};
 }

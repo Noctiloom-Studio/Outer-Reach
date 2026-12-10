@@ -1,8 +1,9 @@
+import {investigation,investigate,investigationMessage,INVESTIGATE_RANGE} from "./core/exploration.js";
 import {scanContacts} from "./core/scanner.js";
 import {updateRespawns} from "./world/respawns.js";
 import {dock,undock,stationMessage} from "./core/station-services.js";
 import {createStationPanel} from "./ui/station-panel.js";
-import {engageMining,stepMining,miningMessage,miningEventText,miningHint} from "./core/mining.js";
+import {engageMining,stepMining,miningMessage,miningEventText,miningHint,miningOpportunity} from "./core/mining.js";
 import {travel} from "./core/navigation.js";
 import {accountKey,accountChoices,decodeCloud,installAccountSave,createCloudSession,CLOUD_GAME_ID} from "./core/cloud-save.js";
 import {readSave,createLocalSave,SAVE_KEY} from "./core/save.js";
@@ -26,7 +27,7 @@ const input=createInput(document.querySelector("#stick"),document.querySelector(
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
 function requestScan(){if(!enabled())return;const r=scanContacts(world);saveProgress();hudState.scanSerial++;status.textContent=r.found?r.found+" contact(s) identifié(s) · "+r.deposits+" gisement(s)":"Aucun contact à portée";}
-function requestMine(){if(!enabled())return;const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
+function requestMine(){if(!enabled())return;const site=investigation(world);if(!world.mining.targetId&&!miningOpportunity(world).ok&&site.target&&site.distance<=INVESTIGATE_RANGE){const r=investigate(world);status.textContent=investigationMessage(r);if(r.ok){input.clear();clock.accumulator=0;saveProgress();}return;}const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
 const stationPanel=createStationPanel(world,requestUndock,saveProgress);
 function requestDock(){
  if(!enabled())return;const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}

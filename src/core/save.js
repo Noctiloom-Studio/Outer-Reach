@@ -19,16 +19,17 @@ function items(input){
 function list(input,valid){
  check(Array.isArray(input)&&new Set(input).size===input.length&&input.every(valid),"Propriété invalide");return [...input];
 }
-function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned}));}
+function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned,...(o.type==="derelict"||o.type==="anomaly"?{explored:!!o.explored}:{})}));}
 function deposits(entries){return entries.map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,remaining:o.remaining,generation:o.generation,scanned:!!o.scanned}));}
 export function snapshot(world){
  const p=world.player;
  return {version:SAVE_VERSION,sectorId:world.sectorId,player:{x:p.x,y:p.y,heading:p.heading,credits:p.credits,shipType:p.shipType,cargo:{...p.cargo.items},hangar:{ownedShips:[...p.hangar.ownedShips],ownedModules:[...p.hangar.ownedModules],equipped:{...p.hangar.equipped},warehouses:Object.fromEntries(Object.entries(p.hangar.warehouses).map(([k,v])=>[k,{...v}]))}},sectors:Object.fromEntries(Object.entries(world.sectors).map(([id,s])=>[id,{stations:scanned(s.stations),structures:scanned(s.structures),rocks:deposits(s.rocks),gasClouds:deposits(s.gasClouds)}]))};
 }
 function restoreContacts(target,source,deposit=false){
- check(Array.isArray(source)&&source.length===target.length,"Contacts invalides");
- const byId=new Map(source.map(o=>[o?.id,o]));check(byId.size===target.length,"Contacts dupliqués");
- for(const t of target){const s=byId.get(t.id);check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;
+ check(Array.isArray(source),"Contacts invalides");
+ const byId=new Map(source.map(o=>[o?.id,o]));check(byId.size===source.length&&source.every(o=>target.some(t=>t.id===o.id)),"Contacts inconnus ou dupliqués");
+ check(target.every(t=>byId.has(t.id)||t.type==="anomaly"),"Contacts manquants");
+ for(const t of target){const s=byId.get(t.id);if(!s&&t.type==="anomaly")continue;check(object(s)&&typeof s.scanned==="boolean","Contact inconnu");t.scanned=s.scanned;if(t.type==="derelict"||t.type==="anomaly"){check(s.explored===undefined||typeof s.explored==="boolean","Exploration invalide");check(!s.explored||s.scanned,"Site non identifié");t.explored=!!s.explored;}
  if(deposit){check(s.type===t.type&&finite(s.x,t.r,2400-t.r)&&finite(s.y,t.r,3600-t.r)&&integer(s.remaining)&&s.remaining<=t.initial&&integer(s.generation),"Gisement invalide");Object.assign(t,{x:s.x,y:s.y,remaining:s.remaining,generation:s.generation});}}
 }
 export function restoreSnapshot(data){
