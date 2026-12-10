@@ -45,10 +45,10 @@ function requestJump(){
 }
 const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine,requestDock);
 window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine,c:requestDock}[key];if(action){event.preventDefault();action();}}});
-const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
+const overlays=[controls,nav,document.querySelector("#cockpit"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 function startGame(){
- if(started)return;started=true;renderPilot();document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
+ if(started)return;started=true;renderPilot();document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="";canvas.tabIndex=-1;canvas.focus();saveProgress();
  if(cloudSession&&!localSave.blocked)void cloudSession.sync();
 }
 const accountButton=document.querySelector("#account-play"),accountMessage=document.querySelector("#account-status"),accountOptions=document.querySelector("#account-options"),cloudStatus=document.querySelector("#cloud-indicator");

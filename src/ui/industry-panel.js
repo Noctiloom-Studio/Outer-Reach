@@ -16,7 +16,7 @@ function renderGroup(world,body,update,heading,recipes){
  }
 }
 export function renderIndustry(world,body,update){
- body.append(el("p","Minerais bruts → matériaux raffinés → composants → fabrication.","hangar-heading"),el("small","Les services industriels dépendent de la station. Les produits sont déposés dans cet entrepôt ; retirez-les en soute pour les transporter ou les vendre."));
+ 
  const station=dockedStation(world);renderStorage(world,body,update);if(stationSupports(station,"refining"))renderGroup(world,body,update,"01 · Raffinage",REFINING_RECIPES);if(stationSupports(station,"assembly"))renderGroup(world,body,update,"02 · Assemblage",ASSEMBLY_RECIPES);
- body.append(el("small","Utilisez les composants dans les services Hangar et Modules."));
+
 }

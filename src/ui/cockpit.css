@@ -1,0 +1,56 @@
+/* 17.4 — mobile cockpit, compact tactical panels. Existing art and design tokens retained. */
+#hud{grid-template-columns:minmax(0,1fr) minmax(64px,25%);gap:8px;left:8px;right:8px;align-items:start}
+#location{display:grid;grid-template-columns:36px minmax(0,1fr);justify-items:start;text-align:left;gap:6px;padding:4px 6px;border-width:5px}
+#location .pilot-emblem{width:34px;height:34px}
+#location .location-copy strong{font-size:clamp(12px,3.2cqw,16px);line-height:1.15}
+#location .location-copy small{justify-content:flex-start;font-size:10px}
+#pilot-identity{grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:5px;padding-top:5px}
+#pilot-identity #pilot-name{font-size:11px;text-align:left}#pilot-identity #pilot-state{font-size:9px;text-align:right}
+#radar{max-width:110px}
+#cockpit{position:absolute;left:6px;right:6px;bottom:calc(66px + max(4px,env(safe-area-inset-bottom)));display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,auto);grid-template-areas:"vitals vitals" "modules flight";gap:3px 8px;padding:6px 8px;border:1px solid #456780;border-top:2px solid #7195aa;border-radius:12px 12px 5px 5px;background:linear-gradient(180deg,#0d2134e8,#08131ff5);box-shadow:0 0 15px #09111dbb;pointer-events:none}
+#vitals{grid-area:vitals;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border:0;border-image:none;background:none;padding:0}
+#vitals .vital{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:0;min-width:0}
+#vitals .vital>.oro-icon{display:none}
+#vitals .vital-track{display:grid;justify-items:center;min-width:0;width:100%}
+#vitals .vital-label{display:flex;flex-direction:column-reverse;align-items:center;gap:1px;font-size:10px;line-height:1.1}
+#vitals .vital-label output{display:grid;place-items:center;position:relative;width:42px;height:42px;color:var(--oro-text);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;border-radius:50%;background:radial-gradient(circle,#0c1928 57%,transparent 59%),conic-gradient(var(--fill) var(--value,100%),#263a4b 0);box-shadow:inset 0 0 0 1px #56748955}
+#vitals .vital progress{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+#module-rack{grid-area:modules;display:flex;align-items:center;gap:4px;min-width:0}
+.module-socket{width:clamp(34px,10cqw,44px);height:40px;display:grid;place-items:center;gap:0;border:1px solid #526b7c;background:#0a1622;border-radius:7px;opacity:.65;pointer-events:auto}
+.module-socket img{width:18px;height:18px}.module-socket small{font-size:9px;color:#b1bfcb}.module-socket[data-installed=true]{opacity:1;border-color:#72d6ec;background:#14364b}.module-socket[data-installed=true] small{color:#92deed}
+#cockpit .flight-info{grid-area:flight;min-width:0;max-width:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:1px;text-align:right}
+#speed{font-size:15px;font-weight:700}#autopilot-state{font-size:9px}#autopilot-stop{min-height:28px;min-width:60px;font-size:10px;line-height:1;padding:2px 6px;border:1px solid #7699af;pointer-events:auto}#autopilot-stop[hidden],#autopilot-state[hidden]{display:none}
+#controls{bottom:calc(195px + max(4px,env(safe-area-inset-bottom)));left:8px;right:auto}
+#actions{bottom:calc(195px + max(4px,env(safe-area-inset-bottom)));right:8px;display:flex;gap:2px;align-items:flex-end}
+#status{top:calc(max(5px,env(safe-area-inset-top)) + 108px);max-width:calc(100% - 16px);opacity:0;transition:opacity .2s}
+#status.status-visible{opacity:1}
+#mining-hint{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#navigation-guide{top:calc(max(5px,env(safe-area-inset-top)) + 136px);max-width:calc(100% - 16px);font-size:11px}
+@media(max-height:500px){#location .pilot-emblem{width:28px;height:28px}#location{grid-template-columns:30px minmax(0,1fr);padding:2px 4px;gap:3px}#cockpit{padding:4px 6px;gap:2px 5px}#vitals .vital-label output{width:34px;height:34px;font-size:10px}#vitals .vital-label{font-size:9px}.module-socket{height:34px}.module-socket img{width:15px;height:15px}#controls,#actions{bottom:calc(180px + max(4px,env(safe-area-inset-bottom)))}#status{top:100px}#navigation-guide{top:118px}}
+#panel[data-view]:not([data-view="comms"]) :is(#save-indicator,#cloud-indicator,#pilot-detail,#account-home){display:none}
+#panel[data-view="map"][open]{width:calc(100% - 10px);max-width:510px;height:calc(100% - 10px);max-height:calc(100% - 10px);padding:6px;border-width:6px;display:flex;flex-direction:column;overflow:hidden}
+#panel[data-view="map"]>header{flex:none}
+#panel-body.navigation-map{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px;padding:3px 0 0;overflow:hidden}
+.map-tabs,.map-actions,.map-tools{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));flex:none}
+.map-tabs button,.map-actions button{min-height:40px;padding:3px;font-size:12px}.map-tabs [aria-pressed=true]{color:#87def0;border-color:#87def0}
+.map-heading,.map-destination{display:grid;gap:2px;padding:3px 5px;flex:none}.map-heading strong,.map-destination strong{font-size:12px;line-height:1.1}.map-heading small,.map-destination small{font-size:10px;color:#a6c1d0}
+.map-tools select{min-width:0;min-height:36px;border:1px solid #537489;border-radius:4px;background:#0b1c2a;color:#d4e5ef;font-size:11px;padding:3px}
+.map-field{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#1c3b4d,#07111e);border:1px solid #3c6179;border-radius:6px;container-type:size}
+.map-stage{position:relative;height:min(100cqh,150cqw);aspect-ratio:2/3;width:auto;max-width:100%;border:1px solid #54768b;background:#081624}
+.map-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-pin{position:absolute;width:30px;height:30px;display:grid;place-items:center;transform:translate(-50%,-50%);border:0;background:transparent;color:var(--pin);font-size:16px;line-height:1;text-shadow:0 1px 5px #000;cursor:pointer;padding:0;z-index:1}
+.map-pin[aria-pressed=true]{border:1px solid var(--pin);border-radius:50%;background:#193b4bee;z-index:3;box-shadow:0 0 10px var(--pin)}
+.map-pilot{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);z-index:4;pointer-events:none;box-shadow:0 0 6px #fff}
+.map-legend{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap;font-size:9px;flex:none}
+.map-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px}
+.map-actions .oro-button:disabled{opacity:.45}
+.region-network{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+.region-node{display:flex;align-items:center;text-align:left;gap:8px;border:1px solid #405d72;border-left:3px solid var(--region);border-radius:6px;background:#0c1c2b;color:#e4edf4;padding:4px 7px;min-height:0;cursor:pointer}
+.region-node[aria-pressed=true]{background:#1b3549;border-color:var(--region)}.region-mark{color:var(--region);font-size:16px}.region-copy{display:grid;gap:2px;min-width:0}.region-copy strong{font-size:11px}.region-copy small{font-size:9px;color:#a8becd}
+@media(max-height:500px){#panel-body.navigation-map{gap:2px}.map-tabs button,.map-actions button{min-height:34px;font-size:11px}.map-tools select{min-height:30px}.map-legend{display:none}.map-heading,.map-destination{padding:2px 3px}.map-pin{width:24px;height:24px;font-size:13px}}
+#station-panel[open]{display:flex;flex-direction:column;width:calc(100% - 10px);max-width:510px;height:calc(100% - 10px);max-height:calc(100% - 10px);overflow:hidden;padding:7px;border-width:6px}
+#station-panel>header,#station-tabs,#station-summary,#station-feedback,#station-undock{flex:none}
+#station-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#station-tabs{display:flex;flex-wrap:wrap;gap:3px}#station-tabs .oro-button{flex:1 1 28%;min-height:38px}#station-tabs [hidden]{display:none}
+#station-summary,#station-feedback{margin:4px 0}#station-undock{margin-top:5px}
+.fleet-filter{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}.fleet-filter .oro-button{flex:1 1 42%;min-height:38px;font-size:11px}.fleet-filter .oro-button[aria-pressed=true]{color:#87def0;border-color:#87def0}

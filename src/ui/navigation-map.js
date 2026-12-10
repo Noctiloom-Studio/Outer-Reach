@@ -1,0 +1,54 @@
+import {sectorNavigation} from "../world/sector-layout.js";
+import {getSector,SECTOR_DEFS} from "../world/sectors.js";
+import {formatOrion,orionColor} from "../world/orion.js";
+import {shipStats} from "../world/ship-config.js";
+import {AUTOPILOT_SPEED_RATIO} from "../core/autopilot.js";
+const colors={station:"#84ddf0",gate:"#e9c57b",belt:"#d0a477",gas:"#8bbf9d",science:"#bba2f8"};
+const symbols={station:"■",gate:"◎",belt:"⋮",gas:"◌",science:"◇"};
+const categories={all:"Tous",station:"Stations",gate:"Portes",belt:"Minerais",gas:"Gaz",science:"Science"};
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function button(text,action,cls="oro-button"){const e=node("button",text,cls);e.type="button";e.addEventListener("click",action);return e;}
+export function nextSectorOnRoute(from,to){
+ if(from===to||!getSector(from)||!getSector(to))return null;
+ const queue=[[from]],seen=new Set([from]);while(queue.length){const path=queue.shift(),last=path.at(-1);for(const n of getSector(last).destinations){if(seen.has(n))continue;const route=[...path,n];if(n===to)return route[1];seen.add(n);queue.push(route);}}return null;
+}
+export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}){
+ let tab="local",filter="all",selected=current?.sector===world.sectorId?current.id:null,networkTarget=null;
+ const p=world.player,sec=getSector(world.sectorId);
+ const points=sectorNavigation(world).map(q=>{const gate=world.structures.find(s=>s.id===q.id&&s.type==="jump-gate"),target=gate?getSector(gate.destination):null;return {...q,label:target?"Porte : "+target.label:q.label,...(target?{destination:target.id,security:formatOrion(target.danger)}:{})};});
+ const sorted=points.slice().sort((a,b)=>a.distance-b.distance);
+ function draw(){
+  body.replaceChildren();body.classList.add("navigation-map");
+  const tabs=node("div",undefined,"map-tabs");for(const [id,label] of [["local","Secteur"],["network","Régions"]]){const b=button(label,()=>{tab=id;draw();});b.dataset.mapTab=id;b.setAttribute("aria-pressed",String(tab===id));tabs.append(b);}body.append(tabs);
+  const title=node("div",undefined,"map-heading");title.append(node("strong",tab==="local"?world.sectorLabel:"Réseau des régions"),node("small",tab==="local"?formatOrion(sec.danger):world.sectorName));body.append(title);
+  if(tab==="local"){
+   const tools=node("div",undefined,"map-tools"),category=node("select");category.setAttribute("aria-label","Filtrer les contacts");for(const [id,label] of Object.entries(categories)){const option=node("option",label);option.value=id;category.append(option);}category.value=filter;category.addEventListener("change",()=>{filter=category.value;if(!sorted.some(q=>q.id===selected&&(filter==="all"||q.kind===filter)))selected=null;draw();});tools.append(category);
+   const contacts=node("select");contacts.setAttribute("aria-label","Destination");contacts.dataset.mapDestination="true";const placeholder=node("option","Sélectionner");placeholder.value="";contacts.append(placeholder);const visible=sorted.filter(q=>filter==="all"||q.kind===filter);for(const q of visible){const op=node("option",q.label+" · "+q.distance.toLocaleString("fr-FR")+" u");op.value=q.id;contacts.append(op);}contacts.value=selected||"";contacts.addEventListener("change",()=>{selected=contacts.value||null;draw();});tools.append(contacts);body.append(tools);
+   const map=node("div",undefined,"map-field"),stage=node("div",undefined,"map-stage");map.append(stage);
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 240 360");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","map-grid");
+   const add=(name,attrs)=>{const e=document.createElementNS(svg.namespaceURI,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);};
+   for(let x=0;x<=240;x+=40)add("line",{x1:x,y1:0,x2:x,y2:360,stroke:"#24465a","stroke-width":.6});
+   for(let y=0;y<=360;y+=40)add("line",{x1:0,y1:y,x2:240,y2:y,stroke:"#24465a","stroke-width":.6});
+   const q=points.find(q=>q.id===selected);if(q)add("line",{x1:p.x/world.width*240,y1:p.y/world.height*360,x2:q.x/world.width*240,y2:q.y/world.height*360,stroke:"#84ddf0","stroke-dasharray":"4 3","stroke-width":1.5});
+   stage.append(svg);for(const q of visible){const b=button(symbols[q.kind],()=>{selected=q.id;draw();},"map-pin");b.style.left=(q.x/world.width*100)+"%";b.style.top=(q.y/world.height*100)+"%";b.style.setProperty("--pin",colors[q.kind]);b.dataset.mapPin=q.id;b.dataset.kind=q.kind;b.setAttribute("aria-pressed",String(selected===q.id));b.setAttribute("aria-label",q.label);b.title=q.label;stage.append(b);}
+   const pilot=node("span",undefined,"map-pilot");pilot.style.left=(p.x/world.width*100)+"%";pilot.style.top=(p.y/world.height*100)+"%";stage.append(pilot);body.append(map);
+   const legend=node("div",undefined,"map-legend");for(const kind of Object.keys(symbols)){const e=node("span",symbols[kind]+" "+categories[kind]);e.style.color=colors[kind];legend.append(e);}body.append(legend);
+   destination(q);
+  }else{
+   const network=node("div",undefined,"region-network");
+   // Current content is a reciprocal network across three named systems. Preserve those names instead of inventing new regions.
+   for(const d of SECTOR_DEFS){const row=button("",()=>{networkTarget=d.id;draw();},"region-node");row.dataset.region=d.id;row.setAttribute("aria-pressed",String((networkTarget||world.sectorId)===d.id));row.style.setProperty("--region",orionColor(d.danger));const mark=node("span",d.id===world.sectorId?"●":"◇","region-mark");const text=node("span",undefined,"region-copy");text.append(node("strong",d.label),node("small",d.name+" · "+formatOrion(d.danger)));row.append(mark,text);network.append(row);}
+   body.append(network);const target=getSector(networkTarget||world.sectorId),next=nextSectorOnRoute(world.sectorId,target.id),gate=points.find(q=>q.destination===next);
+   const desc=node("div",target.id===world.sectorId?"Secteur actuel":target.label+" · "+formatOrion(target.danger),"map-destination");body.append(desc);
+   const action=button(target.id===world.sectorId?"Carte locale":gate?"Vers la prochaine porte":"Route indisponible",()=>{if(gate){selected=gate.id;filter="gate";}tab="local";draw();});action.disabled=target.id!==world.sectorId&&!gate;action.dataset.regionRoute="true";body.append(action);
+  }
+ }
+ function destination(q){
+  const detail=node("div",undefined,"map-destination");detail.append(node("strong",q?q.label:"Aucune destination"),node("small",q?q.distance.toLocaleString("fr-FR")+" u"+(q.approx?" ≈":"")+(q.security?" · "+q.security:""):"—"));body.append(detail);
+  const actions=node("div",undefined,"map-actions");
+  const manual=button("Repère",()=>q&&onManual(q));manual.disabled=!q;
+  const auto=button("Auto · 60 %",()=>q&&onAuto(q),"oro-button oro-button--primary");auto.disabled=!q;if(q)auto.dataset.autopilot=q.id;
+  const clear=button("×",()=>{onClear();selected=null;draw();});clear.setAttribute("aria-label","Effacer le repère");clear.title="Effacer le repère";actions.append(manual,auto,clear);body.append(actions);
+ }
+ draw();
+}
