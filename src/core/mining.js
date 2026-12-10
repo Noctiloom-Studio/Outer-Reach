@@ -1,7 +1,7 @@
 import {shipStats} from "../world/ship-config.js";
-import {RESOURCE_TYPES,getResourceType,getCargoType,volumeUnits} from "../world/resources.js";
+import {RAW_TYPES,getCargoType,volumeUnits,allDeposits} from "../world/resources.js";
 export const CARGO_CAPACITY=300,SCAN_RADIUS=400,MINE_RADIUS=95,MINE_MAX_SPEED=30,MINE_CYCLE=2,MINE_YIELD=3;
-export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RESOURCE_TYPES.map(r=>[r.id,0]))};}
+export function createCargo(){return {capacity:CARGO_CAPACITY,items:Object.fromEntries(RAW_TYPES.map(r=>[r.id,0]))};}
 export function cargoUsed(cargo){return Object.entries(cargo.items).reduce((sum,[id,n])=>sum+n*(getCargoType(id)?volumeUnits(getCargoType(id)):0),0);}
 export function cargoFree(cargo){return Math.max(0,cargo.capacity-cargoUsed(cargo));}
 export function cargoFit(cargo,id){const t=getCargoType(id);return t?Math.floor(cargoFree(cargo)/volumeUnits(t)):0;}
@@ -9,10 +9,10 @@ export function cargoBlock(cargo,id){return cargoFree(cargo)===0?"full":cargoFit
 export function createMining(){return {targetId:null,progress:0,event:null,serial:0};}
 function notify(world,kind,amount=0,type=null){world.mining.event={kind,amount,type};world.mining.serial++;}
 export function stopMining(world,reason="stopped"){if(!world.mining.targetId)return false;world.mining.targetId=null;world.mining.progress=0;notify(world,reason);return true;}
-export function scanDeposits(world){if(world.docking.stationId)return {found:0,newly:0};let found=0,newly=0;for(const d of world.rocks){if(d.remaining>0&&Math.hypot(d.x-world.player.x,d.y-world.player.y)<=shipStats(world.player).scanRange){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
+export function scanDeposits(world){if(world.docking.stationId)return {found:0,newly:0};let found=0,newly=0;for(const d of allDeposits(world)){if(d.remaining>0&&Math.hypot(d.x-world.player.x,d.y-world.player.y)<=shipStats(world.player).scanRange){found++;if(!d.scanned){d.scanned=true;newly++;}}}return {found,newly};}
 export function miningReadiness(world,id=null){
  if(world.docking.stationId)return {ok:false,reason:"docked",target:null,distance:Infinity};
- const p=world.player,candidates=world.rocks.filter(d=>d.scanned&&d.remaining>0&&(!id||d.id===id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id));
+ const p=world.player,candidates=allDeposits(world).filter(d=>d.scanned&&d.remaining>0&&(!id||d.id===id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id));
  const target=candidates[0]||null,distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
  const result={target,distance};
  if(!target)return {...result,ok:false,reason:"scan"};
@@ -37,15 +37,15 @@ export function stepMining(world,dt,input={x:0,y:0}){
  cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
  const end=d.remaining===0?"depleted":cargoBlock(cargo,d.type);if(end){m.event.end=end;m.targetId=null;}
 }
-export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",space:"Volume libre insuffisant pour ce minerai",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
-export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){return "+"+e.amount+" "+getResourceType(e.type).label+(e.end==="depleted"?" · Gisement épuisé":e.end==="full"?" · Soute pleine":e.end==="space"?" · Volume libre insuffisant":"");}return miningMessage(e.kind);}
+export function miningMessage(reason){return ({docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",space:"Volume libre insuffisant pour cette ressource",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}
+export function miningEventText(world){const e=world.mining.event;if(!e)return "";if(e.kind==="collected"){return "+"+e.amount+" "+getCargoType(e.type).label+(e.end==="depleted"?" · Gisement épuisé":e.end==="full"?" · Soute pleine":e.end==="space"?" · Volume libre insuffisant":"");}return miningMessage(e.kind);}
 
  // A prior explicit scan is mandatory. The automatic brake is retained.
 export function miningOpportunity(world){
  const p=world.player;
  if(world.docking.stationId)return {ok:false,reason:"docked",target:null,distance:Infinity};
  if(cargoUsed(p.cargo)>=p.cargo.capacity)return {ok:false,reason:"full",target:null,distance:Infinity};
- const target=world.rocks.filter(d=>d.scanned&&d.remaining>0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id))[0]||null;
+ const target=allDeposits(world).filter(d=>d.scanned&&d.remaining>0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)||a.id.localeCompare(b.id))[0]||null;
  const distance=target?Math.hypot(target.x-p.x,target.y-p.y):Infinity;
  const reason=!target?"scan":distance>MINE_RADIUS?"distance":cargoBlock(p.cargo,target.type)||"ready";return {ok:reason==="ready",reason,target,distance};
 }
@@ -57,12 +57,12 @@ export function engageMining(world){
  return r;
 }
 export function miningHint(world){
- if(world.mining.targetId){const d=world.rocks.find(x=>x.id===world.mining.targetId);return d?"Extraction : "+getResourceType(d.type).label+" · "+d.remaining+" u":"Extraction en cours";}
+ if(world.mining.targetId){const d=allDeposits(world).find(x=>x.id===world.mining.targetId);return d?"Extraction : "+getCargoType(d.type).label+" · "+d.remaining+" u":"Extraction en cours";}
  const r=miningOpportunity(world);
  if(r.reason==="distance")return "Gisement à "+Math.ceil(r.distance)+" u · portée "+MINE_RADIUS+" u";
  if(r.reason==="scan")return "Scannez les contacts proches";
  if(r.reason==="full")return "Soute pleine · vendre ou déposer en station";
  if(r.reason==="space")return "Volume libre insuffisant · vendre ou déposer en station";
  if(r.reason==="docked")return "Quittez la station pour miner";
- return "Prêt : "+getResourceType(r.target.type).label+" · Miner";
+ return "Prêt : "+getCargoType(r.target.type).label+(r.target.kind==="gas"?" · Collecter":" · Miner");
 }

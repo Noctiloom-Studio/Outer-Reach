@@ -1,6 +1,6 @@
 import {getOrionGrade} from "./orion.js";
 import {createStations} from "./stations.js";
-import {createDeposits,getResourceType,GAS_TYPES} from "./resources.js";
+import {createDeposits,createGasClouds,getResourceType,GAS_TYPES} from "./resources.js";
 import {createStructures,getStructureType} from "./structures.js";
 
 export const START_SECTOR="oree-a";
@@ -31,8 +31,8 @@ export function createSector(id){
  const profile=DANGER_PROFILES.find(p=>p.level===def.danger);
  if(!profile||def.minerals.length>2||def.gases.length>2||def.minerals.some(x=>!profile.minerals.includes(x)||!getResourceType(x))||def.gases.some(x=>!profile.gases.includes(x)||!GAS_TYPES.some(g=>g.id===x)))throw new RangeError("Profil ORION invalide : "+id);
  const layout=layouts[id];
- const relocate=(items,kind)=>items.map((item,i)=>{const pos=layout?.[kind][i];return {...item,scanned:false,id:id===START_SECTOR?item.id:id+"-"+item.id,...(pos?{x:pos[0],y:pos[1]}:{})};});
+ const relocate=(items,kind)=>items.map((item,i)=>{const pos=layout?.[kind]?.[i];return {...item,scanned:false,id:id===START_SECTOR?item.id:id+"-"+item.id,...(pos?{x:pos[0],y:pos[1]}:{})};});
  const stations=relocate(createStations(),"stations"),rocks=relocate(createDeposits(def.minerals),"rocks"),structures=relocate(createStructures(),"structures").map(s=>s.type==="jump-gate"?{...s,destination:def.destinations[0]}:s);
  if(def.destinations[1]){const t=getStructureType("jump-gate"),[x,y]=layout.forward;structures.push({id:id+"-structure-forward",type:t.id,label:t.label,size:t.size,color:t.color,symbol:t.symbol,x,y,scanned:false,destination:def.destinations[1]});}
- return {id:def.id,label:def.label,name:def.name,danger:def.danger,depth:def.depth,profile,minerals:def.minerals,gases:def.gases,width:2400,height:3600,stations,rocks,structures};
+ return {id:def.id,label:def.label,name:def.name,danger:def.danger,depth:def.depth,profile,minerals:def.minerals,gases:def.gases,width:2400,height:3600,stations,rocks,gasClouds:relocate(createGasClouds(def.gases),"gasClouds"),structures};
 }

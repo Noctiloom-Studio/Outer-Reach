@@ -189,3 +189,18 @@ test("industrie : raffinage puis assemblage atomiques et locaux",()=>{
  const sector=w.sectorId;w.sectorId="another-sector";assert.equal(maxProcessBatches(w,"refined-ferrite"),0);assert.equal(processMaterials(w,"refined-ferrite",1).reason,"materials");w.sectorId=sector;
  assert.equal(moveOre(w,"hull-plate",1,false).reason,"quantity");
 });
+
+import {RAW_TYPES,getGasType,allDeposits} from "../src/world/resources.js";
+test("gaz : secteurs, stocks, scan, collecte, volume et spécialisation",()=>{
+ const w=createWorld(),p=w.player;assert.equal(RAW_TYPES.length,12);assert.equal(w.gasClouds.length,2);
+ for(const def of SECTOR_DEFS){const s=createSector(def.id);assert.deepEqual(s.gasClouds.map(g=>g.type),def.gases);for(const g of s.gasClouds){assert.ok(getGasType(g.type));assert.equal(g.scanned,false);for(const o of [...s.rocks,...s.stations,...s.structures,...s.gasClouds].filter(o=>o!==g))assert.ok(Math.hypot(g.x-o.x,g.y-o.y)>g.r+(o.r??o.size/2));}}
+ const g=w.gasClouds[0];Object.assign(p,{x:g.x,y:g.y});assert.equal(engageMining(w).reason,"scan");scanContacts(w);assert.ok(g.scanned);assert.ok(engageMining(w).ok);
+ for(let i=0;i<120;i++)stepMining(w,1/60);
+ assert.equal(p.cargo.items.hydrogen,3);assert.equal(cargoUsed(p.cargo),6);assert.equal(g.remaining,g.initial-3);
+ stopMining(w);p.shipType="prospector";p.cargo.capacity=600;assert.ok(engageMining(w).ok);for(let i=0;i<120;i++)stepMining(w,1/60);assert.equal(p.cargo.items.hydrogen,8);
+ stopMining(w);g.remaining=0;assert.equal(updateRespawns(w,()=>.5),1);assert.equal(g.generation,1);assert.equal(g.scanned,false);assert.equal(g.type,"hydrogen");
+ Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);assert.ok(moveOre(w,"hydrogen",4).ok);assert.equal(stationStock(w).hydrogen,4);assert.ok(moveOre(w,"hydrogen",4,false).ok);assert.equal(sellResource(w,"hydrogen",8).value,8);assert.equal(cargoUsed(p.cargo),0);
+ undock(w);const gate=nearestGate(w).gate;Object.assign(p,{x:gate.x,y:gate.y});scanContacts(w);assert.ok(travel(w).ok);assert.equal(w.gasClouds[0].type,"xenon");const back=nearestGate(w).gate;Object.assign(p,{x:back.x,y:back.y});scanContacts(w);assert.ok(travel(w).ok);assert.equal(w.gasClouds[0],g);
+});
+
+import {stopMining} from "../src/core/mining.js";

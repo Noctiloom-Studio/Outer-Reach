@@ -15,7 +15,7 @@ try{
   await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="active");
   const structureAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/structures/")&&e.name.endsWith(".png")).length);assert.equal(structureAssets,3,"Structures chargées");
   assert.equal(await page.locator("[data-structure]").count(),3);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),3);
-  assert.equal(await page.locator(".unknown-blip").count(),10);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
+  assert.equal(await page.locator(".unknown-blip").count(),12);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
   const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,6,"Gisements chargés");
   assert.equal(await page.locator("[data-rock]").count(),4);
   const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite","noctyrite","vesperite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,Array.from({length:6},()=>[32,32]));
@@ -31,7 +31,7 @@ try{
   for(const [a,b] of [["#location","#vitals"],["#vitals","#radar"],["#mission","#actions"],["#actions","#stick"],["#actions",".flight-info"],["#stick","#nav"],[".flight-info","#nav"]])assert.ok(!overlap(rect(a),rect(b)),a+" / "+b+" "+width+"x"+height);
   assert.equal(await page.locator("#vitals progress").count(),4);assert.deepEqual(await page.locator("#vitals progress").evaluateAll(els=>els.map(e=>e.value)),[100,100,0,100]);
   await page.locator("#mission-toggle").click();assert.equal(await page.locator("#mission-content").isVisible(),false);await page.locator("#mission-toggle").click();assert.equal(await page.locator("#mission-content").isVisible(),true);
-  const scanner=page.locator('[data-action="scan"]');await scanner.click();assert.match(await page.locator("#status").textContent(),/gisement/);await page.waitForFunction(()=>document.querySelector("#world").dataset.scanEffect==="active");await page.waitForFunction(()=>Number(document.querySelector("#world").dataset.stationSprites)>0&&Number(document.querySelector("#world").dataset.structureSprites)>0);assert.equal(await page.locator(".structure-ring").count(),1);assert.equal(await page.locator(".structure-triangle").count(),1);assert.equal(await page.locator(".structure-square").count(),1);assert.equal(await page.locator(".unknown-blip").count(),3);
+  const scanner=page.locator('[data-action="scan"]');await scanner.click();assert.match(await page.locator("#status").textContent(),/gisement/);await page.waitForFunction(()=>document.querySelector("#world").dataset.scanEffect==="active");await page.waitForFunction(()=>Number(document.querySelector("#world").dataset.stationSprites)>0&&Number(document.querySelector("#world").dataset.structureSprites)>0);assert.equal(await page.locator(".structure-ring").count(),1);assert.equal(await page.locator(".structure-triangle").count(),1);assert.equal(await page.locator(".structure-square").count(),1);assert.equal(await page.locator(".unknown-blip").count(),5);
   await page.keyboard.down("ArrowRight");await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)>50);await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.shipFrame==="4"&&d.shipPropulsion==="active";});assert.ok(Number(await page.locator("#world").getAttribute("data-thrust-length"))>0);await page.keyboard.up("ArrowRight");
   await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)<10);assert.equal(await page.locator("#flight-objective").textContent(),"Commandes testées");await page.waitForFunction(()=>document.querySelector("#world").dataset.scanEffect==="idle");
   const stick=await page.locator("#stick").boundingBox();await page.mouse.move(stick.x+stick.width*.8,stick.y+stick.height*.5);await page.mouse.down();await page.waitForFunction(()=>Number.parseInt(document.querySelector("#speed").textContent)>30);await page.mouse.up();
@@ -124,4 +124,17 @@ try{
     count++;}
   }return count;
  });assert.equal(checked,256);assert.deepEqual(fleetErrors,[]);await fleetContext.close();console.log("Flotte officielle : 16 coques, 256 frames, essai XL et propulsion OK");
+
+ // Collect gas through the actual flight controls and inspect its volume.
+ const gc=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+ const gp=await gc.newPage(),gasErrors=[];gp.on("pageerror",e=>gasErrors.push(e.message));gp.on("response",r=>{if(r.status()>=400)gasErrors.push(r.url());});
+ await gp.goto(base);await gp.locator("#play").tap();
+ await gp.keyboard.down("ArrowLeft");await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=675);await gp.keyboard.up("ArrowLeft");
+ await gp.keyboard.down("ArrowUp");await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerY)<=1175);await gp.keyboard.up("ArrowUp");
+ assert.equal(await gp.locator('[data-gas="0"]').getAttribute("data-identified"),"false");
+ await gp.locator('[data-action="scan"]').tap();await gp.waitForFunction(()=>document.querySelector('[data-gas="0"]').dataset.identified==="true"&&Number(document.querySelector("#world").dataset.gasSprites)>0);
+ const collect=gp.locator('[data-action="mine"]');await gp.waitForFunction(()=>document.querySelector('#mining-label').textContent==="Collecter"&&document.querySelector('[data-action="mine"]').dataset.ready==="true");await collect.tap();
+ await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await collect.tap();
+ await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.match(await gp.locator("#panel-body").textContent(),/0,06 \/ 3,00 m³/);
+ assert.deepEqual(gasErrors,[]);await gc.close();console.log("Collecte gazeuse et volume OK");
 }finally{if(browser)await browser.close();server.kill();}

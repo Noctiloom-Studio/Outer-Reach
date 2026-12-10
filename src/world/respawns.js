@@ -1,9 +1,10 @@
+import {allDeposits} from "./resources.js";
 // Replacement deposits retain the resource distribution, not the discovery.
 export const RESPAWN_CLEARANCE=100,RESPAWN_MIN_DISTANCE=450,RESPAWN_EDGE=120;
 export function isRespawnSafe(world,d,x,y){
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<RESPAWN_EDGE||y<RESPAWN_EDGE||x>world.width-RESPAWN_EDGE||y>world.height-RESPAWN_EDGE)return false;
  if(Math.hypot(x-world.player.x,y-world.player.y)<RESPAWN_MIN_DISTANCE||Math.hypot(x-d.x,y-d.y)<RESPAWN_MIN_DISTANCE)return false;
- for(const o of [...world.rocks,...world.stations,...world.structures]){
+ for(const o of [...allDeposits(world),...world.stations,...world.structures]){
   if(o===d)continue;
   if(Math.hypot(x-o.x,y-o.y)<d.r+(o.r??o.size/2)+RESPAWN_CLEARANCE)return false;
   if(o.type==="jump-gate"&&Math.hypot(x-o.x-110,y-o.y)<d.r+RESPAWN_CLEARANCE)return false;
@@ -19,5 +20,5 @@ export function respawnDeposit(world,d,random=Math.random){
  return false;
 }
 export function updateRespawns(world,random=Math.random){
- let count=0;for(const d of world.rocks)if(respawnDeposit(world,d,random))count++;return count;
+ let count=0;for(const d of allDeposits(world))if(respawnDeposit(world,d,random))count++;return count;
 }

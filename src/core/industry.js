@@ -1,4 +1,4 @@
-import {RESOURCE_TYPES,getResourceType,volumeUnits} from "../world/resources.js";
+import {RAW_TYPES,getCargoType,volumeUnits} from "../world/resources.js";
 import {INDUSTRY_ITEMS,getIndustryItem,getProcessRecipe} from "../world/industry.js";
 import {cargoFit} from "./mining.js";
 import {dockedStation} from "./station-services.js";
@@ -10,7 +10,7 @@ export function stationStock(world,create=false){
 }
 export function moveOre(world,id,amount,deposit=true){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};
- if(!getResourceType(id)||!Number.isSafeInteger(amount)||amount<=0)return {ok:false,reason:"quantity"};
+ if(!getCargoType(id)||!Number.isSafeInteger(amount)||amount<=0)return {ok:false,reason:"quantity"};
  const cargo=world.player.cargo,stock=stationStock(world,true),from=deposit?cargo.items:stock,to=deposit?stock:cargo.items;
  if(!Number.isSafeInteger(from[id])||from[id]<amount)return {ok:false,reason:"quantity"};
  if(!deposit&&cargoFit(cargo,id)<amount)return {ok:false,reason:"cargo"};

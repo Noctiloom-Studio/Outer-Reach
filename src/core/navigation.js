@@ -26,7 +26,7 @@ export function travel(world){
  const sector=world.sectors[target.id]||target;
  stopMining(world,"stopped");
  world.sectors[target.id]=sector;
- Object.assign(world,{sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,structures:sector.structures,navigationSerial:world.navigationSerial+1});
+ Object.assign(world,{sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,gasClouds:sector.gasClouds,structures:sector.structures,navigationSerial:world.navigationSerial+1});
  Object.assign(world.player,{x,y,vx:0,vy:0,heading:Math.PI/2});
  return {ok:true,reason:"ready",sectorId:sector.id,label:sector.label};
 }

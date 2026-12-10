@@ -1,5 +1,5 @@
 import {FLEET_ART} from "./fleet-art.js";
-import {RESOURCE_TYPES,getResourceType} from "./resources.js";
+import {RESOURCE_TYPES,RAW_TYPES,getResourceType} from "./resources.js";
 // Provisional raw-equivalent costs; gas, data and loot are not collectible yet.
 const ore=(ferrite,cobalt=0,silica=0,aetherite=0,noctyrite=0,vesperite=0)=>Object.freeze(Object.fromEntries(Object.entries({ferrite,cobalt,silica,aetherite,noctyrite,vesperite}).filter(([,n])=>n>0)));
 const recipes={
@@ -19,7 +19,7 @@ export const COMPONENT_TYPES=freeze([
  {id:"optical-array",label:"Bloc optique",volume:.30},
  {id:"energy-cell",label:"Cellule énergétique",volume:.40}
 ].map(freeze));
-export const INDUSTRY_ITEMS=freeze([...RESOURCE_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
+export const INDUSTRY_ITEMS=freeze([...RAW_TYPES,...REFINED_TYPES,...COMPONENT_TYPES]);
 export function getIndustryItem(id){return INDUSTRY_ITEMS.find(t=>t.id===id)||null;}
 const recipe=(id,inputs,kind)=>freeze({id,inputs:freeze(inputs),kind});
 export const REFINING_RECIPES=freeze(REFINED_TYPES.map(t=>recipe(t.id,{[t.ore]:1},"refining")));

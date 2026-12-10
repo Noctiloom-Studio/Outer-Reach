@@ -1,7 +1,7 @@
 import {cargoUsed,stopMining} from "./mining.js";
-import {RESOURCE_TYPES,getResourceType} from "../world/resources.js";
+import {RAW_TYPES,getCargoType} from "../world/resources.js";
 export const DOCK_MARGIN=65,DOCK_MAX_SPEED=30,UNDOCK_MARGIN=85;
-export const RESOURCE_PRICES=Object.freeze(Object.fromEntries(RESOURCE_TYPES.map(t=>[t.id,t.price])));
+export const RESOURCE_PRICES=Object.freeze(Object.fromEntries(RAW_TYPES.map(t=>[t.id,t.price])));
 export function createStationState(){return {stationId:null};}
 export function dockedStation(world){return world.stations.find(s=>s.id===world.docking.stationId)||null;}
 export function dockingReadiness(world){
@@ -26,7 +26,7 @@ export function undock(world){
 }
 export function saleQuote(world,id,amount){
  const price=RESOURCE_PRICES[id],cargo=world.player.cargo;
- if(!getResourceType(id)||!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(price)||amount>cargo.items[id])return null;
+ if(!getCargoType(id)||!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(price)||amount>cargo.items[id])return null;
  const value=price*amount;return Number.isSafeInteger(value)?{id,amount,value}:null;
 }
 export function sellResource(world,id,amount){
@@ -38,7 +38,7 @@ export function sellResource(world,id,amount){
 export function sellAll(world){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};
  const cargo=world.player.cargo,quotes=[];
- for(const type of RESOURCE_TYPES){const qty=cargo.items[type.id];if(qty===0)continue;const q=saleQuote(world,type.id,qty);if(!q)return {ok:false,reason:"quantity"};quotes.push(q);}
+ for(const type of RAW_TYPES){const qty=cargo.items[type.id];if(qty===0)continue;const q=saleQuote(world,type.id,qty);if(!q)return {ok:false,reason:"quantity"};quotes.push(q);}
  if(!quotes.length)return {ok:false,reason:"empty"};
  const value=quotes.reduce((sum,q)=>sum+q.value,0),amount=quotes.reduce((sum,q)=>sum+q.amount,0),balance=world.player.credits+value;
  if(!Number.isSafeInteger(balance))return {ok:false,reason:"overflow"};
