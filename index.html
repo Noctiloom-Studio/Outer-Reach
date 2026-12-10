@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090F1D"><title>Outer Reach Online</title><link rel="icon" href="assets/ui/icons/ship.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/ui/kit.css"><link rel="stylesheet" href="src/ui/game.css"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090F1D"><title>Outer Reach Online</title><link rel="icon" href="assets/ui/icons/ship.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/ui/kit.css"><link rel="stylesheet" href="src/ui/game.css"><link rel="stylesheet" href="src/ui/title.css"></head>
 <body class="oro-kit"><main id="game" aria-label="Outer Reach Online">
 <canvas id="world" aria-label="Espace de pilotage"></canvas>
 <header id="hud">
@@ -34,5 +34,24 @@
  <nav id="station-tabs" aria-label="Services de station"><button class="oro-button" type="button" data-station-tab="market" aria-pressed="true">Commerce</button><button class="oro-button" type="button" data-station-tab="hangar" aria-pressed="false">Hangar</button><button class="oro-button" type="button" data-station-tab="modules" aria-pressed="false">Modules</button><button class="oro-button" type="button" data-station-tab="industry" aria-pressed="false">Industrie</button></nav><p id="station-summary"></p><p id="station-feedback" role="status"></p><div id="station-body"></div>
  <button id="station-undock" class="oro-button oro-button--primary" type="button">Désamarrer</button>
 </dialog>
-<section id="launch" aria-labelledby="launch-title"><div class="oro-panel launch-card"><p class="eyebrow">NOCTILOOM STUDIO</p><h1 id="launch-title">Outer Reach <span>Online</span></h1><p>Les Marches d’Orée</p><button id="play" class="oro-button oro-button--primary" type="button">Jouer</button><button id="account-play" class="oro-button" type="button">Compte Noctiloom · Google</button><button id="account-signout" class="oro-button" type="button" hidden>Changer de compte Google</button><small id="account-status" role="status">Connexion facultative</small><div id="account-options"></div><small id="save-status" role="status">Mode invité · sauvegarde sur cet appareil</small><small>Prototype technique · v0.14.0</small></div></section>
+<section id="launch" aria-labelledby="launch-title" class="title-screen">
+ <div class="title-space" aria-hidden="true"><div class="title-nebula"></div><div class="title-stars"></div><div class="title-planet"></div><div class="title-orbit"></div><div class="title-glow"></div></div>
+ <header class="title-head"><span class="title-version"><i></i> VERSION DE DÉVELOPPEMENT</span><button id="title-fullscreen" class="title-tool" type="button" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button></header>
+ <div class="title-stage">
+  <div class="title-brand"><img class="title-logo" src="assets/title/outer-reach-logo.svg" alt=""><h1 id="launch-title" class="title-sr-only">Outer Reach Online</h1><p class="title-region"><span></span> LES MARCHES D’ORÉE <span></span></p></div>
+  <div class="title-fleet" aria-hidden="true">
+   <div class="title-trajectory"></div><img class="title-escort title-escort-left" src="assets/ships/fleet/karvex/karvex-bore.png" alt=""><img class="title-escort title-escort-right" src="assets/ships/fleet/vanth/vanth-raven.png" alt="">
+   <img class="title-hero" src="assets/ships/fleet/astrion/astrion-odyssey.png" alt="">
+   <div class="title-ship-label"><span></span> ASTRION DYNAMICS <b>ODYSSEY / XL</b></div>
+  </div>
+ </div>
+ <div class="title-actions">
+  <button id="play" class="title-primary" type="button">Jouer</button>
+  <div class="title-secondary-row"><button id="title-news" class="title-secondary" type="button"><img src="assets/ui/icons/comms.png" alt="">Nouveautés</button><button id="account-play" class="title-secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Compte</button></div>
+  <small id="save-status" role="status">Mode invité · sauvegarde sur cet appareil</small>
+ </div>
+ <footer class="title-footer"><span></span><b>NOCTILOOM STUDIO</b><span></span></footer>
+ <div id="title-account-sheet" class="title-sheet" hidden><div class="title-sheet-card"><header><h2>Compte Noctiloom</h2><button class="title-tool" id="account-close" type="button" aria-label="Fermer">×</button></header><p>Une seule connexion Google pour retrouver votre partie sur vos appareils.</p><small id="account-status" role="status">Connexion facultative</small><div id="account-options"></div><button id="account-signout" class="oro-button" type="button" hidden>Changer de compte Google</button><button id="account-retry" class="oro-button" type="button">Se connecter avec Google</button><button id="account-guest" class="oro-button" type="button">Continuer en invité</button></div></div>
+ <div id="title-news-sheet" class="title-sheet" hidden><div class="title-sheet-card"><header><h2>Journal de bord</h2><button class="title-tool" id="news-close" type="button" aria-label="Fermer">×</button></header><article><small>CHANTIER 16</small><h3>Votre progression, partout</h3><p>Sauvegarde locale et compte Noctiloom facultatif. Votre univers reste solo.</p></article><article><small>CHANTIER 15</small><h3>Une flotte à construire</h3><p>Seize vaisseaux, raffinage, assemblage, collecte des gaz et transport industriel entre stations.</p></article><button id="news-back" class="oro-button" type="button">Retour à l’accueil</button></div></div>
+</section>
 </main><script src="src/vendor/noctiloom-profil.js"></script><script src="src/vendor/noctiloom-compte.js"></script><script type="module" src="src/main.js"></script></body></html>

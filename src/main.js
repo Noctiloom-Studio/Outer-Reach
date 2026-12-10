@@ -46,12 +46,12 @@ window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.al
 const overlays=[controls,nav,document.querySelector("#mission"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 function startGame(){
- if(started)return;started=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
+ if(started)return;started=true;document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="Pilotez librement";canvas.tabIndex=-1;canvas.focus();saveProgress();
  if(cloudSession&&!localSave.blocked)void cloudSession.sync();
 }
 const accountButton=document.querySelector("#account-play"),accountMessage=document.querySelector("#account-status"),accountOptions=document.querySelector("#account-options"),cloudStatus=document.querySelector("#cloud-indicator");
 const compte=window.NoctiloomCompte,partie=compte?.partie;
-function busy(value){accountBusy=value;accountButton.disabled=value;play.disabled=value;for(const b of accountOptions.querySelectorAll("button"))b.disabled=value;}
+function busy(value){accountBusy=value;for(const b of [accountButton,play,document.querySelector("#account-retry"),document.querySelector("#account-close"),document.querySelector("#account-guest"),document.querySelector("#account-signout")])b.disabled=value;for(const b of accountOptions.querySelectorAll("button"))b.disabled=value;}
 function cloudMessage(info){cloudStatus.textContent=info.message;cloudStatus.dataset.state=info.status;}
 function showChoices(){
  document.querySelector("#account-signout").hidden=false;
@@ -102,7 +102,18 @@ async function chooseAccount(choice){
  }catch(e){accountMessage.textContent=e.message;selection=null;accountOptions.replaceChildren();}
  finally{busy(false);}
 }
-accountButton.addEventListener("click",prepareAccount);
+const accountSheet=document.querySelector("#title-account-sheet"),newsSheet=document.querySelector("#title-news-sheet"),full=document.querySelector("#title-fullscreen");
+function openSheet(sheet){sheet.hidden=false;sheet.querySelector("button")?.focus();}
+function closeSheet(sheet,button){if(accountBusy&&sheet===accountSheet)return;sheet.hidden=true;button.focus();}
+accountButton.addEventListener("click",()=>{openSheet(accountSheet);void prepareAccount();});
+document.querySelector("#account-retry").addEventListener("click",prepareAccount);
+document.querySelector("#account-close").addEventListener("click",()=>closeSheet(accountSheet,accountButton));
+document.querySelector("#account-guest").addEventListener("click",()=>{if(!accountBusy){accountSheet.hidden=true;startGame();}});
+document.querySelector("#title-news").addEventListener("click",()=>openSheet(newsSheet));
+for(const id of ["news-close","news-back"])document.querySelector("#"+id).addEventListener("click",()=>closeSheet(newsSheet,document.querySelector("#title-news")));
+full.addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else full.title="Plein écran indisponible dans ce navigateur";}catch{full.title="Plein écran indisponible dans ce navigateur";}});
+document.addEventListener("fullscreenchange",()=>full.setAttribute("aria-label",document.fullscreenElement?"Quitter le plein écran":"Plein écran"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!started){if(!newsSheet.hidden)closeSheet(newsSheet,document.querySelector("#title-news"));else if(!accountSheet.hidden)closeSheet(accountSheet,accountButton);}});
 document.querySelector("#account-signout").addEventListener("click",async()=>{if(started||accountBusy)return;busy(true);selection=null;accountOptions.replaceChildren();try{const result=await compte.deconnecter();if(!result.ok)throw Error("Déconnexion impossible.");document.querySelector("#account-signout").hidden=true;accountMessage.textContent="Compte déconnecté. Choisissez un autre compte Google.";}catch(e){accountMessage.textContent=e.message;}finally{busy(false);}});
 play.addEventListener("click",()=>{if(!accountBusy)startGame();});
 document.querySelector("#account-home").addEventListener("click",async()=>{saveProgress();if(cloudSession&&!localSave.blocked)await Promise.race([cloudSession.sync(),new Promise(resolve=>setTimeout(resolve,3000))]);location.reload();});
