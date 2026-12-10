@@ -1,0 +1,61 @@
+name: Import official fleet
+on:
+  push:
+    branches: [dev]
+    paths:
+      - Outer-Reach-import-dev.zip
+permissions:
+  contents: read
+concurrency:
+  group: outer-reach-fleet-import-dev
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate archive and import exact bytes
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dev
+          cp Outer-Reach-import-dev.zip "$RUNNER_TEMP/Outer-Reach-import-dev.zip"
+          python -m pip install Pillow==11.3.0
+          python tools/import-fleet.py "$RUNNER_TEMP/Outer-Reach-import-dev.zip"
+      - name: Verify game before committing
+        run: |
+          npm test
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - name: Commit verified assets to dev only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dev
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/ships/fleet docs/art/masters docs/art/directionnels
+          git rm -- Outer-Reach-import-dev.zip
+          git diff --cached --check
+          git commit -m "Assets : integration des 256 sprites directionnels de la flotte officielle"
+          python tools/import-fleet.py "$RUNNER_TEMP/Outer-Reach-import-dev.zip" --git-ref HEAD
+          git push origin HEAD:refs/heads/dev
+      - name: Verify remote commit and all 53 checksums
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/dev:refs/remotes/origin/dev
+          git merge-base --is-ancestor HEAD origin/dev
+          python tools/import-fleet.py "$RUNNER_TEMP/Outer-Reach-import-dev.zip" --git-ref origin/dev
+          printf '### Fleet import verified\n\n53 files, 16 atlases, 256 frames.\n\nCommit: %s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
