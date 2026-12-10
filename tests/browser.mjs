@@ -136,5 +136,5 @@ try{
  const collect=gp.locator('[data-action="mine"]');await gp.waitForFunction(()=>document.querySelector('#mining-label').textContent==="Collecter"&&document.querySelector('[data-action="mine"]').dataset.ready==="true");await collect.tap();
  await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await collect.tap();
  await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.match(await gp.locator("#panel-body").textContent(),/0,06 \/ 3,00 m³/);
- assert.deepEqual(gasErrors,[]);await gc.close();console.log("Collecte gazeuse et volume OK");
+ assert.deepEqual(gasErrors,[]);await gp.locator("#panel-close").tap();await gp.reload();assert.equal(await gp.locator("#play").textContent(),"Reprendre");await gp.locator("#play").tap();await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.deepEqual(gasErrors,[]);await gc.close();console.log("Collecte gazeuse, volume et reprise de sauvegarde OK");
 }finally{if(browser)await browser.close();server.kill();}

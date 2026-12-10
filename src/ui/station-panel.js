@@ -6,7 +6,7 @@ import {CARGO_TYPES,CARGO_GROUPS,formatVolume,volumeUnits,resourceIcon} from "..
 import {dockedStation,sellResource,sellAll,RESOURCE_PRICES,stationMessage} from "../core/station-services.js";
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function button(text,action,disabled=false){const b=node("button",text,"oro-button");b.type="button";b.disabled=disabled;b.addEventListener("click",action);return b;}
-export function createStationPanel(world,onUndock){
+export function createStationPanel(world,onUndock,onChange=()=>{}){
  const dialog=document.querySelector("#station-panel"),body=document.querySelector("#station-body"),heading=document.querySelector("#station-title"),summary=document.querySelector("#station-summary"),feedback=document.querySelector("#station-feedback");
  let tab="market";const tabs=[...dialog.querySelectorAll("[data-station-tab]")];for(const b of tabs)b.addEventListener("click",()=>{tab=b.dataset.stationTab;feedback.textContent="";refresh();});
  dialog.addEventListener("cancel",e=>e.preventDefault());
@@ -15,7 +15,7 @@ export function createStationPanel(world,onUndock){
   const station=dockedStation(world);if(!station)return;
   heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
   summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));
-  const update=r=>{feedback.textContent=hangarMessage(r.reason);refresh();};
+  const update=r=>{feedback.textContent=hangarMessage(r.reason);if(r.ok)onChange();refresh();};
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
   if(tab==="industry"){renderIndustry(world,body,update);return;}
@@ -25,7 +25,7 @@ export function createStationPanel(world,onUndock){
    const details=node("div",undefined,"station-resource-details"),label=node("strong",type.label),qty=node("small",quantity+" u · "+formatVolume(volumeUnits(type))+" m³/u · "+RESOURCE_PRICES[type.id]+" cr/u");qty.dataset.stationResource=type.id;
    details.append(label,qty);
    const actions=node("div",undefined,"station-sale-actions");
-   const sell=(amount)=>{const r=sellResource(world,type.id,amount);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);refresh();};
+   const sell=(amount)=>{const r=sellResource(world,type.id,amount);feedback.textContent=r.ok?"+"+r.value+" crédits · "+r.amount+" u vendue(s)":stationMessage(r.reason);if(r.ok)onChange();refresh();};
    const one=button("1 u",()=>sell(1),quantity===0);one.dataset.sellOne=type.id;one.setAttribute("aria-label","Vendre une unité de "+type.label);
    const all=button("Lot",()=>sell(quantity),quantity===0);all.dataset.sellLot=type.id;all.setAttribute("aria-label","Vendre le lot de "+type.label);
    actions.append(one,all);row.append(img,details,actions);section.append(row);

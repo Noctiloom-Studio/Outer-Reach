@@ -227,3 +227,19 @@ test("commerce industriel : prix cohérents, refus atomiques et soute pleine",()
  assert.equal(moveCargo(w,"hull-plate",14,false).reason,"cargo");assert.equal(stock["hull-plate"],20);assert.equal(moveCargo(w,"hull-plate",1.5,false).reason,"quantity");
  p.credits=Number.MAX_SAFE_INTEGER;const before={...p.cargo.items};assert.equal(sellAll(w).reason,"overflow");assert.deepEqual(p.cargo.items,before);
 });
+
+import {snapshot,restoreSnapshot,readSave,createLocalSave,SAVE_KEY} from "../src/core/save.js";
+test("sauvegarde solo : aller-retour du monde, entrepôts, cargaison, propriété et découvertes",()=>{
+ const w=createWorld(),p=w.player;Object.assign(p,{x:1085,y:1915});scanContacts(w);assert.ok(dock(w).ok);p.cargo.items.ferrite=18;assert.ok(moveCargo(w,"ferrite",18).ok);assert.ok(processMaterials(w,"refined-ferrite",18).ok);assert.ok(processMaterials(w,"hull-plate",9).ok);assert.ok(craftShip(w,"prospector").ok);assert.ok(switchShip(w,"prospector").ok);assert.ok(moveCargo(w,"hull-plate",2,false).ok);p.credits=72;const stockKey=Object.keys(p.hangar.warehouses)[0];
+ undock(w);const gate=nearestGate(w).gate;Object.assign(p,{x:gate.x,y:gate.y});scanContacts(w);assert.ok(travel(w).ok);w.rocks[0].remaining=1;w.gasClouds[0].scanned=true;p.fleetTest=true;p.shipVisualId="vanth-oblivion";
+ const saved=snapshot(w),restored=restoreSnapshot(JSON.parse(JSON.stringify(saved)));assert.deepEqual(snapshot(restored),saved);assert.equal(restored.player.hangar.warehouses[stockKey]["hull-plate"],1);assert.equal(restored.player.cargo.items["hull-plate"],2);assert.equal(restored.player.cargo.capacity,600);assert.equal(restored.player.fleetTest,undefined);assert.equal(restored.docking.stationId,null);assert.equal(restored.mining.targetId,null);assert.equal(restored.player.vx,0);assert.equal(restored.rocks,restored.sectors[restored.sectorId].rocks);
+});
+test("sauvegarde : refus des données corrompues, surcharge et version inconnue",()=>{
+ const base=snapshot(createWorld());for(const change of [s=>s.version=999,s=>s.player.credits=-1,s=>s.player.cargo.ferrite=99999,s=>s.player.shipType="__proto__",s=>s.player.hangar.ownedShips=[],s=>s.sectors["oree-a"].rocks[0].remaining=99999,s=>s.player.x=NaN]){const data=structuredClone(base);change(data);assert.throws(()=>restoreSnapshot(data));}
+});
+test("stockage : écritures atomiques, révision, conflit et protection des données invalides",()=>{
+ const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},w=createWorld();
+ const initial=readSave(storage),a=createLocalSave(storage,initial),b=createLocalSave(storage,initial);assert.equal(initial.world,null);assert.equal(a.write(w,100).revision,1);assert.equal(a.write(w,200).unchanged,true);w.player.credits=42;assert.equal(a.write(w,300).revision,2);assert.equal(readSave(storage).world.player.credits,42);assert.equal(b.write(w,400).reason,"conflict");assert.equal(readSave(storage).envelope.revision,2);
+ map.set(SAVE_KEY,"broken");const bad=readSave(storage);assert.equal(bad.ok,false);assert.equal(createLocalSave(storage,bad).write(w).reason,"blocked");assert.equal(map.get(SAVE_KEY),"broken");
+ const unavailable={getItem(){throw Error("denied")},setItem(){throw Error("denied")}};assert.equal(readSave(unavailable).ok,false);
+});
