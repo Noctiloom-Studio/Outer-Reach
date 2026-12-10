@@ -63,3 +63,35 @@
 .module-socket[data-state=locked]{opacity:.42;border-style:dashed;background:#09121c}
 .module-socket[data-state=locked] .socket-symbol{font-size:13px;color:#8998a7}
 .module-socket[data-state=reserved]{border-style:dashed;opacity:.85}
+
+/* 17.5 — compact cockpit, transparent overlays and contextual controls. */
+#cockpit{grid-template-columns:minmax(0,1fr) minmax(72px,auto);gap:3px 6px;padding:4px 5px;background:#091724b8;border:1px solid #54758c80;border-radius:6px;box-shadow:none;bottom:calc(58px + max(4px,env(safe-area-inset-bottom)))}
+#vitals{gap:5px}
+#vitals .vital{display:block;min-width:0}
+#vitals .vital-track{display:block;width:100%}
+#vitals .vital-label{display:flex;flex-direction:row;align-items:center;justify-content:space-between;font-size:clamp(8px,2.4cqw,10px);gap:1px;line-height:1.15}
+#vitals .vital-label output{display:inline;width:auto;height:auto;position:static;background:none;box-shadow:none;border-radius:0;color:var(--fill);font-size:clamp(8px,2.4cqw,10px);font-weight:600;white-space:nowrap}
+#vitals .vital progress{position:static;width:100%;height:6px;opacity:1;margin:3px 0 0;border:0;border-radius:2px;overflow:hidden;background:#263a4b}
+#vitals .vital progress::-webkit-progress-bar{background:#263a4b}
+#vitals .vital progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),#091724  calc(12.5% - 1px),#091724 12.5%),var(--fill)}
+#vitals .vital progress::-moz-progress-bar{background:var(--fill)}
+.vital-detail{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;padding:0}
+.vital-detail:focus-visible{outline:2px solid #84ddf0;outline-offset:1px}
+#module-rack{gap:3px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.module-socket{height:36px;max-width:44px;background:#0a1622b8;border-radius:5px;display:grid;place-items:center}
+.module-socket small{display:none}.module-socket img{width:20px;height:20px}
+#cockpit .flight-info{justify-content:center;gap:0;align-items:flex-end}
+#speed{font-size:14px;line-height:1.15;white-space:nowrap}
+#autopilot-state{font-size:8px;line-height:1.1;white-space:nowrap}
+#nav .oro-tab{min-height:50px;border-width:3px}#nav .oro-icon{width:19px;height:19px}
+#controls,#actions{bottom:calc(132px + max(4px,env(safe-area-inset-bottom)))}
+#stick{width:clamp(64px,21cqw,92px);background:#10243877}
+#actions{gap:2px;max-width:calc(100% - 90px);flex-wrap:wrap;justify-content:flex-end}
+#actions .context-action{width:44px;min-height:44px;font-size:9px;white-space:nowrap}
+#actions .action-shape{width:38px;height:38px;background:#0e2234ad;border:1px solid #648699aa;border-radius:50%}
+#actions .action-shape .oro-icon{width:21px;height:21px}
+#actions [aria-pressed=true] .action-shape,#actions [data-ready=true] .action-shape{border-color:#84ddf0;background:#16384bcc}
+#actions #autopilot-stop{padding:0;min-width:0;min-height:44px;justify-self:auto;border:0;background:transparent}
+#actions #autopilot-stop .action-shape{color:#e8c67e;border-color:#bf9d64;font-size:15px}
+#actions #autopilot-stop[hidden]{display:none}
+@container(max-width:310px){#actions{max-width:calc(100% - 82px)}#vitals .vital-label{font-size:8px}#vitals .vital-label output{font-size:8px}#cockpit{gap:3px 4px}#module-rack{gap:2px}#autopilot-state{font-size:7px}}

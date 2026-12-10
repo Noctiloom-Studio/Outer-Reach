@@ -8,10 +8,11 @@
  </header>
 <div id="status" role="status"></div><div id="mining-hint" aria-label="État du minage"></div><div id="navigation-guide" hidden aria-live="off"></div>
  <div id="actions" aria-label="Commandes contextuelles">
- <button class="context-action" data-action="dock" type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
+ <button id="autopilot-stop" class="context-action" type="button" hidden aria-label="Arrêter le pilotage automatique" title="Arrêter le pilotage automatique"><span class="action-shape auto-stop-shape" aria-hidden="true">■</span><span>Stop Auto</span></button>
+ <button class="context-action" data-action="dock" hidden type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
  <button class="context-action" data-action="jump" type="button" hidden disabled title="Approchez-vous de la porte"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/gate.svg" alt=""></span><span>Sauter</span></button>
  <button class="context-action" data-action="scan" type="button" title="Scanner les contacts à 400 u (R)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
- <button class="context-action" data-action="mine" type="button" aria-pressed="false" data-ready="false" aria-describedby="mining-hint" title="Approcher un gisement puis miner (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
+ <button class="context-action" data-action="mine" type="button" hidden aria-pressed="false" data-ready="false" aria-describedby="mining-hint" title="Approcher un gisement puis miner (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
  </div>
 <div id="controls"><div id="stick" role="group" aria-label="Commande de direction tactile"><span id="stick-knob"></span></div></div>
 <section id="cockpit" aria-label="Cockpit du vaisseau"> <div id="vitals" class="cockpit-vitals" aria-label="État du vaisseau">
@@ -20,7 +21,7 @@
  <div class="vital" data-vital="cargo" style="--fill:var(--oro-active)"><img class="oro-icon" src="assets/ui/icons/cargo.svg" alt=""><div class="vital-track"><div class="vital-label"><span>Soute</span><output>0%</output></div><progress aria-label="Soute (pourcentage de volume)" max="100" value="0"></progress></div></div>
  <div class="vital" data-vital="energy" style="--fill:var(--oro-energy)"><img class="oro-icon" src="assets/ui/icons/energy.png" alt=""><div class="vital-track"><div class="vital-label"><span>Énergie</span><output>100%</output></div><progress aria-label="Énergie" max="100" value="100"></progress></div></div>
  </div>
-<div id="module-rack" aria-label="Modules installés"></div><div class="flight-info"><span id="speed">0 u/s</span><span id="autopilot-state" hidden>AUTO</span><button id="autopilot-stop" class="oro-button" type="button" hidden>Stop auto</button><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress></div></section>
+<div id="module-rack" aria-label="Modules installés"></div><div class="flight-info"><span id="speed">0 u/s</span><span id="autopilot-state" hidden>AUTO</span><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress></div></section>
 <nav class="oro-nav" id="nav" aria-label="Navigation principale">
 <button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/map.svg" alt=""><span>Carte</span></button>
 <button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>Vaisseau</span></button>
