@@ -6,7 +6,7 @@ const offsets=Array.from({length:BELT_SIZE},(_,i)=>({x:Math.round(Math.cos(i*Mat
 const stationPositions=[[10500,17500],[15300,19500],[6000,26000],[18500,28500],[7500,12500]];
 const beltPositions=[[10000,10500],[19500,13000],[4500,21000],[14000,32000]];
 const gasPositions=[[4000,5000],[18000,5500],[20000,21000]];
-const sciencePositions=[[6000,8500],[14500,8500],[4000,32500],[21000,33500]];
+const sciencePositions=[[6000,8500],[14500,8500],[6000,33000],[21000,33500]];
 const roleNames={market:"Hub commercial",industry:"Station industrielle",refinery:"Station minière"};
 export function stationSupports(station,service){
  if(!station)return false;
