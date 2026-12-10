@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.10 — 10/12/2026.
+Noctiloom Studio — édition 1.11 — 10/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -163,6 +163,13 @@ Station : barre de services et désamarrage fixes, contenu seul défilant, march
 
 ### 8.5. HUD Compact 2.0 — chantier 17.5
 La disposition compacte remplace les jauges circulaires du chantier 17.4 : quatre jauges horizontales, cinq emplacements icônes seuls, vitesse et état Auto, cockpit cible de 60 à 80 px. Les jauges ouvrent les détails du vaisseau ou l'inventaire. Scanner toujours visible ; amarrage, saut, extraction/collecte/investigation uniquement à portée d'un contact identifié ou extraction active, Stop Auto seulement en vol automatique. Les règles de portée et d'identification sont inchangées ; aucune activation de module fictive. Commandes rapprochées du bas, fonds translucides et navigation plus basse. Les messages brefs et infobulles restent disponibles. Aucun changement de sauvegarde ou de gameplay.
+
+### 8.6. Préparation du multijoueur — décision du 10/12/2026
+La V1 reste solo, mais toute nouvelle interface, mécanique et structure de données doit être pensée pour permettre une évolution multijoueur sans refonte totale. Le multijoueur simultané n'est ni activé ni promis pour la V1. Les éléments ci-dessous constituent une cible d'architecture ; ils ne sont pas encore des fonctionnalités jouables.
+Comms devient le centre de communications : tchat local du secteur, régional/système, privé et commerce ; canaux de flotte/groupe lorsque le système de groupes existera. Les canaux exacts et leurs limites restent à valider. Sur mobile, aucun tchat permanent encombrant la vue de vol ; bouton Comms fixe, indicateur discret des messages non lus, panneau compact et saisie accessible au clavier tactile. Prévoir un mode réduit, une sélection de canal et des notifications réglables. Le compte/sauvegarde doit à terme disposer d'un onglet dédié distinct du tchat, sans perdre les fonctions existantes.
+En multijoueur, ouvrir Comms, la carte, le hangar ou tout autre panneau ne suspend jamais la simulation serveur. La saisie de texte neutralise les raccourcis de pilotage et d'action côté client ; elle ne bloque pas les autres joueurs, ni les événements du monde. Le pilote automatique conserve son plafond de 60 %, les risques et les conditions d'arrêt. Le comportement solo actuel peut rester en pause jusqu'à mise en place du moteur réseau.
+Prévoir l'identité stable de compte, l'identifiant de secteur et de système, la présence, les permissions par canal, le routage des messages, la limitation du débit, le blocage, la mise en sourdine, le signalement et la modération. Ne pas utiliser les données locales ou les sauvegardes cloud comme autorité pour un futur marché partagé, inventaire, minage, combat ou économie. Ces mutations devront être validées par un serveur autoritaire, avec contrôle d'accès et synchronisation. Firebase existant reste l'identité et la sauvegarde solo ; le choix du transport réseau et du stockage des messages est reporté jusqu'au chantier multijoueur.
+Les futures interactions sociales et économiques doivent permettre les échanges, contrats de transport et groupes sans rendre le tchat obligatoire. Aucune dépendance au multijoueur dans les boucles solo actuelles.
 
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

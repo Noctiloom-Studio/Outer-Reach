@@ -95,3 +95,6 @@
 #actions #autopilot-stop .action-shape{color:#e8c67e;border-color:#bf9d64;font-size:15px}
 #actions #autopilot-stop[hidden]{display:none}
 @container(max-width:310px){#actions{max-width:calc(100% - 82px)}#vitals .vital-label{font-size:8px}#vitals .vital-label output{font-size:8px}#cockpit{gap:3px 4px}#module-rack{gap:2px}#autopilot-state{font-size:7px}}
+
+/* Fix intrinsic nav wrapping at narrow landscape widths; reserve a stable 52 px strip. */
+#nav{height:52px;grid-template-rows:minmax(0,1fr)}#nav .oro-tab{height:49px;min-height:0;gap:2px;line-height:1.05;font-size:clamp(8px,2.4cqw,11px)}#nav .oro-tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#nav .oro-icon{flex:none}#cockpit{bottom:calc(58px + max(4px,env(safe-area-inset-bottom)))}
