@@ -469,3 +469,12 @@ test("17.7B : certifications consultatives, progression uniquement après action
  p.hangar.ownedShips.push("karvex-titanis");assert.equal(qualificationFor(p,"karvex-titanis").completed,false);assert.ok(shipSwitchReadiness(w,"karvex-titanis").ok);
  const saved=snapshot(w);assert.deepEqual(restoreSnapshot(saved).player.qualifications,p.qualifications);delete saved.player.qualifications;assert.deepEqual(restoreSnapshot(saved).player.qualifications,createQualifications());saved.player.qualifications={investigations:-1,extracted:0,soldVolume:0};assert.throws(()=>restoreSnapshot(saved));
 });
+
+import {readFileSync,readdirSync} from "node:fs";
+import {resourceIcon} from "../src/world/resources.js";
+test("18.2F : catalogue graphique HD complet, PNG RGBA 128x128 et navigation autonome",()=>{
+ const resources=CARGO_TYPES.map(t=>resourceIcon(t));assert.equal(resources.length,25);assert.equal(new Set(resources).size,25);
+ const eqDir=new URL("../assets/ui/icons/equipment/",import.meta.url),equipment=readdirSync(eqDir).filter(n=>n.endsWith(".png"));assert.equal(equipment.length,24);
+ for(const url of [...resources.map(n=>new URL("../assets/resources/icons/"+n,import.meta.url)),...equipment.map(n=>new URL(n,eqDir))]){const data=readFileSync(url);assert.equal(data.subarray(0,8).toString("hex"),"89504e470d0a1a0a",url.pathname);assert.equal(data.readUInt32BE(16),128,url.pathname);assert.equal(data.readUInt32BE(20),128,url.pathname);assert.equal(data[25],6,url.pathname);}
+ for(const id of ["map","ship","inventory","journal","comms","dock","jump","stop"]){const svg=readFileSync(new URL("../assets/ui/icons/navigation/"+id+".svg",import.meta.url),"utf8");assert.match(svg,/viewBox="0 0 32 32"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.doesNotMatch(svg,/<image|<script|https?:\/\/(?!www.w3.org\/2000\/svg)/);}
+});
