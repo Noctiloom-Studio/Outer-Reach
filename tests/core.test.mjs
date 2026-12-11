@@ -366,12 +366,12 @@ import {vitalReadings,VITAL_LABELS} from "../src/ui/hud-model.js";
 test("17.5B : capacités réelles des 16 coques, pas du sprite de test",()=>{
  const w=createWorld(),p=w.player;
  for(const a of FLEET_ART){
-  p.shipType=a.profileId;p.cargo.capacity=shipStats(p).capacity;
+  p.shipType=a.profileId;p.cargo.capacity=shipStats(p).capacity;p.energyMilli=energyMaxMilli(p);
   const specs=SHIP_SPECS[a.profileId],v=vitalReadings(p);
   for(const key of ["hull","shield","energy"]){assert.equal(v[key].max,specs[key]);assert.equal(v[key].current,specs[key]);assert.equal(v[key].text,specs[key]+"/"+specs[key]);}
   assert.equal(v.cargo.max,specs.capacity/100);assert.equal(v.cargo.current,0);
  }
- p.shipType="pathfinder";p.cargo.capacity=300;p.fleetTest=true;p.shipVisualId="vanth-oblivion";
+ p.shipType="pathfinder";p.cargo.capacity=300;p.energyMilli=energyMaxMilli(p);p.fleetTest=true;p.shipVisualId="vanth-oblivion";
  assert.equal(vitalReadings(p).shield.max,100);assert.equal(vitalReadings(p).cargo.text,"0/3");
  assert.equal(VITAL_LABELS.shield,"Égide");
 });
@@ -382,4 +382,27 @@ test("17.5B : fret exact, module de soute et retrait réel",()=>{
  assert.equal(v.cargo.current,used/100);assert.equal(v.cargo.max,3);assert.equal(v.cargo.text,formatVolume(used).replace(/(,\d)0$/,"$1")+"/3");
  p.hangar.ownedModules.push("cargo-i");assert.ok(fitModule(w,"cargo-i").ok);v=vitalReadings(p);assert.equal(v.cargo.max,5);assert.equal(v.cargo.current,used/100);assert.ok(v.cargo.detail.includes("m³ libres"));
  assert.ok(fitModule(w,"cargo-i",false).ok);assert.equal(vitalReadings(p).cargo.max,3);
+});
+
+import {energyMilli,energyMaxMilli,stepEnergy,ENERGY_SCALE} from "../src/core/energy.js";
+import {MINING_MODULE} from "../src/core/mining.js";
+test("17.5C : débit unique par cycle, interruption sans remboursement ni produit",()=>{
+ const w=createWorld(),p=w.player,d=w.rocks[0];Object.assign(p,{x:d.x,y:d.y});scanContacts(w);
+ assert.ok(engageMining(w).ok);assert.equal(energyMilli(p),92000);assert.equal(w.mining.cycleSerial,1);
+ for(let i=0;i<60;i++)stepMining(w,1/60);
+ assert.equal(energyMilli(p),92000);assert.equal(cargoUsed(p.cargo),0);
+ stopMining(w);assert.equal(w.mining.paid,false);assert.equal(energyMilli(p),92000);
+ assert.ok(engageMining(w).ok);for(let i=0;i<120;i++)stepMining(w,1/60);
+ assert.equal(cargoUsed(p.cargo),30);assert.equal(energyMilli(p),84000);
+ stepMining(w,1/60);assert.equal(energyMilli(p),76000);assert.equal(w.mining.cycleSerial,3);
+ const saved=snapshot(w),restored=restoreSnapshot(saved);assert.equal(energyMilli(restored.player),76000);assert.equal(restored.mining.targetId,null);assert.equal(restored.mining.paid,false);assert.equal(cargoUsed(restored.player.cargo),30);stepMining(restored,.1);assert.equal(cargoUsed(restored.player.cargo),30);
+});
+test("17.5C : énergie insuffisante, arrêt propre, régénération bornée",()=>{
+ const w=createWorld(),p=w.player,d=w.rocks[0];Object.assign(p,{x:d.x,y:d.y,energyMilli:7000});scanContacts(w);
+ assert.equal(engageMining(w).reason,"energy");assert.equal(energyMilli(p),7000);
+ p.energyMilli=8000;assert.ok(engageMining(w).ok);for(let i=0;i<120;i++){stepEnergy(w,1/60);stepMining(w,1/60);}
+ assert.equal(cargoUsed(p.cargo),30);assert.equal(w.mining.targetId,null);assert.equal(w.mining.event.end,"energy");assert.equal(energyMilli(p),4800);
+ for(let i=0;i<80;i++)stepEnergy(w,1/60);assert.equal(energyMilli(p),8000);assert.ok(engageMining(w).ok);
+ stopMining(w);for(let i=0;i<3000;i++)stepEnergy(w,1/60);assert.equal(energyMilli(p),energyMaxMilli(p));assert.equal(vitalReadings(p).energy.text,"100/100");
+ const old=snapshot(w);delete old.player.energyMilli;assert.equal(energyMilli(restoreSnapshot(old).player),100000);old.player.energyMilli=-1;assert.throws(()=>restoreSnapshot(old));
 });

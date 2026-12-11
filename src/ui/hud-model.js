@@ -1,3 +1,4 @@
+import {energyMilli,ENERGY_SCALE} from "../core/energy.js";
 import {shipStats} from "../world/ship-config.js";
 import {cargoUsed} from "../core/mining.js";
 import {formatVolume} from "../world/resources.js";
@@ -34,14 +35,13 @@ export function createTacticalFeed(){
 // Working display terminology; the engine's existing stat keys are unchanged.
 export const VITAL_LABELS=Object.freeze({hull:"Intégrité",shield:"Égide",cargo:"Fret",energy:"Noyau"});
 function compactVolume(units){return formatVolume(units).replace(/,00$/,"").replace(/(,\d)0$/,"$1");}
-// Until 17.5C / combat, hull, shield and energy are available at their
-// configured maxima. No simulated loss, regeneration or persistent damage.
+// Hull and shield remain full until combat. Energy is the real persisted reserve.
 // Cargo is the actual physical hold, in integer hundredths internally.
 export function vitalReadings(player){
  const stats=shipStats(player),result={};
  for(const key of ["hull","shield","energy"]){
-  const max=stats[key],current=max;
-  result[key]={current,max,text:current+"/"+max,detail:VITAL_LABELS[key]+" : "+current+" / "+max+" points"};
+  const max=stats[key],current=key==="energy"?energyMilli(player)/ENERGY_SCALE:max,display=Math.floor(current);
+  result[key]={current,max,text:display+"/"+max,detail:VITAL_LABELS[key]+" : "+display+" / "+max+" points"};
  }
  const used=cargoUsed(player.cargo),capacity=player.cargo.capacity,free=capacity-used;
  result.cargo={current:used/100,max:capacity/100,text:compactVolume(used)+"/"+compactVolume(capacity),detail:"Fret : "+formatVolume(used)+" / "+formatVolume(capacity)+" m³ · "+formatVolume(free)+" m³ libres"};

@@ -1,3 +1,4 @@
+import {energyMilli,energyMaxMilli} from "./energy.js";
 import {isScientificSite} from "../world/science-sites.js";
 import {createWorld} from "./simulation.js";
 import {cargoUsed} from "./mining.js";
@@ -25,7 +26,7 @@ function scanned(entries){return entries.map(o=>({id:o.id,scanned:!!o.scanned,..
 function deposits(entries){return entries.map(o=>({id:o.id,type:o.type,x:o.x,y:o.y,remaining:o.remaining,generation:o.generation,scanned:!!o.scanned}));}
 export function snapshot(world){
  const p=world.player;
- return {version:SAVE_VERSION,layoutVersion:LAYOUT_VERSION,sectorId:world.sectorId,player:{x:p.x,y:p.y,heading:p.heading,credits:p.credits,shipType:p.shipType,cargo:{...p.cargo.items},hangar:{ownedShips:[...p.hangar.ownedShips],ownedModules:[...p.hangar.ownedModules],equipped:{...p.hangar.equipped},warehouses:Object.fromEntries(Object.entries(p.hangar.warehouses).map(([k,v])=>[k,{...v}]))}},sectors:Object.fromEntries(Object.entries(world.sectors).map(([id,s])=>[id,{stations:scanned(s.stations),structures:scanned(s.structures),rocks:deposits(s.rocks),gasClouds:deposits(s.gasClouds)}]))};
+ return {version:SAVE_VERSION,layoutVersion:LAYOUT_VERSION,sectorId:world.sectorId,player:{x:p.x,y:p.y,heading:p.heading,credits:p.credits,shipType:p.shipType,energyMilli:energyMilli(p),cargo:{...p.cargo.items},hangar:{ownedShips:[...p.hangar.ownedShips],ownedModules:[...p.hangar.ownedModules],equipped:{...p.hangar.equipped},warehouses:Object.fromEntries(Object.entries(p.hangar.warehouses).map(([k,v])=>[k,{...v}]))}},sectors:Object.fromEntries(Object.entries(world.sectors).map(([id,s])=>[id,{stations:scanned(s.stations),structures:scanned(s.structures),rocks:deposits(s.rocks),gasClouds:deposits(s.gasClouds)}]))};
 }
 function restoreContacts(target,source,deposit=false,width=SECTOR_WIDTH,height=SECTOR_HEIGHT){
  check(Array.isArray(source),"Contacts invalides");
@@ -60,6 +61,7 @@ export function restoreSnapshot(data){
  const warehouses={};for(const [key,stock] of Object.entries(h.warehouses)){const [sid,stid,...rest]=key.split("/");check(!rest.length&&Object.hasOwn(sectors,sid)&&sectors[sid].stations.some(s=>s.id===stid),"Entrepôt inconnu");warehouses[key]=items(stock);}
  Object.assign(p,{x:position.x,y:position.y,heading:d.heading,credits:d.credits,shipType:d.shipType,hangar:{ownedShips:ships,ownedModules:modules,equipped,warehouses}});
  p.cargo.items=items(d.cargo);p.cargo.capacity=shipStats(p).capacity;
+ const maxEnergy=energyMaxMilli(p);check(d.energyMilli===undefined||integer(d.energyMilli)&&d.energyMilli<=maxEnergy,"Réserve énergétique invalide");p.energyMilli=d.energyMilli===undefined?maxEnergy:d.energyMilli;
  check(cargoUsed(p.cargo)<=p.cargo.capacity,"Soute surchargée");
  Object.assign(w,{sectors,sectorId:sector.id,sectorLabel:sector.label,sectorName:sector.name,width:sector.width,height:sector.height,stations:sector.stations,station:sector.stations[0],rocks:sector.rocks,gasClouds:sector.gasClouds,structures:sector.structures});
  // No active mining, speed, docking or visual-test state is restored.

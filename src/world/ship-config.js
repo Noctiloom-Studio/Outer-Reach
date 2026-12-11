@@ -38,6 +38,6 @@ export function cockpitModuleSlots(player){
  const limit=shipStats(player).moduleSlots;
  return COCKPIT_MODULE_SLOTS.map((s,i)=>{
   const module=i<3?getModule(player.hangar?.equipped?.[s.id]):null;
-  return {...s,locked:i>=limit,installed:!!module,module,state:i>=limit?"locked":module?"passive":i<3?"empty":"reserved"};
+  return {...s,locked:i>=limit,installed:!!module||s.id==="mining",module,state:i>=limit?"locked":s.id==="mining"?"unavailable":module?"passive":i<3?"empty":"reserved"};
  });
 }

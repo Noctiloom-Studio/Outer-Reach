@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.14 — 11/12/2026.
+Noctiloom Studio — édition 1.15 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -179,6 +179,9 @@ Panneau identité et radar de hauteur commune adaptative (94 à 110 px), ligne t
  
 ### 8.9. Statistiques réelles — chantier 17.5B
 Les jauges utilisent la capacité de la coque effectivement pilotée et les équipements installés (shipStats), jamais le sprite de test. Fret : volume occupé / capacité physique en m³, valeur exacte issue des centièmes entiers ; détail du volume libre. Les trois réserves coque/bouclier/énergie affichent actuellement leur maximum réel, aucune perte ni consommation n'existant encore. Les valeurs sont mises à jour dès changement réel de coque ou d'équipement. Le Vega reste 100/100/100 et 3 m³, aucun rééquilibrage. Nomenclature de travail visible sur dev : Intégrité, Égide, Noyau, Fret ; validation utilisateur requise pour la figer. Les anciens noms restent dans les clés du moteur et les systèmes de station. Cockpit cible 80 px. Consommation, cycles et régénération reportés à 17.5C, dégâts à 19.0. Aucun changement de sauvegarde.
+ 
+### 8.10. Noyau énergétique et cycles — 17.5C
+Réserve énergétique réelle en millièmes entiers, maximale selon shipStats, régénération en vol de 2,4 points/s (provisoire), aucune progression hors ligne ou pendant la pause solo. Laser/collecteur standard intégré à toutes les coques, accessible au Vega sans plan ni achat ; l'extracteur optimisé reste un bonus passif de rendement. Coût initial provisoire 8 points par cycle de 2 s, débité au démarrage du cycle, effet d'extraction à la fin uniquement ; interruption immédiate sans remboursement, arrêt si le prochain cycle ne peut être payé, reprise manuelle après recharge. Même règle pour minerais et gaz ; aucun changement de rendement, capacité, stock ou prix. Bouton du module d'extraction activable en contexte, état prêt/actif/indisponible/énergie insuffisante et minuterie. Sauvegarde compatible avec les anciennes données : champ optionnel energyMilli validé, initialisé au maximum si absent ; aucune reprise automatique d'un cycle, débit conservé, aucun butin supplémentaire. Lors d'un changement de coque, réserve conservée et plafonnée au nouveau maximum ; aucune recharge gratuite. Les autres modules actifs, combat et défense sont reportés, les paramètres d'équilibrage restent à valider.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 
