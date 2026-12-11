@@ -24,3 +24,6 @@ Habillage HD apprécié par le joueur. Demande : retirer les libellés visibles 
 
 ## 18.0A.4 — double instrumentation
 Joystick à gauche, cadran des quatre ressources à droite, diamètre identique, commandes contextuelles au centre. Anneaux concentriques coque, bouclier, énergie, fret ; valeurs réelles et diagnostic au toucher, alarmes faibles ressources/fret presque plein. Modules seuls dans le bandeau ; vitesse non affichée, pilotage automatique dans le flux tactique. Cadre HD du joystick et arcs SVG dynamiques continus ; segmentation et effets de dégâts à peaufiner après validation visuelle.
+
+## 18.0A.5 — finition du cadran
+Même asset de cadre, même diamètre, même origine de peinture que le joystick. Anneaux segmentés : coque 12, bouclier 10, énergie 8, fret 6. Remplissage partiel du dernier segment selon les données réelles ; seuils d'alerte conservés. Aucun changement de disposition.

@@ -44,7 +44,7 @@
 #controls{left:8px;right:auto;bottom:var(--instrument-bottom)}
 #stick{width:var(--instrument-size);height:var(--instrument-size);box-sizing:border-box}
 #vitals{position:absolute;right:8px;bottom:var(--instrument-bottom);width:var(--instrument-size);height:var(--instrument-size);display:block;padding:0;gap:0;z-index:4;pointer-events:auto}
-#vital-dial{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;padding:7%;border:0;border-radius:50%;background:url(../../assets/ui/hd/joystick-base.png) center/contain no-repeat;cursor:pointer;touch-action:manipulation}
+#vital-dial{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;padding:9%;border:2px solid transparent;border-radius:50%;background:url(../../assets/ui/hd/joystick-base.png) center/contain no-repeat;cursor:pointer;touch-action:manipulation}
 #vital-dial svg{width:100%;height:100%;background:#081522;border-radius:50%;overflow:visible}
 #vital-dial circle{fill:none;stroke-width:6;stroke-linecap:butt}
 #vital-dial .ring-track{stroke:#2b3d4c}
@@ -53,7 +53,7 @@
 #vital-dial [data-ring=shield]{--ring-color:var(--oro-cyan)}
 #vital-dial [data-ring=energy]{--ring-color:var(--oro-energy)}
 #vital-dial [data-ring=cargo]{--ring-color:var(--oro-active)}
-#vital-dial .ring-fill[data-alert=true]{animation:instrument-alert 1.4s ease-in-out infinite}
+#vital-dial [data-ring][data-alert=true] .ring-fill{animation:instrument-alert 1.4s ease-in-out infinite}
 @keyframes instrument-alert{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){#vital-dial .ring-fill{animation:none}}
 #vital-dial:focus-visible{outline:2px solid #84ddf0;outline-offset:2px}
@@ -71,3 +71,8 @@
 #actions #autopilot-stop{min-height:36px}
 #actions .context-action[hidden]{display:none}
 @container(max-width:310px){#actions{gap:1px}#actions .context-action{width:32px;font-size:7px}#actions .action-shape{width:27px;height:27px}}
+
+/* 18.0A.5 — même cadre HD et même boîte de peinture pour les deux instruments. */
+#stick,#vital-dial{background-origin:border-box;background-clip:border-box;background-size:100% 100%;background-position:center;background-repeat:no-repeat;border:2px solid transparent}
+#vital-dial svg{background:transparent}
+#vital-dial .ring-track{stroke:#344858}
