@@ -21,15 +21,6 @@
 .title-region{display:flex;align-items:center;gap:9px;justify-content:center;font-size:clamp(8px,2.5vw,12px);letter-spacing:.17em;color:#d5ebf2;margin:0;white-space:nowrap}
 .title-region span,.title-footer span{display:block;width:24px;height:1px;background:linear-gradient(90deg,transparent,#78c9e8)}
 .title-region span:last-child,.title-footer span:last-child{transform:rotate(180deg)}
-.title-fleet{width:100%;max-width:500px;min-height:0;position:relative;display:grid;place-items:center;isolation:isolate}
-.title-hero,.title-escort{position:absolute;object-fit:contain;image-rendering:pixelated;pointer-events:none}
-.title-hero{height:94%;width:73%;top:0;left:13%;transform:rotate(17deg);filter:drop-shadow(0 0 17px #76e4ff63) drop-shadow(0 12px 6px #0009)}
-.title-escort{height:43%;width:29%;filter:drop-shadow(0 0 5px #7bc8e854);opacity:.88}
-.title-escort-left{top:22%;left:0;transform:rotate(21deg)}
-.title-escort-right{top:4%;right:0;transform:rotate(12deg)}
-.title-trajectory{position:absolute;left:9%;top:46%;width:83%;height:26%;border-radius:50%;border:1px dashed #7ed2e63d;transform:rotate(-19deg);z-index:-1}
-.title-ship-label{position:absolute;bottom:2px;right:4%;display:grid;grid-template-columns:9px auto;column-gap:5px;font-size:8px;letter-spacing:.1em;color:#adcad6;text-shadow:0 1px 3px #000}
-.title-ship-label span{width:7px;height:7px;border:1px solid #65e0e9;grid-row:span 2;margin-top:3px;transform:rotate(45deg)}.title-ship-label b{color:#8feaf4;font-size:9px}
 .title-actions{width:100%;max-width:420px;justify-self:center;display:grid;gap:9px;text-align:center}
 .title-primary,.title-secondary{position:relative;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;width:100%;font-family:inherit;color:#dceff6;letter-spacing:.07em;font-weight:650;text-transform:uppercase;cursor:pointer;touch-action:manipulation;border:1px solid #779eb0;background:linear-gradient(#1b3548,#102233 50%,#091727);box-shadow:inset 0 0 0 2px #0b1525,0 3px 0 #02060e}
 .title-primary{min-height:clamp(49px,7.8dvh,66px);font-size:clamp(19px,5vw,26px);color:#e8fdff;letter-spacing:.18em;border:1px solid #9af4ff;background:linear-gradient(180deg,#397d92,#16495e 48%,#102b40);box-shadow:inset 0 0 0 3px #0a2335,inset 0 0 0 4px #64cce2,0 0 24px #31bddc35,0 4px 0 #040b14;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
@@ -52,3 +43,26 @@
 #account-options button{min-height:44px}#account-status{font-size:12px!important;color:#c5e6f4!important}
 @media(max-height:600px){#launch.title-screen{gap:5px;padding-top:7px;padding-bottom:7px}.title-primary{min-height:47px}.title-secondary{min-height:42px}.title-actions{gap:6px}.title-tool{width:34px;height:34px;min-height:34px}.title-brand{gap:0}.title-ship-label{font-size:7px}.title-ship-label b{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.title-actions button{transition:none}}
+
+/* 17.9B — independent, functional portrait title shell; interim composed scene. */
+#launch.title-screen{grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(4px,1.05dvh,10px);padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.title-space{background:#050e20}
+.title-nebula{background-image:url("../../assets/space/backgrounds/violet-nebula.png");background-position:center 25%;opacity:.72}
+.title-planet{top:12%;right:40%;width:115%;opacity:.93;filter:drop-shadow(3px 1px 5px #63d8ed68)}
+.title-orbit{right:20%;top:38%;width:130%;opacity:.75}
+.title-glow{background:linear-gradient(180deg,#04091436 0%,transparent 42%,#04091455 56%,#040914ed 84%,#040914 100%)}
+.title-head{z-index:1}
+.title-stage{grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
+.title-brand{min-height:0;padding:0 2px}
+.title-logo{max-width:390px;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #010914)}
+.title-scene{position:relative;width:100%;min-height:0;display:grid;place-items:center}
+.title-hero{position:static;width:min(96%,380px);height:100%;min-height:0;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #000b);transform:none}
+.title-actions{max-width:360px;gap:6px}
+.title-primary,.title-secondary,.title-news-card{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.title-primary{background:linear-gradient(180deg,#17455f,#092334 50%,#102b40);border-color:#9af4ff;box-shadow:inset 0 0 0 2px #0a2335,inset 0 0 0 4px #66dced}
+.title-secondary{background:#0b1c2ddb;border-color:#79afc9;min-height:44px;font-size:12px}
+.title-news-card{display:flex;align-items:center;text-align:left;gap:9px;min-width:0;width:100%;min-height:56px;padding:7px 10px;background:#0b1c2de8;border:1px solid #6398ae;color:#e4edf4;cursor:pointer;font:inherit}
+.title-news-card img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+.title-news-card>span:nth-child(2){min-width:0;flex:1;display:grid;gap:2px}.title-news-card strong{font-size:12px;color:#84ddf0}.title-news-card small{font-size:10px;overflow-wrap:anywhere;line-height:1.15;color:#c5d8e5}.title-news-arrow{font-size:20px;color:#84ddf0}
+.title-footer{font-size:9px;color:#c0d0dc}
+@media(max-height:500px){#launch.title-screen{gap:4px;padding-top:5px;padding-bottom:5px}.title-stage{grid-template-rows:minmax(0,48fr) minmax(0,52fr)}.title-actions{gap:4px}.title-primary{min-height:40px;font-size:17px}.title-secondary{min-height:36px;font-size:11px}.title-news-card{min-height:39px;padding:4px 8px;gap:5px}.title-news-card img{width:18px;height:18px}.title-news-card strong{font-size:10px}.title-news-card small{font-size:9px}#launch #save-status{font-size:9px;min-height:10px}.title-footer{font-size:8px}}

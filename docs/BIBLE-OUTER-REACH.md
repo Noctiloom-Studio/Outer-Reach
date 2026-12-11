@@ -1,6 +1,6 @@
-# Outer Reach Online — Bible de l’univers et des vaisseaux
+# Outer Reach — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.20 — 11/12/2026.
+Noctiloom Studio — édition 1.21 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -197,6 +197,9 @@ L'inventaire affiche uniquement les piles non vides de marchandises effectivemen
  
 ### 8.15. Qualifications consultatives — chantier 17.7B
 Progression par expérience réelle, distincte de possession et fabrication. Grade S ouvert à tous. Seuils proposés M/L/XL : Astrion 3/12/40 investigations terminées ; Karvex 50/250/1000 unités de minerai ou gaz effectivement extraites ; Meridian 10/50/200 m³ effectivement vendus aux hubs (indicateur logistique provisoire, pas encore contrat de transport). Vanth M/L/XL en préparation jusqu'au moteur de combat. Compteurs cumulés, tous types de coque admissibles, aucun gain sur échec, scan répété, cycle interrompu, retrait/dépôt ou attente ; pas de gain en mode essai visuel. Sauvegarde v1 enrichie d'un objet optionnel qualifications (entiers non négatifs, volume en centièmes). Anciennes sauvegardes : compteurs à zéro, activités historiques non reconstruites ; propriété et pilotage conservés. Affichage dans les fiches et barres d'objectif. Aucun verrou réel ni modification du moteur de fabrication ; seuils, statut de certification définitif et éventuels acquis historiques à valider avant activation. Plans restent à venir.
+ 
+### 8.16. Identité titre — 17.9A / 17.9B (lot fonctionnel)
+Nom affiché Outer Reach, sans Online ni Marches d'Orée à l'accueil. Maquette portrait pixel art HD validée comme direction visuelle (bleu nuit, cyan, accents cuivre), sans valider de nouveaux logos, factions ou commandes fictives. Interface fonctionnelle indépendante : Jouer/Reprendre selon sauvegarde, Compte Noctiloom, Actualités et plein écran. Logo SVG transparent original de travail ; décor provisoire composé avec les textures existantes et une structure orbitale SVG. Aucune coque de la flotte dévoilée. Le fond raster portrait définitif sans interface n'a pas encore été obtenu et transféré ; il reste à produire et intégrer avant clôture graphique. Pas de changement de clé de sauvegarde, dépôt, URL ou moteur. Gabarit de jeu portrait centré conservé sur tablette/PC.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

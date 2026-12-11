@@ -1,0 +1,7 @@
+# 17.9 — Identité et titre
+## Référence artistique
+Maquette portrait HD pixel art validée dans la conversation du 11/12/2026 : espace profond, planète, station lointaine, bleu nuit/cyan et touches cuivrées, OUTER REACH sans Online. Les textes, boutons et emblèmes dessinés dans la maquette ne sont pas des fonctionnalités ni des éléments de lore validés.
+## Lot 17.9B fonctionnel
+Titre HTML et logo indépendant SVG transparent de travail. Suppression du sous-titre Marches d'Orée et des aperçus de flotte. Décor de transition : textures existantes et nouvelle station schématique SVG. Ne pas le confondre avec l'illustration raster validée. Vrais boutons Jouer/Reprendre (état existant), Compte et Actualités ; plein écran existant. Actualités actualisées pour les qualifications consultatives, atlas, fret, arbres. Aucun bouton Nouvelle partie destructeur ni fonction fictive. Gabarit portrait existant, tests 9 résolutions et contrôle du site public.
+## Reste à faire
+Produire le fond portrait pixel art HD sans texte/logo/menu, transférer le fichier original en PNG ou WebP sans perte dans assets/title/, valider visuellement et remplacer le décor provisoire. Ne pas redessiner les 16 coques. Affiner le logo et les composants lors du kit 18.0. Aucun changement de sauvegarde ni identifiant technique.
