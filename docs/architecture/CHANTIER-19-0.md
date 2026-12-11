@@ -1,0 +1,7 @@
+# Outer Reach Premium — Charte 19.0
+Référence : cockpit portrait EVE-inspiré validé le 11 décembre 2026 et planche multi-écrans validée ensuite. Reproduction fidèle des proportions et de la sobriété, sans copier les marques EVE.
+Palette : espace #050c13, panneau #0b1821, contour #405b69, cyan #64cddd, ambre #e2ad62, texte #e1e9ed. Typographie système sans-serif, poids 400 à 600. Contours techniques fins, angles biseautés, pas de cadres métalliques épais ni de reflets décoratifs. Illustrations pixel art HD conservées pour les objets. Pictogrammes fonctionnels fins et distincts. Pas de scroll global ; tactile prioritaire ; données réelles uniquement.
+## Ordre
+A charte et références ; B kit ; C cockpit ; D carte ; E atlas ; F vaisseau ; G inventaire ; H services ; I commerce ; J industrie/entrepôt ; K journal ; L social ; M scanner/tactique ; N audit.
+## État
+Références visuelles approuvées dans la conversation ; fichiers originaux non encore archivés dans Git. Cette charte textuelle ne les remplace pas. Main stable 33184fe. Kit SVG/CSS candidat, contrôle visuel obligatoire avant promotion. Aucun achat, tchat multijoueur, mission ou télémétrie fictive ajouté.
