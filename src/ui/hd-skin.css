@@ -1,0 +1,35 @@
+/* Outer Reach 18.0A.2 — skin graphique candidat, après cockpit.css. */
+#location,#cockpit{border-image:url(../../assets/ui/hd/panel-compact.png) 28 fill stretch;border-image-width:5px;border-image-outset:0;background:#091724b8}
+#location .pilot-emblem{isolation:isolate;border:0;box-shadow:none;background:transparent}
+#location .pilot-emblem::after{content:"";position:absolute;inset:0;background:url(../../assets/ui/hd/portrait-frame.png) center/100% 100% no-repeat;pointer-events:none;z-index:1}
+#location .pilot-emblem #pilot-avatar{width:76%;height:76%;object-fit:contain;image-rendering:auto}
+#location .pilot-emblem #pilot-avatar[data-photo=true]{object-fit:cover}
+#location #pilot-dot{z-index:2}
+#radar{background:url(../../assets/ui/hd/radar.png) center/contain no-repeat}
+#stick{background:url(../../assets/ui/hd/joystick-base.png) center/contain no-repeat;border-color:transparent;box-shadow:none}
+#stick-knob{background:url(../../assets/ui/hd/joystick-knob.png) center/contain no-repeat;border-color:transparent}
+#nav .oro-tab{border-image:url(../../assets/ui/hd/button-standard.png) 26 fill stretch;border-image-width:4px;color:var(--oro-text)}
+#nav .oro-tab[aria-pressed=true]{border-image-source:url(../../assets/ui/hd/button-selected.png);color:var(--oro-active)}
+#nav .oro-tab .oro-icon{width:27px;height:27px;object-fit:contain}
+#nav .oro-tab[data-window=map] img{content:url(../../assets/ui/hd/nav-map.png)}
+#nav .oro-tab[data-window=ship] img{content:url(../../assets/ui/hd/nav-ship.png)}
+#nav .oro-tab[data-window=inventory] img{content:url(../../assets/ui/hd/nav-inventory.png)}
+#nav .oro-tab[data-window=missions] img{content:url(../../assets/ui/hd/nav-journal.png)}
+#nav .oro-tab[data-window=comms] img{content:url(../../assets/ui/hd/nav-comms.png)}
+#actions .context-action[data-action=scan] .action-shape{background:url(../../assets/ui/hd/action-scan.png) center/contain no-repeat;border-color:transparent}
+#actions .context-action[data-action=mine] .action-shape{background:url(../../assets/ui/hd/action-mine.png) center/contain no-repeat;border-color:transparent}
+#actions .context-action:is([data-action=scan],[data-action=mine]) .action-shape img{opacity:0}
+#actions .context-action:is([data-action=scan],[data-action=mine]):is([aria-disabled=true],:disabled) .action-shape{opacity:.5}
+.module-socket{border-image:url(../../assets/ui/hd/slot-empty.png) 22 stretch;border-image-width:4px;background-color:#091724}
+.module-socket[data-state=ready],.module-socket[data-installed=true]{border-image-source:url(../../assets/ui/hd/slot-ready.png)}
+.module-socket[data-state=active]{border-image-source:url(../../assets/ui/hd/slot-active.png)}
+/* Le fond de cycle et les valeurs des jauges restent pilotés par le moteur. */
+.module-socket[data-state=locked]{border-image-source:url(../../assets/ui/hd/slot-empty.png);border-style:dashed}
+#panel,#station-panel{border-image:url(../../assets/ui/hd/panel-wide.png) 32 fill stretch;border-image-width:8px}
+.oro-button{border-image-source:url(../../assets/ui/hd/button-standard.png);border-image-slice:26 fill}
+.oro-button--primary{border-image-source:url(../../assets/ui/hd/button-primary.png)}
+.oro-button[aria-pressed=true]{border-image-source:url(../../assets/ui/hd/button-selected.png)}
+.oro-button:disabled{border-image-source:url(../../assets/ui/hd/button-disabled.png)}
+.title-primary,.title-secondary,.title-news-card{border-image:url(../../assets/ui/hd/button-standard.png) 26 fill stretch;border-image-width:6px;box-shadow:none}
+.title-primary{border-image-source:url(../../assets/ui/hd/button-primary.png)}
+.title-logo{image-rendering:auto;filter:drop-shadow(0 2px 3px #020916)}

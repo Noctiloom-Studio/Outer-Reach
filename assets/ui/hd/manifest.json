@@ -1,0 +1,454 @@
+{
+  "source": "docs/art/ui-hd-master.png",
+  "status": "approved art; extracted assets pending in-game validation",
+  "assets": {
+    "portrait-frame": {
+      "path": "assets/ui/hd/portrait-frame.png",
+      "size": [
+        272,
+        265
+      ],
+      "source_box": [
+        789,
+        17,
+        1061,
+        282
+      ],
+      "usage": "candidate"
+    },
+    "radar": {
+      "path": "assets/ui/hd/radar.png",
+      "size": [
+        304,
+        290
+      ],
+      "source_box": [
+        1133,
+        10,
+        1437,
+        300
+      ],
+      "usage": "candidate"
+    },
+    "panel-wide": {
+      "path": "assets/ui/hd/panel-wide.png",
+      "size": [
+        743,
+        241
+      ],
+      "source_box": [
+        18,
+        260,
+        761,
+        501
+      ],
+      "usage": "candidate"
+    },
+    "panel-compact": {
+      "path": "assets/ui/hd/panel-compact.png",
+      "size": [
+        643,
+        191
+      ],
+      "source_box": [
+        18,
+        514,
+        661,
+        705
+      ],
+      "usage": "candidate"
+    },
+    "button-primary": {
+      "path": "assets/ui/hd/button-primary.png",
+      "size": [
+        346,
+        96
+      ],
+      "source_box": [
+        788,
+        303,
+        1134,
+        399
+      ],
+      "usage": "candidate"
+    },
+    "button-selected": {
+      "path": "assets/ui/hd/button-selected.png",
+      "size": [
+        343,
+        97
+      ],
+      "source_box": [
+        1144,
+        302,
+        1487,
+        399
+      ],
+      "usage": "candidate"
+    },
+    "button-standard": {
+      "path": "assets/ui/hd/button-standard.png",
+      "size": [
+        344,
+        91
+      ],
+      "source_box": [
+        789,
+        407,
+        1133,
+        498
+      ],
+      "usage": "candidate"
+    },
+    "button-disabled": {
+      "path": "assets/ui/hd/button-disabled.png",
+      "size": [
+        342,
+        91
+      ],
+      "source_box": [
+        1145,
+        407,
+        1487,
+        498
+      ],
+      "usage": "candidate"
+    },
+    "slot-empty": {
+      "path": "assets/ui/hd/slot-empty.png",
+      "size": [
+        112,
+        113
+      ],
+      "source_box": [
+        679,
+        519,
+        791,
+        632
+      ],
+      "usage": "candidate"
+    },
+    "slot-ready": {
+      "path": "assets/ui/hd/slot-ready.png",
+      "size": [
+        114,
+        113
+      ],
+      "source_box": [
+        799,
+        519,
+        913,
+        632
+      ],
+      "usage": "candidate"
+    },
+    "slot-active": {
+      "path": "assets/ui/hd/slot-active.png",
+      "size": [
+        110,
+        113
+      ],
+      "source_box": [
+        920,
+        519,
+        1030,
+        632
+      ],
+      "usage": "candidate"
+    },
+    "slot-locked": {
+      "path": "assets/ui/hd/slot-locked.png",
+      "size": [
+        110,
+        113
+      ],
+      "source_box": [
+        1037,
+        519,
+        1147,
+        632
+      ],
+      "usage": "candidate"
+    },
+    "meter-hull-preview": {
+      "path": "assets/ui/hd/meter-hull-preview.png",
+      "size": [
+        344,
+        52
+      ],
+      "source_box": [
+        1163,
+        520,
+        1507,
+        572
+      ],
+      "usage": "static reference only"
+    },
+    "meter-shield-preview": {
+      "path": "assets/ui/hd/meter-shield-preview.png",
+      "size": [
+        344,
+        51
+      ],
+      "source_box": [
+        1163,
+        582,
+        1507,
+        633
+      ],
+      "usage": "static reference only"
+    },
+    "meter-cargo-preview": {
+      "path": "assets/ui/hd/meter-cargo-preview.png",
+      "size": [
+        344,
+        52
+      ],
+      "source_box": [
+        1163,
+        646,
+        1507,
+        698
+      ],
+      "usage": "static reference only"
+    },
+    "meter-energy-preview": {
+      "path": "assets/ui/hd/meter-energy-preview.png",
+      "size": [
+        344,
+        51
+      ],
+      "source_box": [
+        1163,
+        710,
+        1507,
+        761
+      ],
+      "usage": "static reference only"
+    },
+    "notice-info": {
+      "path": "assets/ui/hd/notice-info.png",
+      "size": [
+        623,
+        69
+      ],
+      "source_box": [
+        22,
+        722,
+        645,
+        791
+      ],
+      "usage": "candidate"
+    },
+    "notice-warning": {
+      "path": "assets/ui/hd/notice-warning.png",
+      "size": [
+        623,
+        64
+      ],
+      "source_box": [
+        22,
+        792,
+        645,
+        856
+      ],
+      "usage": "candidate"
+    },
+    "notice-danger": {
+      "path": "assets/ui/hd/notice-danger.png",
+      "size": [
+        360,
+        69
+      ],
+      "source_box": [
+        22,
+        859,
+        382,
+        928
+      ],
+      "usage": "candidate"
+    },
+    "joystick-base": {
+      "path": "assets/ui/hd/joystick-base.png",
+      "size": [
+        203,
+        201
+      ],
+      "source_box": [
+        671,
+        646,
+        874,
+        847
+      ],
+      "usage": "candidate"
+    },
+    "joystick-knob": {
+      "path": "assets/ui/hd/joystick-knob.png",
+      "size": [
+        90,
+        91
+      ],
+      "source_box": [
+        877,
+        700,
+        967,
+        791
+      ],
+      "usage": "candidate"
+    },
+    "reticle": {
+      "path": "assets/ui/hd/reticle.png",
+      "size": [
+        128,
+        129
+      ],
+      "source_box": [
+        999,
+        677,
+        1127,
+        806
+      ],
+      "usage": "candidate"
+    },
+    "nav-map": {
+      "path": "assets/ui/hd/nav-map.png",
+      "size": [
+        123,
+        128
+      ],
+      "source_box": [
+        418,
+        870,
+        541,
+        998
+      ],
+      "usage": "candidate"
+    },
+    "nav-ship": {
+      "path": "assets/ui/hd/nav-ship.png",
+      "size": [
+        120,
+        128
+      ],
+      "source_box": [
+        546,
+        870,
+        666,
+        998
+      ],
+      "usage": "candidate"
+    },
+    "nav-inventory": {
+      "path": "assets/ui/hd/nav-inventory.png",
+      "size": [
+        117,
+        128
+      ],
+      "source_box": [
+        672,
+        870,
+        789,
+        998
+      ],
+      "usage": "candidate"
+    },
+    "nav-journal": {
+      "path": "assets/ui/hd/nav-journal.png",
+      "size": [
+        111,
+        128
+      ],
+      "source_box": [
+        794,
+        870,
+        905,
+        998
+      ],
+      "usage": "candidate"
+    },
+    "nav-comms": {
+      "path": "assets/ui/hd/nav-comms.png",
+      "size": [
+        113,
+        128
+      ],
+      "source_box": [
+        910,
+        870,
+        1023,
+        998
+      ],
+      "usage": "candidate"
+    },
+    "action-scan": {
+      "path": "assets/ui/hd/action-scan.png",
+      "size": [
+        94,
+        95
+      ],
+      "source_box": [
+        1056,
+        887,
+        1150,
+        982
+      ],
+      "usage": "candidate"
+    },
+    "action-mine": {
+      "path": "assets/ui/hd/action-mine.png",
+      "size": [
+        86,
+        93
+      ],
+      "source_box": [
+        1155,
+        887,
+        1241,
+        980
+      ],
+      "usage": "candidate"
+    },
+    "action-shield": {
+      "path": "assets/ui/hd/action-shield.png",
+      "size": [
+        84,
+        94
+      ],
+      "source_box": [
+        1245,
+        887,
+        1329,
+        981
+      ],
+      "usage": "candidate"
+    },
+    "action-energy": {
+      "path": "assets/ui/hd/action-energy.png",
+      "size": [
+        77,
+        97
+      ],
+      "source_box": [
+        1335,
+        885,
+        1412,
+        982
+      ],
+      "usage": "candidate"
+    },
+    "action-cargo": {
+      "path": "assets/ui/hd/action-cargo.png",
+      "size": [
+        93,
+        93
+      ],
+      "source_box": [
+        1418,
+        887,
+        1511,
+        980
+      ],
+      "usage": "candidate"
+    }
+  }
+}
