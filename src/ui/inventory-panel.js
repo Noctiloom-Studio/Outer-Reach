@@ -25,7 +25,7 @@ export function renderInventory(world,body){
  for(const stack of model.stacks){
   const button=node("button",undefined,"cargo-stack");button.type="button";button.dataset.cargoStack=stack.id;button.dataset.rarity=String(stack.rarity);button.style.setProperty("--rarity",stack.rarityColor);button.setAttribute("aria-pressed","false");button.setAttribute("aria-label",stack.label+" · "+stack.quantity+" unité(s) · "+stack.rarityLabel);
   const qty=node("strong",String(stack.quantity),"cargo-quantity");qty.dataset.resource=stack.id;button.append(image(stack),qty);
-  button.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")select(stack);});button.addEventListener("focus",()=>select(stack));button.addEventListener("click",()=>select(stack));buttons.set(stack.id,button);grid.append(button);
+  button.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&detail.dataset.selectedResource!==stack.id)select(stack);});button.addEventListener("focus",()=>select(stack));button.addEventListener("click",()=>select(stack));buttons.set(stack.id,button);grid.append(button);
  }
  select(model.stacks[0]);
 }
