@@ -12,3 +12,23 @@
 #module-rack .module-socket{border-color:#405b69;box-shadow:none;background-color:#0b1821}
 #module-rack .module-socket[data-state=ready]{border-color:#64cddd}
 #module-rack .module-socket[data-state=active]{border-color:#83c9a0}
+
+/* 19.0C — instruments techniques et télémétrie réelle. */
+#radar{background:url(../../assets/ui/premium/radar.svg) center/100% 100% no-repeat;border:0;box-shadow:none}
+#stick,#vital-dial{background-origin:border-box;background-clip:border-box;background-size:100% 100%;border:1px solid transparent;box-shadow:none}
+#stick{background-image:url(../../assets/ui/premium/stick.svg)}
+#vital-dial{background-image:url(../../assets/ui/premium/dial.svg);padding:7%}
+#stick-knob{background:radial-gradient(circle at 42% 34%,#294454,#142530 68%);border:1px solid #6f9cab;box-shadow:0 0 0 3px #142732}
+#vital-dial .ring-track{stroke:#243b48}
+#vital-dial circle{stroke-width:4.5}
+#vital-dial [data-ring=shield]{--ring-color:#64cddd}
+#vital-dial [data-ring=hull]{--ring-color:#83c9a0}
+#vital-dial [data-ring=energy]{--ring-color:#a58acf}
+#vital-dial [data-ring=cargo]{--ring-color:#e2ad62}
+#premium-flight{position:absolute;left:8px;bottom:calc(var(--instrument-bottom) + var(--instrument-size) + 8px);display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 6px;padding:4px 7px;border-left:1px solid var(--premium-cyan);background:#08131cbb;pointer-events:none;color:var(--premium-text);font-variant-numeric:tabular-nums}
+#premium-flight>span,#premium-mode{font-size:8px;letter-spacing:.08em;color:#9eb6c4}
+#premium-speed{font-size:12px;font-weight:500}
+#premium-mode{grid-column:1/-1;color:var(--premium-cyan)}
+#game:has(#launch:not([hidden])) #premium-flight{visibility:hidden}
+#vital-diagnostic{border:1px solid var(--premium-line);border-radius:2px;background:#0b1821;box-shadow:none}
+@media(max-height:500px){#premium-flight{padding:2px 5px;bottom:calc(var(--instrument-bottom) + var(--instrument-size) + 4px)}}

@@ -5,3 +5,6 @@ Palette : espace #050c13, panneau #0b1821, contour #405b69, cyan #64cddd, ambre 
 A charte et références ; B kit ; C cockpit ; D carte ; E atlas ; F vaisseau ; G inventaire ; H services ; I commerce ; J industrie/entrepôt ; K journal ; L social ; M scanner/tactique ; N audit.
 ## État
 Références visuelles approuvées dans la conversation ; fichiers originaux non encore archivés dans Git. Cette charte textuelle ne les remplace pas. Main stable 33184fe. Kit SVG/CSS candidat, contrôle visuel obligatoire avant promotion. Aucun achat, tchat multijoueur, mission ou télémétrie fictive ajouté.
+
+## 19.0C — cockpit candidat
+Nouveaux SVG techniques radar, stick et cadran, avec les mêmes emplacements et interactions qu'auparavant. Télémétrie visible de vitesse et mode réel. Conservation des 36 segments, diagnostic et commandes. Cette première intégration ne constitue pas encore une reproduction au pixel près : contrôle visuel et archivage des références restent nécessaires.
