@@ -23,3 +23,6 @@ Sélecteur constructeur et quatre coques par branche, fiche unique, matériaux e
 
 ## 18.1E — optimisation des espacements
 En-têtes et marges des services rapprochés, feedback vide sans hauteur réservée, grille fixe à six colonnes pour les catégories de ressources, tuiles limitées en hauteur courte, hangar et matériaux compactés. Conservation des actions et du scroll interne de secours ; aucun scroll global ajouté.
+
+## 18.1F — audit multiplateforme automatisé
+Extension Playwright : commerce, cinq catégories réelles, sélection tactile, raffinage, assemblage, hangar, modules et entrepôt sur cinq formats représentatifs (320×568, 390×844, 844×390, 768×1024, 1366×768), en complément des neuf formats cockpit existants. Vérification des limites des fenêtres, accès au désamarrage, absence de débordement horizontal ou de scroll global. Validation visuelle humaine toujours nécessaire.

@@ -54,6 +54,24 @@ try{
   await inv.locator('[data-cargo-stack="scientific-data"]').tap();assert.equal(await inv.locator(".cargo-item-detail").getAttribute("data-selected-resource"),"scientific-data");assert.equal(await inv.locator(".cargo-rarity").textContent(),"Non classé");
   await inv.locator('[data-cargo-stack="cobalt"]').focus();await inv.waitForFunction(()=>document.activeElement?.dataset.cargoStack==="cobalt"&&document.querySelector(".cargo-item-detail").dataset.selectedResource==="cobalt");assert.equal(await inv.locator('[data-cargo-stack="cobalt"]').getAttribute("aria-pressed"),"true");assert.deepEqual(errors,[]);await invContext.close();
  }
+ // 18.1F: station service layout, real catalogue and touch selection across screen classes.
+ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1366,768]]){
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:true}),page=await ctx.newPage(),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(r.status()>=400)errors.push(r.url());});
+  await page.goto(base);
+  await page.evaluate(async()=>{const {createWorld}=await import("/src/core/simulation.js"),{snapshot,SAVE_KEY}=await import("/src/core/save.js"),{SHIP_SPECS}=await import("/src/world/ship-config.js"),{CARGO_TYPES}=await import("/src/world/resources.js");const w=createWorld(),id=Object.keys(SHIP_SPECS).find(id=>SHIP_SPECS[id].capacity===18000);w.player.shipType=id;w.player.hangar.ownedShips.push(id);w.player.cargo.capacity=18000;for(const t of CARGO_TYPES)w.player.cargo.items[t.id]=2;localStorage.setItem(SAVE_KEY,JSON.stringify({revision:1,savedAt:Date.now(),data:snapshot(w)}));});
+  async function dockAt(index){await positionAt(page,"station",index,0,0);await page.locator('[data-action="scan"]').tap();await page.waitForFunction(()=>document.querySelector('[data-action="dock"]').getAttribute("aria-disabled")==="false");await page.locator('[data-action="dock"]').tap();await page.waitForFunction(()=>document.querySelector("#station-panel").open);}
+  async function layout(service){assert.ok(await page.evaluate(()=>{const panel=document.querySelector("#station-panel"),body=document.querySelector("#station-body"),exit=document.querySelector("#station-undock"),p=panel.getBoundingClientRect(),b=body.getBoundingClientRect(),e=exit.getBoundingClientRect();return p.left>=-1&&p.top>=-1&&p.right<=innerWidth+1&&p.bottom<=innerHeight+1&&b.height>30&&b.bottom<=e.top+1&&e.bottom<=p.bottom+1&&body.scrollWidth<=body.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1&&document.documentElement.scrollHeight<=innerHeight+1;}),"Station "+service+" "+width+"x"+height);}
+  await dockAt(0);await layout("commerce");
+  for(const [i,n] of [[0,6],[1,6],[2,6],[3,4],[4,3]]){await page.locator('[data-market-group="'+i+'"]').tap();assert.equal(await page.locator("[data-market-resource]").count(),n);await page.locator("[data-market-resource]").last().tap();assert.equal(await page.locator("[data-market-resource][aria-pressed=true]").count(),1);await layout("catégorie "+i);}
+  await page.locator('[data-market-group="1"]').tap();await page.locator('[data-market-resource="hydrogen"]').tap();assert.match(await page.locator(".market-detail").textContent(),/Hydrogène/);
+  await page.locator("#station-undock").tap();
+  await dockAt(4);await page.locator('[data-station-tab="industry"]').tap();await page.locator('[data-recipe-tile="refined-ferrite"]').tap();assert.equal(await page.locator('[data-material="ferrite"]').count(),1);await layout("raffinage");await page.locator("#station-undock").tap();
+  await dockAt(1);await page.locator('[data-station-tab="industry"]').tap();await page.locator('[data-recipe-tile="hull-plate"]').tap();await layout("assemblage");
+  await page.locator('[data-station-tab="hangar"]').tap();await page.locator('[data-corp="vanth"]').tap();assert.equal(await page.locator("[data-hangar-ship]").count(),4);await page.locator("[data-hangar-ship]").last().tap();await layout("hangar");
+  await page.locator('[data-station-tab="modules"]').tap();assert.equal(await page.locator("[data-module-tile]").count(),3);await page.locator("[data-module-tile]").last().tap();await layout("modules");
+  await page.locator('[data-station-tab="storage"]').tap();await layout("entrepôt");await page.locator("#station-undock").tap();assert.deepEqual(errors,[]);await ctx.close();console.log("Stations : "+width+"x"+height+" OK");
+ }
  // Exercise a real round trip with controls in a fresh mobile viewport.
  const navContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const navPage=await navContext.newPage(),navErrors=[];navPage.on("pageerror",e=>navErrors.push(e.message));navPage.on("console",m=>{if(m.type()==="error")navErrors.push(m.text());});
