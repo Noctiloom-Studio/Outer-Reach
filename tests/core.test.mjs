@@ -445,7 +445,7 @@ test("17.8A : inventaire limité aux piles réelles, volumes et raretés",()=>{
  const all=createCargo();all.capacity=18000;for(const type of CARGO_TYPES)all.items[type.id]=1;
  const full=inventoryModel(all);assert.equal(full.stacks.length,25);assert.equal(full.used,cargoUsed(all));assert.equal(full.stacks.reduce((sum,s)=>sum+s.total,0),full.used);
  assert.equal(full.stacks.find(s=>s.id==="vesperite").rarityLabel,"Légendaire");assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").rarityLabel,"Non classé");
- assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").icon,"refined-vesperite.svg");
+ assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").icon,"hd/refined-vesperite.png");
 });
 
 import {shipTreeModel} from "../src/ui/ship-tree-model.js";
