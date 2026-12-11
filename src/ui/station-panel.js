@@ -30,7 +30,7 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
   const stacks=inventoryModel(cargo).stacks;
   const groups=CARGO_GROUPS.map((g,i)=>({label:g.label,index:i,stacks:stacks.filter(s=>g.items.some(t=>t.id===s.id))}));
   if(marketGroup===null)marketGroup=groups.find(g=>g.stacks.length)?.index??0;
-  const filters=node("nav",undefined,"market-filters");filters.setAttribute("aria-label","Catégories de marchandises");body.append(filters);
+  const marketHeader=node("div",undefined,"premium-console-heading");marketHeader.append(node("small","TERMINAL COMMERCIAL"),node("strong","Vente de marchandises"),node("span","Cours locaux · ressources en soute"));body.append(marketHeader);const filters=node("nav",undefined,"market-filters");filters.setAttribute("aria-label","Catégories de marchandises");body.append(filters);
   const grid=node("div",undefined,"cargo-icon-grid market-grid");grid.setAttribute("role","group");grid.setAttribute("aria-label","Marchandises à vendre");body.append(grid);
   const detail=node("section",undefined,"cargo-item-detail market-detail");detail.setAttribute("aria-label","Détails de la vente");body.append(detail);
   const tileButtons=new Map(),filterButtons=new Map();

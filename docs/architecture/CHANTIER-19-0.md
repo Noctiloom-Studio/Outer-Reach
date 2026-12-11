@@ -14,3 +14,6 @@ Console locale et atlas : fenêtres sombres, contrôles fins, grille et anneaux 
 
 ## 19.0F-H — consoles de gestion candidates
 Vaisseaux : aperçu sur grille technique, caractéristiques et équipements réels illustrés. Inventaire : capacité réelle, taux d'occupation et inspecteur, conservation des 25 ressources. Station : cadre et services homogènes, actions principales ambre. Les fonctions de commerce, stockage, recherche et industrie existantes restent inchangées. Aucun nouvel emplacement d'équipement fictif. Validation graphique encore requise.
+
+## 19.0I-M — activité et réseau, première passe
+Commerce : terminal de vente, actions ambre, aucun achat ajouté. Industrie : flux matières vers produit, lots réels disponibles, stockage existant. Journal : fiches des découvertes réelles. Social : compte et sauvegarde conservés, quatre fonctionnalités futures explicitement signalées « À venir », aucune connexion multijoueur simulée. Scanner : icônes HD existantes visibles, priorité tactique colorée. Tests et audit graphique requis ; N après promotion demandée.

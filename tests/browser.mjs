@@ -179,7 +179,7 @@ try{
  await ap.waitForFunction(()=>document.querySelector("#launch").hidden);
  await ap.waitForFunction(()=>localStorage.getItem("oro.solo.save.v1.account.test-uid")!==null);
  assert.equal(await ap.evaluate(()=>localStorage.getItem("oro.solo.save.v1")),null);
- await ap.locator('[data-window="comms"]').tap();
+ await ap.locator('[data-window="comms"]').tap();assert.equal(await ap.locator("[data-social-feature]").count(),4);assert.match(await ap.locator("#panel-body").textContent(),/univers solo/);
  await ap.waitForFunction(()=>document.querySelector("#cloud-indicator").dataset.state==="ok");assert.equal(await ap.locator("#pilot-name").textContent(),"Pilote Test");assert.equal(await ap.locator("#pilot-state").textContent(),"Cloud OK");assert.equal(await ap.locator("#pilot-identity").getAttribute("data-state"),"ok");await ap.evaluate(()=>{window.NoctiloomCompte.identite=()=>({connecte:false,profil:null});window.dispatchEvent(new CustomEvent("noctiloom:compte"));});assert.equal(await ap.locator("#pilot-name").textContent(),"Pilote Noctiloom");assert.equal(await ap.locator("#pilot-identity").getAttribute("data-state"),"offline");
  await ap.locator("#account-home").tap();
  await ap.waitForFunction(()=>!document.querySelector("#launch").hidden);

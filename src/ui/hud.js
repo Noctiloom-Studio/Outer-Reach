@@ -1,9 +1,10 @@
 import {startAutopilot,cancelAutopilot,AUTOPILOT_SPEED_RATIO} from "../core/autopilot.js";
 import {renderNavigationMap} from "./navigation-map.js";
-import {investigation,investigationMessage,INVESTIGATE_RANGE,scienceLog} from "../core/exploration.js";
+import {investigation,investigationMessage,INVESTIGATE_RANGE} from "../core/exploration.js";
 import {shipStats,cockpitModuleSlots,COCKPIT_MODULE_SLOTS} from "../world/ship-config.js";
 import {renderShipOverview} from "./ship-panel.js";
 import {renderInventory} from "./inventory-panel.js";
+import {renderJournal,renderSocial} from "./premium-panels.js";
 import {dockingReadiness,DOCK_MARGIN} from "../core/station-services.js";
 import {cargoUsed,miningOpportunity,miningHint,MINE_CYCLE,MINE_RADIUS,MINING_MODULE} from "../core/mining.js";
 import {getCargoType,allDeposits} from "../world/resources.js";
@@ -42,17 +43,17 @@ export function createHud(world,state,onPause,onJump,onScan,onMine,onDock){
  document.addEventListener("pointerdown",e=>{if(!e.target.closest("#vitals"))closeDiagnostic();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!diagnostic.hidden){closeDiagnostic();dial.focus();}});
  let active=null;
- for(const b of buttons)b.addEventListener("click",()=>{if(panel.open)return;active=b;panel.dataset.view=b.dataset.window;body.classList.remove("navigation-map","inventory-panel","ship-tree-panel");const [name,text]=copy[b.dataset.window];title.textContent=name;body.textContent=text;if(b.dataset.window==="map"){chart();}if(b.dataset.window==="inventory"){renderInventory(world,body);}if(b.dataset.window==="missions"){body.textContent="Journal des découvertes";const log=scienceLog(world);for(const entry of log){const line=document.createElement("p");line.className="sector-route";line.textContent=entry.sector+" · "+entry.label+" — "+(entry.count?"Données récupérées : "+entry.count+" investigation(s)"+(entry.scanned&&!entry.explored?" · Nouveau site à étudier":""): "À investiguer");body.append(line);}if(!log.length){const line=document.createElement("p");line.textContent="Scannez des contacts pour découvrir les sites scientifiques.";body.append(line);}}if(b.dataset.window==="ship"){renderShipOverview(world,body);}b.setAttribute("aria-pressed","true");onPause(true);panel.showModal();});
+ for(const b of buttons)b.addEventListener("click",()=>{if(panel.open)return;active=b;panel.dataset.view=b.dataset.window;body.classList.remove("navigation-map","inventory-panel","ship-tree-panel");const [name,text]=copy[b.dataset.window];title.textContent=name;body.textContent=text;if(b.dataset.window==="map"){chart();}if(b.dataset.window==="inventory"){renderInventory(world,body);}if(b.dataset.window==="missions"){renderJournal(world,body);}if(b.dataset.window==="comms"){renderSocial(body);}if(b.dataset.window==="ship"){renderShipOverview(world,body);}b.setAttribute("aria-pressed","true");onPause(true);panel.showModal();});
  function finishPanel(){if(panel.open||!active)return;const previous=active;active=null;previous.setAttribute("aria-pressed","false");onPause(false);previous.focus();}
  document.querySelector("#panel-close").addEventListener("click",()=>{panel.close();finishPanel();});panel.addEventListener("close",finishPanel);
- const scan=document.querySelector('[data-action="scan"]');scan.addEventListener("click",onScan);
+ const scan=document.querySelector('[data-action="scan"]');scan.addEventListener("click",onScan);const scanLabel=scan.querySelector("span:last-child");
  dock.addEventListener("click",onDock);
  function position(el,point){el.hidden=!point;if(point){el.style.left=point.left+"%";el.style.top=point.top+"%";}}
  let last=-1,previousHeading=null;
  return {render(){
  const p=world.player,v=Math.round(Math.hypot(p.vx,p.vy));
  const loadout=cockpitModuleSlots(p),key=p.shipType+"/"+loadout.map(s=>s.state+":"+(s.module?.id||"")).join("/");if(key!==previousLoadout){previousLoadout=key;for(let i=0;i<moduleSlots.length;i++){const s=moduleSlots[i],m=loadout[i];s.e.dataset.installed=String(m.installed);s.e.dataset.state=m.state;s.e.title=m.locked?"Emplacement verrouillé · coque de taille supérieure requise":m.module?m.module.label+" · Passif":m.state==="reserved"?"Emplacement disponible pour un futur module":"Emplacement "+s.label+" · Vide";s.e.setAttribute("aria-label",s.e.title);s.name.textContent=m.locked?"—":m.installed?"Passif":s.label;if(!m.asset)s.img.textContent=m.locked?"▣":"+";}}
- scan.title="Scanner les contacts à "+shipStats(p).scanRange+" u (R)";
+ const scanRange=shipStats(p).scanRange;const scanTitle="Scanner les contacts à "+scanRange+" u (R)";if(scan.title!==scanTitle)scan.title=scanTitle;const scanCopy="Scanner";if(scanLabel.textContent!==scanCopy)scanLabel.textContent=scanCopy;
  state.cargo=displayPercent(cargoUsed(p.cargo),p.cargo.capacity);
  const mr=miningOpportunity(world),mining=!!world.mining.targetId,site=investigation(world),explore=!mining&&!mr.ok&&site.target&&site.distance<=INVESTIGATE_RANGE;const localDeposit=allDeposits(world).find(d=>d.scanned&&d.remaining>0&&Math.hypot(d.x-p.x,d.y-p.y)<=MINE_RADIUS);mine.hidden=!!world.docking.stationId||!(mining||explore||localDeposit);mine.setAttribute("aria-pressed",String(mining));mine.dataset.ready=String(mining||(explore?site.ok:mr.ok));mine.dataset.mode=explore?"explore":"mining";const hint=explore?investigationMessage(site):miningHint(world);mine.title=hint;miningLabel.textContent=explore?"Étudier":mining?"Arrêter":(mr.target||localDeposit)?.kind==="gas"?"Collecter":"Miner";const actionIcon=explore?"explore":mining?"stop":(mr.target||localDeposit)?.kind==="gas"?"collect":"mine";const actionImage=mine.querySelector("img");if(actionImage.dataset.icon!==actionIcon){actionImage.dataset.icon=actionIcon;actionImage.src=new URL("../../assets/ui/icons/hd-v2/actions/"+actionIcon+".png",import.meta.url).href;}if(miningHintEl.textContent!==hint)miningHintEl.textContent=hint;
  const progress=document.querySelector("#mining-progress");progress.hidden=true;progress.value=world.mining.progress/MINE_CYCLE;
