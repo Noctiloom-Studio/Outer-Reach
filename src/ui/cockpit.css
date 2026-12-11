@@ -98,3 +98,31 @@
 
 /* Fix intrinsic nav wrapping at narrow landscape widths; reserve a stable 52 px strip. */
 #nav{height:52px;grid-template-rows:minmax(0,1fr)}#nav .oro-tab{height:49px;min-height:0;gap:2px;line-height:1.05;font-size:clamp(8px,2.4cqw,11px)}#nav .oro-tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#nav .oro-icon{flex:none}#cockpit{bottom:calc(58px + max(4px,env(safe-area-inset-bottom)))}
+
+/* 17.5A — matched upper panels and wider compact module rack. */
+#hud{--hud-height:clamp(94px,27cqw,110px);grid-template-columns:minmax(0,1fr) var(--hud-height);align-items:start;gap:6px;left:6px;right:6px}
+#radar{width:var(--hud-height);height:var(--hud-height);max-width:none;aspect-ratio:1}
+#location{height:var(--hud-height);min-height:0;box-sizing:border-box;grid-template-columns:30px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 16px 19px;gap:2px 6px;align-items:center;justify-items:stretch;padding:4px 6px;border:1px solid #54758c99;border-image:none;border-radius:6px;background:linear-gradient(115deg,#112636d9,#091724b8);text-align:left;overflow:hidden}
+#location .pilot-emblem{width:28px;height:28px;justify-self:center}
+#location .location-copy{min-width:0;overflow:hidden}
+#location .location-copy strong{font-size:clamp(11px,3.2cqw,15px);line-height:1.13;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#location .location-copy small{font-size:10px;line-height:1.1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#location .location-copy small span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#pilot-identity{padding-top:2px;min-height:0;align-items:center;border-top:1px solid #54758c44;gap:4px}
+#pilot-identity #pilot-name{font-size:10px}#pilot-identity #pilot-state{font-size:9px}
+#tactical-line{grid-column:1/-1;min-width:0;min-height:19px;display:flex;align-items:center;gap:5px;border-top:1px solid #54758c55;padding-top:2px;color:#90d9e8;font-size:clamp(9px,2.6cqw,11px);line-height:1.1;overflow:hidden}
+#tactical-indicator{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+#tactical-event{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tactical-line[data-priority=idle] #tactical-indicator{visibility:hidden}
+#tactical-line[data-priority=notice]{color:#a7dfb4}
+#tactical-line[data-priority=warning]{color:#eac383}
+#tactical-line[data-priority=critical]{color:#ff8790}
+#status,#navigation-guide{position:absolute!important;width:1px!important;height:1px!important;max-width:1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+#cockpit{height:76px;box-sizing:border-box;grid-template-columns:minmax(0,1fr) clamp(64px,20cqw,84px);grid-template-rows:minmax(0,1fr) 42px;gap:3px 4px;padding:4px 5px}
+#module-rack{gap:3px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+.module-socket{height:42px;width:100%;max-width:52px;min-width:0;box-sizing:border-box;border-radius:6px}
+.module-socket img{width:22px;height:22px}
+#cockpit .flight-info{min-width:0;overflow:hidden}
+#autopilot-state{white-space:normal;text-align:right;font-size:8px;line-height:1.1}
+#controls,#actions{bottom:calc(140px + max(4px,env(safe-area-inset-bottom)))}
+@container(max-width:310px){#location{grid-template-columns:24px minmax(0,1fr);gap:2px 4px;padding-inline:4px}#location .pilot-emblem{width:23px;height:23px}#location .pilot-emblem .oro-icon{width:16px;height:16px}#location .location-copy small{font-size:9px}#module-rack{gap:2px}#autopilot-state{font-size:7px}}

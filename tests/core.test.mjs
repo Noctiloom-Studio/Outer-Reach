@@ -344,3 +344,20 @@ test("cockpit : cinq emplacements, limites par coque et équipement passif",()=>
  p.shipType="pathfinder";p.hangar.equipped.scanner="scanner-i";assert.equal(cockpitModuleSlots(p)[0].state,"passive");assert.equal(cockpitModuleSlots(p)[3].state,"locked");
  p.fleetTest=true;assert.ok(setFleetTestVisual(p,"vanth-oblivion"));assert.equal(cockpitModuleSlots(p).filter(x=>!x.locked).length,3);
 });
+
+import {createTacticalFeed} from "../src/ui/hud-model.js";
+test("HUD tactique : priorités, expiration et messages répétés",()=>{
+ const f=createTacticalFeed();
+ assert.equal(f.current(0),null);
+ assert.ok(f.push({text:"Scan A",channel:"scan"},0));
+ assert.ok(f.push({text:"Attaque",short:"Danger",channel:"combat",priority:"critical"},100));
+ assert.ok(f.push({text:"Scan B",channel:"scan"},200));
+ assert.equal(f.current(201).short,"Danger");
+ assert.equal(f.push({text:"Calme",channel:"combat",priority:"info"},300),false);
+ assert.ok(f.push({text:"Soute pleine",channel:"cargo",priority:"warning"},500));
+ assert.equal(f.current(501).priority,"critical");
+ assert.ok(f.push({text:"Scan B",channel:"scan"},9900));
+ assert.equal(f.current(10101).text,"Scan B");
+ f.clear();assert.equal(f.current(10102),null);
+ assert.equal(f.push({text:"",channel:"scan"},1),false);
+});

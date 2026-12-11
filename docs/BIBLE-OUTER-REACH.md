@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.12 — 11/12/2026.
+Noctiloom Studio — édition 1.13 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -174,6 +174,9 @@ Les futures interactions sociales et économiques doivent permettre les échange
 ### 8.7. Refonte UX et identité — décisions du 11/12/2026
 Panneau pilote à hauteur du radar avec messages courts, modules plus larges, énergie réellement consommée par cycle et indicateur de temps sur le module, valeurs réelles plutôt que pourcentages, inventaire cargo en grille avec rareté et description. Carte secteur limitée aux infrastructures fixes identifiées et mémorisées, scan des gisements non découverts/renouvelés ; atlas régional avec frontières et connexions lisibles. Arbres des quatre constructeurs avec prérequis de pilotage et fabrication distincts. Titre affiché Outer Reach sans Online ni Marches d'Orée, illustration originale. Refonte complète du kit UI, icônes, stations, sites et ceintures en amas irréguliers en arc léger. Les noms Intégrité/Égide/Noyau/Fret, chiffres d'énergie et règles de qualification restent proposés ; le 120 de bouclier du Vega est un exemple d'affichage, pas une modification chiffrée validée. La feuille de route 17.5–20 réattribue l'ancien chantier 18.0 plans en 18.1 et l'ancien 18.1 composants en 18.2. Voir [feuille de route détaillée](architecture/FEUILLE-DE-ROUTE-17-5-20.md). Aucun changement de code ou de sauvegarde par cette décision.
 
+### 8.8. HUD Compact 2.1 — chantier 17.5A
+Panneau identité et radar de hauteur commune adaptative (94 à 110 px), ligne tactique unique et prioritaire intégrée à l'identité, cadres allégés. Messages structurés, priorité critique > avertissement > événement > information, durée limitée et état de vol en repli ; aucun danger ou combat simulé. Les cinq emplacements restent visibles et légèrement agrandis, aucune nouvelle activation. Cockpit cible 76 px, commandes et navigation fixes. Le guide de destination reste disponible via la ligne tactique et les messages complets par infobulle/annonce accessible. Aucune modification de statistiques, économie ou sauvegarde ; nomenclature et cycles reportés aux sous-chantiers 17.5B/C.
+ 
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 
 Ces pistes prolongent les identités déjà validées sans attribuer de faits historiques non confirmés.

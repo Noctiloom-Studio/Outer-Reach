@@ -27,28 +27,29 @@ const enabled=()=>started&&!paused&&!document.hidden&&!world.docking.stationId;
 const input=createInput(document.querySelector("#stick"),document.querySelector("#stick-knob"),enabled);
 const renderer=createRenderer(canvas,world,hudState);
 const status=document.querySelector("#status");let miningSerial=world.mining.serial;
-function requestScan(){if(!enabled())return;const r=scanContacts(world);saveProgress();hudState.scanSerial++;status.textContent=r.found?r.found+" contact(s) identifié(s) · "+r.deposits+" gisement(s)":"Aucun contact à portée";}
-function requestMine(){if(!enabled())return;cancelAutopilot(world);const site=investigation(world);if(!world.mining.targetId&&!miningOpportunity(world).ok&&site.target&&site.distance<=INVESTIGATE_RANGE){const r=investigate(world);status.textContent=investigationMessage(r);if(r.ok){input.clear();clock.accumulator=0;saveProgress();}return;}const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;status.textContent=r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world);}
+function report(text,channel="general",priority="info",short=text){status.textContent=text;hudState.tactical.push({text,short,channel,priority},performance.now());}
+function requestScan(){if(!enabled())return;const r=scanContacts(world);saveProgress();hudState.scanSerial++;report(r.found?r.found+" contact(s) identifié(s) · "+r.deposits+" gisement(s)":"Aucun contact à portée","scan","info",r.found?"Scan · "+r.found+" contact(s)":"Scan · aucun contact");}
+function requestMine(){if(!enabled())return;cancelAutopilot(world);const site=investigation(world);if(!world.mining.targetId&&!miningOpportunity(world).ok&&site.target&&site.distance<=INVESTIGATE_RANGE){const r=investigate(world);report(investigationMessage(r),"science",r.ok?"notice":"warning");if(r.ok){input.clear();clock.accumulator=0;saveProgress();}return;}const r=engageMining(world);if(r.ok&&r.reason==="ready"){input.clear();clock.accumulator=0;}miningSerial=world.mining.serial;report(r.ok?miningMessage(r.reason==="ready"?"started":r.reason):miningHint(world),"mining",r.ok?"info":"warning");}
 const stationPanel=createStationPanel(world,requestUndock,saveProgress);
 function requestDock(){
- if(!enabled())return;cancelAutopilot(world);const r=dock(world);if(!r.ok){status.textContent=stationMessage(r.reason);return;}
- miningSerial=world.mining.serial;input.clear();clock.accumulator=0;status.textContent="Amarré : "+r.station.label;stationPanel.open();saveProgress();
+ if(!enabled())return;cancelAutopilot(world);const r=dock(world);if(!r.ok){report(stationMessage(r.reason),"station","warning");return;}
+ miningSerial=world.mining.serial;input.clear();clock.accumulator=0;report("Amarré : "+r.station.label,"station","notice","Amarrage effectué");stationPanel.open();saveProgress();
 }
 function requestUndock(){
- const r=undock(world);if(!r.ok)return;stationPanel.close();input.clear();clock.accumulator=0;status.textContent="Départ : "+r.station.label;canvas.focus();saveProgress();
+ const r=undock(world);if(!r.ok)return;stationPanel.close();input.clear();clock.accumulator=0;report("Départ : "+r.station.label,"station","info","Station quittée");canvas.focus();saveProgress();
 }
 function requestJump(){
  if(!enabled())return;
  cancelAutopilot(world);const result=travel(world);
- if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;document.querySelector("#status").textContent="Arrivée : "+result.label;canvas.focus();saveProgress();}
- else document.querySelector("#status").textContent=result.reason==="scan"?"Scannez les contacts avant de sauter":result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible";
+ if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;report("Arrivée : "+result.label,"navigation","notice");canvas.focus();saveProgress();}
+ else report(result.reason==="scan"?"Scannez les contacts avant de sauter":result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible","navigation","warning");
 }
 const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine,requestDock);
 window.addEventListener("keydown",event=>{if(enabled()&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey ){const key=event.key.toLowerCase(),action={e:requestJump,r:requestScan,f:requestMine,c:requestDock}[key];if(action){event.preventDefault();action();}}});
 const overlays=[controls,nav,document.querySelector("#cockpit"),document.querySelector("#actions")];
 for(const el of overlays)el.inert=true;
 function startGame(){
- if(started)return;started=true;renderPilot();document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="";canvas.tabIndex=-1;canvas.focus();saveProgress();
+ if(started)return;started=true;renderPilot();document.querySelector("#title-account-sheet").hidden=true;launch.hidden=true;for(const el of overlays)el.inert=false;document.querySelector("#status").textContent="";hudState.tactical.clear();canvas.tabIndex=-1;canvas.focus();saveProgress();
  if(cloudSession&&!localSave.blocked)void cloudSession.sync();
 }
 const accountButton=document.querySelector("#account-play"),accountMessage=document.querySelector("#account-status"),accountOptions=document.querySelector("#account-options"),cloudStatus=document.querySelector("#cloud-indicator");
@@ -148,5 +149,5 @@ let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden){cancelAutopilot(world);saveProgress();}});
 window.addEventListener("pagehide",saveProgress);
 setInterval(saveProgress,5000);
-function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;status.textContent=miningEventText(world);saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
+function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;const event=world.mining.event;report(miningEventText(world),"mining",event?.end==="full"||event?.end==="space"?"warning":event?.end==="depleted"?"notice":"info");saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
