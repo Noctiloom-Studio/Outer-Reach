@@ -27,3 +27,5 @@ Joystick à gauche, cadran des quatre ressources à droite, diamètre identique,
 
 ## 18.0A.5 — finition du cadran
 Même asset de cadre, même diamètre, même origine de peinture que le joystick. Anneaux segmentés : coque 12, bouclier 10, énergie 8, fret 6. Remplissage partiel du dernier segment selon les données réelles ; seuils d'alerte conservés. Aucun changement de disposition.
+
+Correctif 18.0A.5 : cadre dédié aux ressources, sans flèches directionnelles, symbole central de diagnostic. Dimensions identiques au joystick, habillages distincts.
