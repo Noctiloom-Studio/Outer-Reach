@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.11 — 10/12/2026.
+Noctiloom Studio — édition 1.12 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -170,6 +170,9 @@ Comms devient le centre de communications : tchat local du secteur, régional/sy
 En multijoueur, ouvrir Comms, la carte, le hangar ou tout autre panneau ne suspend jamais la simulation serveur. La saisie de texte neutralise les raccourcis de pilotage et d'action côté client ; elle ne bloque pas les autres joueurs, ni les événements du monde. Le pilote automatique conserve son plafond de 60 %, les risques et les conditions d'arrêt. Le comportement solo actuel peut rester en pause jusqu'à mise en place du moteur réseau.
 Prévoir l'identité stable de compte, l'identifiant de secteur et de système, la présence, les permissions par canal, le routage des messages, la limitation du débit, le blocage, la mise en sourdine, le signalement et la modération. Ne pas utiliser les données locales ou les sauvegardes cloud comme autorité pour un futur marché partagé, inventaire, minage, combat ou économie. Ces mutations devront être validées par un serveur autoritaire, avec contrôle d'accès et synchronisation. Firebase existant reste l'identité et la sauvegarde solo ; le choix du transport réseau et du stockage des messages est reporté jusqu'au chantier multijoueur.
 Les futures interactions sociales et économiques doivent permettre les échanges, contrats de transport et groupes sans rendre le tchat obligatoire. Aucune dépendance au multijoueur dans les boucles solo actuelles.
+
+### 8.7. Refonte UX et identité — décisions du 11/12/2026
+Panneau pilote à hauteur du radar avec messages courts, modules plus larges, énergie réellement consommée par cycle et indicateur de temps sur le module, valeurs réelles plutôt que pourcentages, inventaire cargo en grille avec rareté et description. Carte secteur limitée aux infrastructures fixes identifiées et mémorisées, scan des gisements non découverts/renouvelés ; atlas régional avec frontières et connexions lisibles. Arbres des quatre constructeurs avec prérequis de pilotage et fabrication distincts. Titre affiché Outer Reach sans Online ni Marches d'Orée, illustration originale. Refonte complète du kit UI, icônes, stations, sites et ceintures en amas irréguliers en arc léger. Les noms Intégrité/Égide/Noyau/Fret, chiffres d'énergie et règles de qualification restent proposés ; le 120 de bouclier du Vega est un exemple d'affichage, pas une modification chiffrée validée. La feuille de route 17.5–20 réattribue l'ancien chantier 18.0 plans en 18.1 et l'ancien 18.1 composants en 18.2. Voir [feuille de route détaillée](architecture/FEUILLE-DE-ROUTE-17-5-20.md). Aucun changement de code ou de sauvegarde par cette décision.
 
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 
