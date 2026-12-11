@@ -21,3 +21,6 @@ Portrait 40–56 px selon largeur, cadre et radar inchangés en dimensions, iden
 
 ## 18.0A.3 — jauges du cockpit
 Habillage HD apprécié par le joueur. Demande : retirer les libellés visibles des jauges, afficher une petite icône à gauche, conserver les valeurs et placer le fret à droite de l'énergie. Une seule rangée, valeurs au-dessus à droite de chaque barre pour préserver la largeur utile sur mobile ; noms accessibles via les détails existants. Aucun changement de mécanique ni de hauteur du cockpit. Tests navigateur adaptés.
+
+## 18.0A.4 — double instrumentation
+Joystick à gauche, cadran des quatre ressources à droite, diamètre identique, commandes contextuelles au centre. Anneaux concentriques coque, bouclier, énergie, fret ; valeurs réelles et diagnostic au toucher, alarmes faibles ressources/fret presque plein. Modules seuls dans le bandeau ; vitesse non affichée, pilotage automatique dans le flux tactique. Cadre HD du joystick et arcs SVG dynamiques continus ; segmentation et effets de dégâts à peaufiner après validation visuelle.
