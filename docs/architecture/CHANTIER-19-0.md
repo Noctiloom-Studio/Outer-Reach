@@ -17,3 +17,6 @@ Vaisseaux : aperçu sur grille technique, caractéristiques et équipements rée
 
 ## 19.0I-M — activité et réseau, première passe
 Commerce : terminal de vente, actions ambre, aucun achat ajouté. Industrie : flux matières vers produit, lots réels disponibles, stockage existant. Journal : fiches des découvertes réelles. Social : compte et sauvegarde conservés, quatre fonctionnalités futures explicitement signalées « À venir », aucune connexion multijoueur simulée. Scanner : icônes HD existantes visibles, priorité tactique colorée. Tests et audit graphique requis ; N après promotion demandée.
+
+## 19.0N.01 — fond spatial HD
+PNG validé par le joueur, utilisé en fond plein écran avec cadrage cover sans déformation. Le décor historique reste disponible en secours. Aucun élément de gameplay modifié. Fond fixe pour préserver la composition originale.

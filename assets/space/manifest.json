@@ -37,6 +37,15 @@
       "size": 16652,
       "sha": "9831108fe8d6f6b8544b768630abe7960048c358",
       "usage": "astre lointain transparent, décor uniquement"
+    },
+    {
+      "id": "premium-nebula",
+      "path": "assets/space/backgrounds/premium-nebula.png",
+      "width": 928,
+      "height": 1648,
+      "size": 1565286,
+      "sha": "316ee06db7c657048c9f34c7103cf87f2a13d65d",
+      "usage": "Fond portrait HD validé, sans répétition, cadrage cover; anciens décors en secours"
     }
   ],
   "validation": "aperçu en jeu à valider"
