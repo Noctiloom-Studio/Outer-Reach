@@ -18,3 +18,6 @@ Valider visuellement la planche, puis migrer par écran sans toucher aux dimensi
 
 ## 18.0A.1 — HUD supérieur
 Portrait 40–56 px selon largeur, cadre et radar inchangés en dimensions, identité et ligne tactique conservées. Nouveau logo validé par le joueur, intégration binaire distincte à confirmer. Planche pixel art HD à produire. Validation navigateur requise.
+
+## 18.0A.3 — jauges du cockpit
+Habillage HD apprécié par le joueur. Demande : retirer les libellés visibles des jauges, afficher une petite icône à gauche, conserver les valeurs et placer le fret à droite de l'énergie. Une seule rangée, valeurs au-dessus à droite de chaque barre pour préserver la largeur utile sur mobile ; noms accessibles via les détails existants. Aucun changement de mécanique ni de hauteur du cockpit. Tests navigateur adaptés.
