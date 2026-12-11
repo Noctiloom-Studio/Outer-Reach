@@ -94,3 +94,18 @@
 
 /* Les deux couches du cadran sont alignées sur le même cadre extérieur. */
 #vital-dial{background-origin:border-box,border-box;background-clip:border-box,border-box;background-position:center,center;background-repeat:no-repeat,no-repeat}
+
+/* 18.1A — équipements circulaires, navigation compacte, aucune barre décorative. */
+#game{--module-size:clamp(40px,11cqw,44px);--instrument-bottom:calc(102px + max(4px,env(safe-area-inset-bottom)))}
+#nav{border-top:0;padding-top:0;background:transparent;height:49px;align-items:end}
+#cockpit{bottom:calc(52px + max(4px,env(safe-area-inset-bottom)));height:var(--module-size);border:0;border-image:none;border-radius:0;background:none;box-shadow:none;padding:0;gap:0;overflow:visible}
+#module-rack{height:100%;gap:3px}
+#module-rack .module-socket{position:relative;box-sizing:border-box;width:var(--module-size);height:var(--module-size);max-width:none;aspect-ratio:1;border:2px solid #68879a;border-image:none;border-radius:50%;background:#0b1c2b;box-shadow:inset 0 0 0 2px #172e40;isolation:isolate;padding:0}
+#module-rack .module-socket::before{content:"";position:absolute;inset:2px;border:1px solid #36576a;border-radius:50%;pointer-events:none}
+#module-rack .module-socket[data-state=locked]{border-color:#52616c;border-style:dashed;opacity:.55}
+#module-rack .module-socket[data-state=ready]{border-color:#80d4e8}
+#module-rack .module-socket[data-state=starved]{border-color:#eac383}
+#module-rack .module-socket[data-state=active]{border-color:#83c9a0;background:radial-gradient(circle,#0b1c2b 59%,transparent 61%),conic-gradient(#82dcb0 var(--cycle,0%),#294b45 0);filter:none}
+#module-rack .module-socket[data-state=active] img{align-self:center;margin:0;width:20px;height:20px;transform:translateY(-3px)}
+#module-rack .module-timer{font-size:8px;line-height:9px;bottom:3px}
+#module-rack .module-socket:focus-visible{outline:2px solid #80d4e8;outline-offset:1px}
