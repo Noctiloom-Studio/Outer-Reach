@@ -333,7 +333,7 @@ test("autopilote : plafond relatif pour chaque coque, reprise manuelle et arrêt
  const w=createWorld(),p=w.player,station=w.stations[0];assert.equal(startAutopilot(w,{sector:"onyx",x:p.x,y:p.y}),false);
  assert.equal(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}),false);station.scanned=true;assert.ok(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}));
  for(let i=0;i<600&&w.autopilot;i++)step(w,{x:0,y:0},1/60);
- assert.equal(w.autopilot,null);assert.equal(p.vx,0);assert.ok(Math.abs(Math.hypot(p.x-station.x,p.y-station.y)-(station.size/2+45))<=3);assert.equal(w.docking.stationId,null);assert.equal(station.scanned,false);
+ assert.equal(w.autopilot,null);assert.equal(p.vx,0);assert.ok(Math.abs(Math.hypot(p.x-station.x,p.y-station.y)-(station.size/2+45))<=3);assert.equal(w.docking.stationId,null);assert.equal(station.scanned,true);
  assert.ok(startAutopilot(w,{id:"point",sector:w.sectorId,x:p.x+1000,y:p.y}));assert.equal(restoreSnapshot(snapshot(w)).autopilot,null);assert.ok(cancelAutopilot(w));
 });
 
@@ -419,4 +419,15 @@ test("17.6A : carte sans fuite de positions, découverte persistante",()=>{
  const back=nearestGate(w).gate;Object.assign(p,{x:back.x,y:back.y});scanContacts(w);assert.ok(travel(w).ok);
  assert.deepEqual(sectorNavigation(w).map(q=>q.id),[station.id,gate.id]);
  const restored=restoreSnapshot(snapshot(w));assert.deepEqual(sectorNavigation(restored).map(q=>q.id),[station.id,gate.id]);
+});
+
+import {atlasGraph,sectorRoute,routeHasEdge} from "../src/world/atlas.js";
+test("17.6B : atlas dérivé du réseau, frontières et itinéraires réels",()=>{
+ const g=atlasGraph();assert.equal(g.nodes.length,4);assert.equal(g.groups.length,3);assert.equal(g.edges.length,3);
+ assert.deepEqual(sectorRoute("oree-a","vesper"),["oree-a","oree-b","onyx","vesper"]);
+ assert.deepEqual(sectorRoute("vesper","oree-a"),["vesper","onyx","oree-b","oree-a"]);
+ assert.deepEqual(sectorRoute("onyx","onyx"),["onyx"]);assert.deepEqual(sectorRoute("onyx","missing"),[]);
+ assert.equal(g.edges.filter(e=>routeHasEdge(sectorRoute("oree-a","onyx"),e)).length,2);
+ for(const n of g.nodes){const group=g.groups.find(x=>x.name===n.name);assert.ok(n.x>group.x&&n.x<group.x+group.width&&n.y>group.y&&n.y<group.y+group.height);}
+ for(const edge of g.edges){assert.ok(SECTOR_DEFS.find(d=>d.id===edge.from).destinations.includes(edge.to));assert.ok(edge.reciprocal);}
 });

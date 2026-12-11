@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.16 — 11/12/2026.
+Noctiloom Studio — édition 1.17 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -185,6 +185,9 @@ Réserve énergétique réelle en millièmes entiers, maximale selon shipStats, 
  
 ### 8.11. Cartographie locale et découverte — chantier 17.6A
 La carte locale présente uniquement stations/hubs et portes identifiés du secteur, avec position du pilote et destination choisie. Aucun minerai, gaz ou site scientifique, même identifié, n'apparaît dans la carte de navigation ni dans ses filtres. Les infrastructures déjà découvertes ne sont plus comptées comme nouvelles par le scanner et restent connues via les données de secteur existantes, sauvegarde locale/cloud et retour dans un secteur ; aucun nouveau champ. Les gisements et sites renouvelés conservent leurs règles de génération, scan local et réinitialisation de l'identification. Le réseau régional conserve les connexions connues du monde, sans révéler les coordonnées d'une porte inconnue : l'action de guidage est indisponible jusqu'à son scan. Les contrôles de pilotage automatique refusent une infrastructure non identifiée ; vitesse et sauts manuels inchangés. Le radar reste l'outil de prospection. Atlas graphique régional reporté au chantier 17.6B. Aucun changement de distribution, économie, énergie ou sauvegarde par ce lot.
+ 
+### 8.12. Atlas ORION — chantier 17.6B
+La carte régionale devient un atlas schématique interactif : quatre secteurs, trois systèmes nommés, trois liens réciproques dérivés de SECTOR_DEFS. Regroupements et limites de systèmes, non frontières politiques ; coordonnées de présentation sans rapport avec les distances physiques. Chaque secteur indique son grade ORION, le pilote actuel est marqué ; sélection tactile/clavier et liste alternative, zoom 1–2, défilement interne. Calcul du plus court chemin en nombre de sauts, surlignage du trajet, risque ORION maximal et prochaine porte. Une porte inconnue interdit le guidage tant que non scannée ; aucun saut automatique ou nouvelle région. Le réseau se dérive du catalogue et peut grandir ; regroupements disposés automatiquement, choix de mise en page à affiner au-delà du réseau actuel. Pas de changement de sauvegarde ni gameplay.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

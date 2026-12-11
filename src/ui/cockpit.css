@@ -148,3 +148,23 @@
 .module-timer{position:absolute;bottom:2px;left:1px;right:1px;color:#dcf7ed;font-size:9px;line-height:11px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 .module-timer[hidden]{display:none}
 .module-socket:focus-visible{outline:2px solid #80d4e8;outline-offset:1px}
+
+/* 17.6B — ORION schematic atlas. Its canvas scrolls independently of controls. */
+.atlas-tools{display:grid;grid-template-columns:minmax(0,1fr) 36px 36px;gap:3px;flex:none}
+.atlas-tools select{min-width:0;background:#102333;border:1px solid #54758c;color:#e4edf4;padding:3px;font:inherit;font-size:11px;border-radius:4px}
+.atlas-tools button{min-width:0;min-height:36px;border-width:3px;padding:0;font-size:17px}
+.atlas-frame{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at center,#153042,#07111e);border:1px solid #3c6179;border-radius:6px;touch-action:pan-x pan-y;scrollbar-width:thin}
+.atlas-stage{position:relative;width:calc(100% * var(--atlas-zoom,1));height:calc(100% * var(--atlas-zoom,1));min-height:var(--atlas-min-height,248px);isolation:isolate}
+.atlas-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas-system{position:absolute;max-width:90%;font-size:10px;font-weight:650;line-height:1.1;white-space:nowrap;pointer-events:none}
+.atlas-node{position:absolute;transform:translate(-50%,-50%);width:43%;max-width:160px;min-height:39px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:3px 4px;gap:2px;color:#e4edf4;background:#102333;border:1px solid var(--region);border-radius:5px;cursor:pointer;font:inherit;line-height:1.1}
+.atlas-node strong{font-size:10px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.atlas-node small{font-size:9px;color:var(--region);white-space:nowrap}
+.atlas-node[data-current=true]{outline:1px solid #84ddf0;outline-offset:2px}
+.atlas-node[aria-pressed=true]{background:#244759;box-shadow:0 0 8px #80d4e844}
+.atlas-node:focus-visible,.atlas-frame:focus-visible{outline:2px solid #84ddf0;outline-offset:2px}
+.atlas-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;color:#a6c1d0;font-size:9px;flex:none}
+.atlas-route-copy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.atlas-destination{gap:1px}.atlas-destination small{line-height:1.15}
+#panel-body.navigation-map>[data-region-route]{flex:none;min-height:38px;border-width:4px;font-size:12px}
+@media(max-height:500px){.atlas-tools button{min-height:30px}.atlas-tools select{font-size:10px}.atlas-legend{display:none}.atlas-destination small{font-size:9px}#panel-body.navigation-map>[data-region-route]{min-height:30px;font-size:11px}}
