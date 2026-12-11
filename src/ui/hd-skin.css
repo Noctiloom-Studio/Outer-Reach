@@ -186,3 +186,12 @@
 #panel .oro-button,#station-panel .oro-button{border-image-slice:28;background:#132638;box-shadow:none}
 #panel .cargo-stack,#station-panel .cargo-stack,#panel .ship-tree-node,#station-panel .ship-tree-node{background:#102333;box-shadow:none}
 #panel .cargo-stack[aria-pressed=true],#station-panel .cargo-stack[aria-pressed=true],#panel .ship-tree-node[aria-pressed=true],#station-panel .ship-tree-node[aria-pressed=true]{background:#1a3b4e;outline:1px solid #84ddf0;outline-offset:-2px}
+
+/* 18.2D — équipement illustré, sans modifier les états du moteur. */
+#module-rack .module-socket img{width:29px;height:29px;object-fit:contain;image-rendering:pixelated}
+#module-rack .module-socket[data-state=active] img{width:25px;height:25px;transform:translateY(-3px)}
+#module-rack .module-socket[data-state=empty] img{opacity:.42;filter:grayscale(.65)}
+#station-body [data-module-tile] img{width:80%;max-width:44px;max-height:44px}
+/* Actions de pilotage distinctes du menu, pictogrammes HD cohérents avec les équipements. */
+#actions [data-action=scan] .action-shape img{content:url(../../assets/ui/icons/equipment/scanner.png)}
+#actions [data-action=mine] .action-shape img{content:url(../../assets/ui/icons/equipment/extractor.png)}

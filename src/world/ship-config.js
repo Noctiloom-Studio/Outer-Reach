@@ -28,9 +28,9 @@ export function shipStats(player,shipId=player.shipType,equipped=player.hangar?.
 }
 
 export const COCKPIT_MODULE_SLOTS=Object.freeze([
- {id:"scanner",label:"Scan",asset:"scan.svg"},
- {id:"mining",label:"Mine",asset:"mine.png"},
- {id:"cargo",label:"Soute",asset:"cargo.svg"},
+ {id:"scanner",label:"Scan",asset:"equipment/scanner.png"},
+ {id:"mining",label:"Mine",asset:"equipment/extractor.png"},
+ {id:"cargo",label:"Soute",asset:"equipment/cargo-extension.png"},
  {id:"reserve-1",label:"4"},
  {id:"reserve-2",label:"5"}
 ].map(Object.freeze));
