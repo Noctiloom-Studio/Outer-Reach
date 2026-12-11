@@ -20,3 +20,6 @@ Commerce : terminal de vente, actions ambre, aucun achat ajouté. Industrie : fl
 
 ## 19.0N.01 — fond spatial HD
 PNG validé par le joueur, utilisé en fond plein écran avec cadrage cover sans déformation. Le décor historique reste disponible en secours. Aucun élément de gameplay modifié. Fond fixe pour préserver la composition originale.
+
+## 19.0N.02–05 — audit cockpit, première passe
+N.02 (9bb44ca) : surfaces techniques unifiées, géométrie des commandes conservée. N.03 (dccf555) : test navigateur mis à jour pour les cinq textures et vérification du fond Premium réellement affiché. N.04 (8808786) : contraste des instruments, anneaux et états des commandes. N.05 : consignation des critères d'acceptation. Avant promotion : CI verte, inspection visuelle des neuf résolutions du test navigateur, contrôle de la lisibilité et des actions tactiles, comparaison avec la référence approuvée. La fidélité au pixel près n'est pas encore attestée. Main non modifiée.
