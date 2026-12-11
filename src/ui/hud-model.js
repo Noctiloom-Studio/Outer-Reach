@@ -1,3 +1,6 @@
+import {shipStats} from "../world/ship-config.js";
+import {cargoUsed} from "../core/mining.js";
+import {formatVolume} from "../world/resources.js";
 export const RADAR_RANGE=600;
 export function radarPoint(player,target,range=RADAR_RANGE){
  if(!Number.isFinite(range)||range<=0)return null;
@@ -26,4 +29,21 @@ export function createTacticalFeed(){
   events.set(channel,{text,short:typeof short==="string"&&short.trim()?short:text,priority,until:now+TTL[priority],sequence:++sequence});
   if(events.size>16){const least=[...events.entries()].sort((a,b)=>TACTICAL_PRIORITY[a[1].priority]-TACTICAL_PRIORITY[b[1].priority]||a[1].sequence-b[1].sequence)[0];events.delete(least[0]);}return true;
  },current(now){prune(now);return [...events.values()].sort((a,b)=>TACTICAL_PRIORITY[b.priority]-TACTICAL_PRIORITY[a.priority]||b.sequence-a.sequence)[0]||null;},clear(){events.clear();}};
+}
+
+// Working display terminology; the engine's existing stat keys are unchanged.
+export const VITAL_LABELS=Object.freeze({hull:"Intégrité",shield:"Égide",cargo:"Fret",energy:"Noyau"});
+function compactVolume(units){return formatVolume(units).replace(/,00$/,"").replace(/(,\d)0$/,"$1");}
+// Until 17.5C / combat, hull, shield and energy are available at their
+// configured maxima. No simulated loss, regeneration or persistent damage.
+// Cargo is the actual physical hold, in integer hundredths internally.
+export function vitalReadings(player){
+ const stats=shipStats(player),result={};
+ for(const key of ["hull","shield","energy"]){
+  const max=stats[key],current=max;
+  result[key]={current,max,text:current+"/"+max,detail:VITAL_LABELS[key]+" : "+current+" / "+max+" points"};
+ }
+ const used=cargoUsed(player.cargo),capacity=player.cargo.capacity,free=capacity-used;
+ result.cargo={current:used/100,max:capacity/100,text:compactVolume(used)+"/"+compactVolume(capacity),detail:"Fret : "+formatVolume(used)+" / "+formatVolume(capacity)+" m³ · "+formatVolume(free)+" m³ libres"};
+ return result;
 }

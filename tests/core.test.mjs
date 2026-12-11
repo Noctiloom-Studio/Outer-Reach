@@ -361,3 +361,25 @@ test("HUD tactique : priorités, expiration et messages répétés",()=>{
  f.clear();assert.equal(f.current(10102),null);
  assert.equal(f.push({text:"",channel:"scan"},1),false);
 });
+
+import {vitalReadings,VITAL_LABELS} from "../src/ui/hud-model.js";
+test("17.5B : capacités réelles des 16 coques, pas du sprite de test",()=>{
+ const w=createWorld(),p=w.player;
+ for(const a of FLEET_ART){
+  p.shipType=a.profileId;p.cargo.capacity=shipStats(p).capacity;
+  const specs=SHIP_SPECS[a.profileId],v=vitalReadings(p);
+  for(const key of ["hull","shield","energy"]){assert.equal(v[key].max,specs[key]);assert.equal(v[key].current,specs[key]);assert.equal(v[key].text,specs[key]+"/"+specs[key]);}
+  assert.equal(v.cargo.max,specs.capacity/100);assert.equal(v.cargo.current,0);
+ }
+ p.shipType="pathfinder";p.cargo.capacity=300;p.fleetTest=true;p.shipVisualId="vanth-oblivion";
+ assert.equal(vitalReadings(p).shield.max,100);assert.equal(vitalReadings(p).cargo.text,"0/3");
+ assert.equal(VITAL_LABELS.shield,"Égide");
+});
+test("17.5B : fret exact, module de soute et retrait réel",()=>{
+ const w=createWorld(),p=w.player;const station=w.stations[0];Object.assign(p,{x:station.x,y:station.y});scanContacts(w);assert.ok(dock(w).ok);
+ p.cargo.items.ferrite=3;p.cargo.items.hydrogen=1;
+ const used=cargoUsed(p.cargo);let v=vitalReadings(p);
+ assert.equal(v.cargo.current,used/100);assert.equal(v.cargo.max,3);assert.equal(v.cargo.text,formatVolume(used).replace(/(,\d)0$/,"$1")+"/3");
+ p.hangar.ownedModules.push("cargo-i");assert.ok(fitModule(w,"cargo-i").ok);v=vitalReadings(p);assert.equal(v.cargo.max,5);assert.equal(v.cargo.current,used/100);assert.ok(v.cargo.detail.includes("m³ libres"));
+ assert.ok(fitModule(w,"cargo-i",false).ok);assert.equal(vitalReadings(p).cargo.max,3);
+});

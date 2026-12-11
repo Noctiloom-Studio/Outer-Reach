@@ -5,10 +5,11 @@ import {SHIP_RECIPES,MODULE_RECIPES,getIndustryItem,REFINED_TYPES,COMPONENT_TYPE
 import {stationStock,moveCargo,stockVolume} from "../core/industry.js";
 import {cargoFit} from "../core/mining.js";
 import {CARGO_GROUPS,formatVolume,volumeUnits} from "../world/resources.js";
+import {VITAL_LABELS} from "./hud-model.js";
 import {craftShip,switchShip,craftModule,fitModule,shipCraftReadiness,shipSwitchReadiness,moduleCraftReadiness,moduleFitReadiness,hangarMessage} from "../core/hangar.js";
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function action(label,fn,ready,attr,id,update){const b=el("button",label,"oro-button");b.type="button";b.dataset[attr]=id;b.disabled=!ready.ok;if(!ready.ok)b.title=hangarMessage(ready.reason);b.addEventListener("click",()=>update(fn()));return b;}
-function statsLine(s){return formatVolume(s.capacity)+" m³ · "+s.speed+" u/s · Scan "+s.scanRange+" u · "+s.miningYield+" u/cycle";}
+function statsLine(s){return VITAL_LABELS.cargo+" "+formatVolume(s.capacity)+" m³ · "+s.speed+" u/s · Scan "+s.scanRange+" u · "+s.miningYield+" u/cycle";}
 function recipeText(recipe,stock){return recipe?Object.entries(recipe).map(([id,n])=>getIndustryItem(id).label+" "+(stock?(stock[id]||0)+"/":"")+n).join(" · "):"Offert au départ";}
 export function renderStorage(world,body,update){
  const stock=stationStock(world)||{},p=world.player,wrap=el("details",undefined,"fleet-storage");wrap.open=true;
@@ -32,7 +33,7 @@ function groups(body,build,compact=false,initial="astrion"){const corps=["astrio
 export function renderShipOverview(world,body){
  const p=world.player,s=shipStats(p),type=getShipType(p.shipType),art=activeFleetArt(p);body.replaceChildren();
  const top=el("div",undefined,"ship-current"),info=el("div");
- info.append(el("strong",(art?modelName(art)+" · ":"")+type.label+" · "+type.role),el("small",statsLine(s)),el("small","Coque "+s.hull+" · Bouclier "+s.shield+" · Énergie "+s.energy+" (réserves pour combat)"));top.append(icon(art,type.id),info);body.append(top);
+ info.append(el("strong",(art?modelName(art)+" · ":"")+type.label+" · "+type.role),el("small",statsLine(s)),el("small",VITAL_LABELS.hull+" "+s.hull+" · "+VITAL_LABELS.shield+" "+s.shield+" · "+VITAL_LABELS.energy+" "+s.energy+" (capacités maximales)"));top.append(icon(art,type.id),info);body.append(top);
  const mods=el("div",undefined,"ship-loadout");for(const [slot,label] of [["scanner","Scanner"],["mining","Extraction"],["cargo","Soute"]]){const m=getModule(p.hangar.equipped[slot]);mods.append(el("p",label+" : "+(m?m.label:"Standard")));}mods.append(el("p","Emplacements : "+shipStats(p).moduleSlots+" / 5"));body.append(mods);
  const refresh=()=>renderShipOverview(world,body);testNotice(p,body,refresh);
  groups(body,models=>{const grid=el("div",undefined,"ship-gallery");for(const a of models){const id=a.profileId,c=el("div",undefined,"ship-preview");c.dataset.fleetModel=a.id;c.append(icon(a),el("strong",modelName(a)),el("small",a.id===art?.id?"Actuel":p.hangar.ownedShips.includes(id)?"Possédé":"À fabriquer"));c.append(el("small",statsLine(SHIP_SPECS[id])));if(p.fleetTest)c.append(testButton(p,a,refresh));grid.append(c);}return grid;});
@@ -45,7 +46,7 @@ export function renderHangar(world,body,update){
  testNotice(p,body,refresh);
  groups(body,models=>{const group=el("div");for(const a of models){const id=a.profileId,row=el("div",undefined,"hangar-row"),info=el("div"),buttons=el("div",undefined,"fleet-actions");row.dataset.fleetModel=a.id;
  info.append(el("strong",modelName(a)+" · "+a.role));
- const s=shipStats(p,id),owned=p.hangar.ownedShips.includes(id);info.append(el("small",statsLine(s)),el("small","Coque "+s.hull+" · Bouclier "+s.shield+" · Énergie "+s.energy),el("small",owned?"Possédé":recipeText(SHIP_RECIPES[id],stationStock(world)||{})));
+ const s=shipStats(p,id),owned=p.hangar.ownedShips.includes(id);info.append(el("small",statsLine(s)),el("small",VITAL_LABELS.hull+" "+s.hull+" · "+VITAL_LABELS.shield+" "+s.shield+" · "+VITAL_LABELS.energy+" "+s.energy),el("small",owned?"Possédé":recipeText(SHIP_RECIPES[id],stationStock(world)||{})));
  buttons.append(id===p.shipType?el("span","Actif","hangar-active"):owned?action("Activer",()=>switchShip(world,id),shipSwitchReadiness(world,id),"activateShip",id,update):action("Fabriquer",()=>craftShip(world,id),shipCraftReadiness(world,id),"craftShip",id,update));
  if(p.fleetTest)buttons.append(testButton(p,a,refresh));row.append(icon(a),info,buttons);group.append(row);}hangarCorp=models[0].corp;return group;},!p.fleetTest,hangarCorp);
 }

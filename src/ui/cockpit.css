@@ -126,3 +126,13 @@
 #autopilot-state{white-space:normal;text-align:right;font-size:8px;line-height:1.1}
 #controls,#actions{bottom:calc(140px + max(4px,env(safe-area-inset-bottom)))}
 @container(max-width:310px){#location{grid-template-columns:24px minmax(0,1fr);gap:2px 4px;padding-inline:4px}#location .pilot-emblem{width:23px;height:23px}#location .pilot-emblem .oro-icon{width:16px;height:16px}#location .location-copy small{font-size:9px}#module-rack{gap:2px}#autopilot-state{font-size:7px}}
+
+/* 17.5B — actual values, two text lines and a thin proportional bar. */
+#cockpit{height:80px;padding:3px 5px;grid-template-rows:minmax(0,1fr) 42px;gap:2px 4px}
+#vitals{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:start}
+#vitals .vital-track{display:flex;flex-direction:column;gap:2px}
+#vitals .vital-label{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;line-height:1.04;font-size:clamp(9px,2.4cqw,11px);text-align:left}
+#vitals .vital-label span{white-space:nowrap;font-weight:500;line-height:1.05}
+#vitals .vital-label output{font-size:clamp(10px,2.7cqw,12px);line-height:1.05;letter-spacing:-.15px;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+#vitals .vital progress{display:block;height:4px;margin:0}
+@container(max-width:310px){#vitals .vital-label{font-size:9px}#vitals .vital-label output{font-size:9px;letter-spacing:-.25px}}
