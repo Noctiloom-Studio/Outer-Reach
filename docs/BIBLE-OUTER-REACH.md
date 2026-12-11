@@ -1,6 +1,6 @@
 # Outer Reach — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.21 — 11/12/2026.
+Noctiloom Studio — édition 1.22 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -201,6 +201,9 @@ Progression par expérience réelle, distincte de possession et fabrication. Gra
 ### 8.16. Identité titre — 17.9A / 17.9B (lot fonctionnel)
 Nom affiché Outer Reach, sans Online ni Marches d'Orée à l'accueil. Maquette portrait pixel art HD validée comme direction visuelle (bleu nuit, cyan, accents cuivre), sans valider de nouveaux logos, factions ou commandes fictives. Interface fonctionnelle indépendante : Jouer/Reprendre selon sauvegarde, Compte Noctiloom, Actualités et plein écran. Logo SVG transparent original de travail ; décor provisoire composé avec les textures existantes et une structure orbitale SVG. Aucune coque de la flotte dévoilée. Le fond raster portrait définitif sans interface n'a pas encore été obtenu et transféré ; il reste à produire et intégrer avant clôture graphique. Pas de changement de clé de sauvegarde, dépôt, URL ou moteur. Gabarit de jeu portrait centré conservé sur tablette/PC.
  
+### 8.17. Fond officiel du titre — finalisation 17.9B
+Illustration validée le 11/12/2026 : pixel art HD, portrait, entièrement spatiale (planètes vues depuis l'orbite, station, ceintures d'astéroïdes, nébuleuse et trafic illustratif), sans texte ni interface. PNG original 1024 × 1536, 2 700 246 octets, SHA-256 ef5759b42dc37223010c126c625e7ed3ea1e79125d4e66d1f39195e311c73ad2, intégré dans assets/title/outer-reach-background.png sans recompression. Remplace la composition provisoire. Vaisseaux illustratifs non assimilés à de nouveaux modèles de la flotte officielle. Logo transparent de travail et commandes HTML indépendantes ; maintien du gabarit portrait centré, recadrage adaptatif, voile de lisibilité, logo en haut et commandes en bas. Contrôle du chargement et des dimensions sur neuf résolutions, et de l'intégrité SHA-256 du fichier publié. Validation visuelle finale et tests requis ; kit graphique 18.0 à suivre. Aucun changement de sauvegarde ou gameplay.
+
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 
 Ces pistes prolongent les identités déjà validées sans attribuer de faits historiques non confirmés.

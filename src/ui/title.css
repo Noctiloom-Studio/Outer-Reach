@@ -3,10 +3,6 @@
 #launch.title-screen[hidden],.title-sheet[hidden],#account-signout[hidden]{display:none!important}
 .title-space,.title-nebula,.title-stars,.title-glow{position:absolute;inset:0;pointer-events:none}
 .title-space{z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 75% 30%,#245378 0%,#101f3c 26%,#040914 70%)}
-.title-nebula{background:radial-gradient(ellipse at 32% 45%,#236f8188,transparent 58%),url("../../assets/space/backgrounds/teal-nebula.png") center 48%/cover no-repeat;opacity:.8;image-rendering:pixelated;mask-image:linear-gradient(transparent,#000 19%,#000 82%,transparent)}
-.title-stars{background:url("../../assets/title/starfield.svg") center/cover no-repeat;opacity:.85}
-.title-planet{position:absolute;top:17%;right:-31%;width:112%;aspect-ratio:1;border-radius:50%;background:url("../../assets/space/backgrounds/distant-world.png") center/100% no-repeat;image-rendering:pixelated;opacity:.85;filter:drop-shadow(-6px -5px 12px #63d8ed68)}
-.title-orbit{position:absolute;top:34%;right:-38%;width:140%;height:13%;border:1px solid #8cc9ed3d;border-radius:50%;transform:rotate(-26deg);box-shadow:0 0 2px #84daff33,inset 0 0 10px #7bb8e622}
 .title-glow{background:linear-gradient(180deg,#04091444 0%,transparent 30%,transparent 48%,#04091598 70%,#040914f5 100%),radial-gradient(ellipse at 50% 46%,#77e7f126,transparent 57%)}
 .title-head,.title-stage,.title-actions,.title-footer{position:relative;min-width:0}
 .title-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -18,7 +14,6 @@
 .title-brand{min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
 .title-logo{display:block;width:100%;max-width:560px;height:calc(100% - 18px);object-fit:contain;filter:drop-shadow(0 5px 6px #000b)}
 .title-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.title-region{display:flex;align-items:center;gap:9px;justify-content:center;font-size:clamp(8px,2.5vw,12px);letter-spacing:.17em;color:#d5ebf2;margin:0;white-space:nowrap}
 .title-region span,.title-footer span{display:block;width:24px;height:1px;background:linear-gradient(90deg,transparent,#78c9e8)}
 .title-region span:last-child,.title-footer span:last-child{transform:rotate(180deg)}
 .title-actions{width:100%;max-width:420px;justify-self:center;display:grid;gap:9px;text-align:center}
@@ -44,19 +39,15 @@
 @media(max-height:600px){#launch.title-screen{gap:5px;padding-top:7px;padding-bottom:7px}.title-primary{min-height:47px}.title-secondary{min-height:42px}.title-actions{gap:6px}.title-tool{width:34px;height:34px;min-height:34px}.title-brand{gap:0}.title-ship-label{font-size:7px}.title-ship-label b{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.title-actions button{transition:none}}
 
-/* 17.9B — independent, functional portrait title shell; interim composed scene. */
+/* 17.9B — independent, functional portrait title shell; approved background and functional controls. */
 #launch.title-screen{grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(4px,1.05dvh,10px);padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
 .title-space{background:#050e20}
-.title-nebula{background-image:url("../../assets/space/backgrounds/violet-nebula.png");background-position:center 25%;opacity:.72}
-.title-planet{top:12%;right:40%;width:115%;opacity:.93;filter:drop-shadow(3px 1px 5px #63d8ed68)}
-.title-orbit{right:20%;top:38%;width:130%;opacity:.75}
 .title-glow{background:linear-gradient(180deg,#04091436 0%,transparent 42%,#04091455 56%,#040914ed 84%,#040914 100%)}
 .title-head{z-index:1}
 .title-stage{grid-template-rows:minmax(0,45fr) minmax(0,55fr)}
 .title-brand{min-height:0;padding:0 2px}
 .title-logo{max-width:390px;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #010914)}
 .title-scene{position:relative;width:100%;min-height:0;display:grid;place-items:center}
-.title-hero{position:static;width:min(96%,380px);height:100%;min-height:0;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #000b);transform:none}
 .title-actions{max-width:360px;gap:6px}
 .title-primary,.title-secondary,.title-news-card{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 .title-primary{background:linear-gradient(180deg,#17455f,#092334 50%,#102b40);border-color:#9af4ff;box-shadow:inset 0 0 0 2px #0a2335,inset 0 0 0 4px #66dced}
@@ -66,3 +57,15 @@
 .title-news-card>span:nth-child(2){min-width:0;flex:1;display:grid;gap:2px}.title-news-card strong{font-size:12px;color:#84ddf0}.title-news-card small{font-size:10px;overflow-wrap:anywhere;line-height:1.15;color:#c5d8e5}.title-news-arrow{font-size:20px;color:#84ddf0}
 .title-footer{font-size:9px;color:#c0d0dc}
 @media(max-height:500px){#launch.title-screen{gap:4px;padding-top:5px;padding-bottom:5px}.title-stage{grid-template-rows:minmax(0,48fr) minmax(0,52fr)}.title-actions{gap:4px}.title-primary{min-height:40px;font-size:17px}.title-secondary{min-height:36px;font-size:11px}.title-news-card{min-height:39px;padding:4px 8px;gap:5px}.title-news-card img{width:18px;height:18px}.title-news-card strong{font-size:10px}.title-news-card small{font-size:9px}#launch #save-status{font-size:9px;min-height:10px}.title-footer{font-size:8px}}
+
+/* Official 17.9B background: original 1024 × 1536 portrait PNG, independent of UI. */
+.title-space{background:#050e20}
+.title-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;image-rendering:pixelated;pointer-events:none}
+.title-glow{background:linear-gradient(180deg,#04091472 0%,#0409141a 20%,transparent 35%,transparent 57%,#04091448 70%,#040914a8 100%)}
+.title-stage{grid-template-rows:minmax(0,35fr) minmax(0,65fr)}
+.title-logo{max-width:390px;max-height:150px;align-self:start;filter:drop-shadow(0 2px 2px #020916) drop-shadow(0 0 6px #020916)}
+.title-brand{justify-content:flex-start;padding:3px 4px 0}
+.title-primary{background:linear-gradient(180deg,#17455fe8,#092334f0 50%,#102b40e8)}
+.title-secondary,.title-news-card{background:#071726e8}
+#launch #save-status,.title-footer{text-shadow:0 1px 3px #010611,0 0 5px #010611}
+@media(max-height:500px){.title-stage{grid-template-rows:minmax(0,45fr) minmax(0,55fr)}.title-logo{max-height:100px}}
