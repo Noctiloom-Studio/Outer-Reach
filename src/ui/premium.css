@@ -143,3 +143,18 @@
 #nav .oro-tab,#nav .oro-tab[aria-pressed=true]{border-radius:0}
 #nav .oro-tab:not(:last-child){border-right:1px solid #405b6944}
 #nav .oro-tab[aria-pressed=true]{background:#10232d;color:var(--premium-cyan)}
+
+
+/* 19.0N.04 — distinct flight instruments and readable live states. */
+#stick,#vital-dial{background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#vital-dial{padding:5%;background-color:#07111bc9}
+#vital-dial circle{stroke-width:5.5}
+#vital-dial .ring-track{stroke:#31434d}
+#stick{background-color:#07111b99}
+#stick-knob{background:radial-gradient(circle at 42% 34%,#46616d,#192d38 63%,#0b1821 65%);border:1px solid #7895a2;box-shadow:0 0 0 2px #07111b}
+#actions .context-action:is(:disabled,[aria-disabled=true]){opacity:.55}
+#actions .context-action:not(:disabled):not([aria-disabled=true]):active{background:#234451}
+#module-rack .module-socket[data-state=active]{border-color:#83c9a0}
+#module-rack .module-socket[data-state=locked]{border-color:#52616c}
+#vital-diagnostic{border-image:none;border:1px solid #405b69;background:#08131cf5}
+@media(prefers-reduced-motion:reduce){#vital-dial .ring-fill{animation:none}}
