@@ -91,3 +91,6 @@
 #actions .context-action:is([aria-pressed=true],[data-ready=true]){filter:brightness(1.2)}
 #actions:has(> :nth-child(3 of .context-action:not([hidden]))){--action-size:min(calc(var(--instrument-size)*.64),calc((100cqw - 24px - var(--instrument-size)*2 - 6px)/3))}
 #actions:has(> :nth-child(4 of .context-action:not([hidden]))){--action-size:min(calc(var(--instrument-size)*.47),calc((100cqw - 24px - var(--instrument-size)*2 - 6px)/3))}
+
+/* Les deux couches du cadran sont alignées sur le même cadre extérieur. */
+#vital-dial{background-origin:border-box,border-box;background-clip:border-box,border-box;background-position:center,center;background-repeat:no-repeat,no-repeat}
