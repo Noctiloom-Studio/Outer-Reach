@@ -23,7 +23,9 @@ try{
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/fleet/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
   assert.equal(await page.locator("[data-station]").count(),5);
   const stationAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).length);assert.equal(stationAssets,3,"Sprites de station chargés");
-  const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,4,"Textures chargées");
+  const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,5,"Textures chargées, fond Premium compris");
+  await page.waitForFunction(()=>document.querySelector("#world").dataset.background==="premium");
+  assert.ok(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/premium-nebula.png"))),"Fond Premium chargé");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight),"Débordement "+width+"x"+height);
   const bounds=await page.locator("#game").boundingBox();assert.ok(bounds.width<=width&&bounds.height<=height&&bounds.height>=bounds.width);
   const regions=await page.evaluate(()=>{const ids=["#location","#vitals","#radar","#cockpit","#module-rack","#actions","#stick","#nav"];const game=document.querySelector("#game").getBoundingClientRect();return ids.map(id=>{const r=document.querySelector(id).getBoundingClientRect();return {id,inside:r.left>=game.left-1&&r.right<=game.right+1&&r.top>=game.top-1&&r.bottom<=game.bottom+1,left:r.left,right:r.right,top:r.top,bottom:r.bottom};});});
