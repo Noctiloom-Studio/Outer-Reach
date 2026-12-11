@@ -4,7 +4,7 @@ import {SHIP_SPECS,MODULE_TYPES,shipStats,getModule} from "../world/ship-config.
 import {SHIP_RECIPES,MODULE_RECIPES,getIndustryItem,REFINED_TYPES,COMPONENT_TYPES,rawEquivalent} from "../world/industry.js";
 import {stationStock,moveCargo,stockVolume} from "../core/industry.js";
 import {cargoFit} from "../core/mining.js";
-import {CARGO_GROUPS,formatVolume,volumeUnits} from "../world/resources.js";
+import {CARGO_GROUPS,formatVolume,volumeUnits,resourceIcon} from "../world/resources.js";
 import {VITAL_LABELS} from "./hud-model.js";
 import {shipTreeModel} from "./ship-tree-model.js";
 import {craftShip,switchShip,craftModule,fitModule,shipCraftReadiness,shipSwitchReadiness,moduleCraftReadiness,moduleFitReadiness,hangarMessage} from "../core/hangar.js";
@@ -12,19 +12,21 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 function action(label,fn,ready,attr,id,update){const b=el("button",label,"oro-button");b.type="button";b.dataset[attr]=id;b.disabled=!ready.ok;if(!ready.ok)b.title=hangarMessage(ready.reason);b.addEventListener("click",()=>update(fn()));return b;}
 function statsLine(s){return VITAL_LABELS.cargo+" "+formatVolume(s.capacity)+" m³ · "+s.speed+" u/s · Scan "+s.scanRange+" u · "+s.miningYield+" u/cycle";}
 function recipeText(recipe,stock){return recipe?Object.entries(recipe).map(([id,n])=>getIndustryItem(id).label+" "+(stock?(stock[id]||0)+"/":"")+n).join(" · "):"Offert au départ";}
-export function renderStorage(world,body,update){
- const stock=stationStock(world)||{},p=world.player,wrap=el("details",undefined,"fleet-storage");wrap.open=true;
- wrap.append(el("summary","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³"));
- for(const group of CARGO_GROUPS){
- const section=el("details",undefined,"cargo-category");section.open=group.items.some(t=>(p.cargo.items[t.id]||0)>0||(stock[t.id]||0)>0);
-
- section.append(el("summary",group.label));
- for(const t of group.items){const row=el("div",undefined,"fleet-storage-row"),qty=p.cargo.items[t.id]||0,stored=stock[t.id]||0,n=Math.min(stored,cargoFit(p.cargo,t.id));
- if(!qty&&!stored)continue;const info=el("div");info.append(el("span",t.label),el("small","Soute "+qty+" / stock "+stored+" · "+formatVolume(volumeUnits(t))+" m³/u"));
- row.append(info,action("Déposer",()=>moveCargo(world,t.id,qty,true),{ok:qty>0,reason:"quantity"},"depositOre",t.id,update),action("Retirer",()=>moveCargo(world,t.id,n,false),{ok:n>0,reason:"cargo"},"withdrawOre",t.id,update));section.append(row);}
- if(section.childElementCount>1)wrap.append(section);
- }
- if(wrap.childElementCount===1)wrap.append(el("small","Soute et entrepôt vides"));body.append(wrap);
+const storageSelections=new WeakMap();
+export function materialIcon(id){const t=getIndustryItem(id),img=el("img");img.src=new URL("../../assets/resources/icons/"+resourceIcon(t),import.meta.url).href;img.alt="";img.width=32;img.height=32;return img;}
+export function materialTiles(recipe,stock){const grid=el("div",undefined,"material-grid");for(const [id,n] of Object.entries(recipe||{})){const tile=el("div",undefined,"material-tile"),qty=stock[id]||0;tile.dataset.material=id;tile.dataset.enough=String(qty>=n);tile.title=getIndustryItem(id).label;tile.append(materialIcon(id),el("small",qty+"/"+n));grid.append(tile);}return grid;}
+export function renderStorage(world,body,update,preferred=null){
+ const stock=stationStock(world)||{},p=world.player,wrap=el("section",undefined,"station-storage compact-station-section");
+ const items=CARGO_GROUPS.flatMap(g=>g.items).filter(t=>(p.cargo.items[t.id]||0)>0||(stock[t.id]||0)>0);
+ const title=el("strong","Entrepôt local · "+formatVolume(stockVolume(stock))+" m³","compact-heading");wrap.append(title);body.append(wrap);
+ if(!items.length){wrap.append(el("small","Soute et entrepôt vides"));return;}
+ let selected=items.find(t=>t.id===preferred)||items.find(t=>t.id===storageSelections.get(world))||items[0];
+ const filters=el("div",undefined,"market-filters"),grid=el("div",undefined,"cargo-icon-grid market-grid"),detail=el("section",undefined,"cargo-item-detail storage-detail");
+ wrap.append(filters,grid,detail);const tabs=[];
+ function select(t){selected=t;storageSelections.set(world,t.id);for(const b of grid.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.storageItem===t.id));detail.replaceChildren();detail.dataset.selectedStorage=t.id;const qty=p.cargo.items[t.id]||0,stored=stock[t.id]||0,n=Math.min(stored,cargoFit(p.cargo,t.id)),actions=el("div",undefined,"market-sale-actions");detail.append(el("strong",t.label),el("small","Soute "+qty+" / stock "+stored+" · "+formatVolume(volumeUnits(t))+" m³/u","cargo-detail-volume"));actions.append(action("Déposer "+qty,()=>moveCargo(world,t.id,qty,true),{ok:qty>0,reason:"quantity"},"depositOre",t.id,update),action("Retirer "+n,()=>moveCargo(world,t.id,n,false),{ok:n>0,reason:"cargo"},"withdrawOre",t.id,update));detail.append(actions);}
+ function show(g){const list=items.filter(t=>g.items.includes(t));grid.replaceChildren();for(const b of tabs)b.setAttribute("aria-pressed",String(b.dataset.storageGroup===g.label));for(const t of list){const b=el("button",undefined,"cargo-stack");b.type="button";b.dataset.storageItem=t.id;b.style.setProperty("--rarity",t.color||"#8299a8");b.setAttribute("aria-label",t.label+" · soute "+(p.cargo.items[t.id]||0)+" · stock "+(stock[t.id]||0));b.append(materialIcon(t.id),el("strong",(p.cargo.items[t.id]||0)+"/"+(stock[t.id]||0),"cargo-quantity"));b.addEventListener("click",()=>select(t));grid.append(b);}select(list.find(t=>t.id===selected.id)||list[0]);}
+ for(const g of CARGO_GROUPS.filter(g=>g.items.some(t=>items.includes(t)))){const b=el("button",g.label,"oro-button");b.type="button";b.dataset.storageGroup=g.label;b.addEventListener("click",()=>show(g));tabs.push(b);filters.append(b);}
+ show(CARGO_GROUPS.find(g=>g.items.includes(selected)));
 }
 function icon(art,legacyId){const im=el("img");im.src=new URL("../../assets/ships/"+(art?"fleet/"+art.icon:legacyId+".png"),import.meta.url).href;im.alt="";im.width=48;im.height=48;return im;}
 function modelName(art){return art.label+" · "+art.grade;}

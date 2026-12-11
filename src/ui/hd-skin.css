@@ -136,3 +136,6 @@
  .market-detail{padding:3px;gap:2px}
  .market-sale-actions .oro-button{min-height:34px}
 }
+
+/* 18.1C — recettes et entrepôt en tuiles. */
+.compact-station-section{display:flex;flex-direction:column;gap:4px;margin-bottom:6px;min-width:0}.compact-heading{font-size:12px}.material-grid{display:flex;flex-wrap:wrap;gap:4px}.material-tile{display:grid;place-items:center;min-width:44px;padding:3px;border:1px solid #536e80;border-radius:4px;background:#102333}.material-tile img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}.material-tile small{font-size:10px;color:#e0a27b}.material-tile[data-enough=true] small{color:#92d8b2}.storage-detail strong{font-size:12px}.compact-station-section .market-grid{flex:none}.industry-storage{min-width:0}

@@ -14,3 +14,6 @@ Pas de défilement global, privilégier les onglets et grilles ; défilement int
 
 ## 18.1B — marché en tuiles
 Cinq catégories du catalogue réel : minerais, gaz, raffinés, composants, données. Réutilisation du modèle et des icônes de l'inventaire. Tuiles des marchandises détenues, quantité et rareté ; fiche unique et vente unitaire / lot / intégralité. Sélection conservée après transaction tant que possible. Aucun achat introduit : le moteur actuel ne permet que la vente. Grille et contrôles compacts, défilement interne de secours en hauteur réduite. Tests de filtre vide, retour, sélection et vente existante.
+
+## 18.1C — industrie et entrepôt
+Recettes sélectionnables par tuiles, composants requis et stock local, production unitaire ou maximale. Entrepôt commun également converti en tuiles avec catégories et sélection. Dépôt et retrait inchangés. Services et recettes du moteur conservés. Le défilement interne reste possible pour la combinaison production/entrepôt sur écran court.
