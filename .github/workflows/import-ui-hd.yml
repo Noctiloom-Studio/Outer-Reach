@@ -1,0 +1,60 @@
+name: Import official HD UI
+on:
+  push:
+    branches: [dev]
+    paths:
+      - Outer-Reach-Kit-HD.zip
+permissions:
+  contents: read
+concurrency:
+  group: outer-reach-ui-import-dev
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier et installer le kit exact
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dev
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cp Outer-Reach-Kit-HD.zip "$RUNNER_TEMP/Outer-Reach-Kit-HD.zip"
+          python tools/import-ui-hd.py "$RUNNER_TEMP/Outer-Reach-Kit-HD.zip" --install
+      - name: Tester avant publication
+        run: |
+          npm test
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - name: Enregistrer les fichiers vérifiés sur dev
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/ui/hd assets/title/outer-reach-logo-hd.png docs/art/ui-hd-master.png src/ui/hd-skin.css index.html
+          git rm -- Outer-Reach-Kit-HD.zip
+          git diff --cached --check
+          git commit -m "18.0A.2 : intégrer le kit graphique HD officiel"
+          python tools/import-ui-hd.py "$RUNNER_TEMP/Outer-Reach-Kit-HD.zip" --git-ref HEAD
+          git push origin HEAD:refs/heads/dev
+      - name: Vérifier les fichiers réellement transférés
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/dev:refs/remotes/origin/dev
+          git merge-base --is-ancestor HEAD origin/dev
+          python tools/import-ui-hd.py "$RUNNER_TEMP/Outer-Reach-Kit-HD.zip" --git-ref origin/dev
+          printf '### Kit HD importé et vérifié\n\nCommit : %s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
