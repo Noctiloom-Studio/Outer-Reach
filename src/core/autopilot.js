@@ -4,6 +4,7 @@ export const AUTOPILOT_SPEED_RATIO=.60;
 export function startAutopilot(world,target){
  if(world.docking.stationId||!target||target.sector!==world.sectorId||!Number.isFinite(target.x)||!Number.isFinite(target.y)||target.x<16||target.y<16||target.x>world.width-16||target.y>world.height-16)return false;
  const station=world.stations.find(s=>s.id===target.id),gate=world.structures.find(s=>s.id===target.id&&s.type==="jump-gate");
+ if((station&&!station.scanned)||(gate&&!gate.scanned))return false;
  const stopRadius=station?station.size/2+45:gate?70:60;
  stopMining(world);world.autopilot={id:target.id,sector:target.sector,x:target.x,y:target.y,stopRadius};
  const p=world.player,cap=shipStats(p).speed*AUTOPILOT_SPEED_RATIO,v=Math.hypot(p.vx,p.vy);if(v>cap){p.vx*=cap/v;p.vy*=cap/v;}

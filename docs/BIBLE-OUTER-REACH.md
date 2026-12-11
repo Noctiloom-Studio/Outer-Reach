@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.15 — 11/12/2026.
+Noctiloom Studio — édition 1.16 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -182,6 +182,9 @@ Les jauges utilisent la capacité de la coque effectivement pilotée et les équ
  
 ### 8.10. Noyau énergétique et cycles — 17.5C
 Réserve énergétique réelle en millièmes entiers, maximale selon shipStats, régénération en vol de 2,4 points/s (provisoire), aucune progression hors ligne ou pendant la pause solo. Laser/collecteur standard intégré à toutes les coques, accessible au Vega sans plan ni achat ; l'extracteur optimisé reste un bonus passif de rendement. Coût initial provisoire 8 points par cycle de 2 s, débité au démarrage du cycle, effet d'extraction à la fin uniquement ; interruption immédiate sans remboursement, arrêt si le prochain cycle ne peut être payé, reprise manuelle après recharge. Même règle pour minerais et gaz ; aucun changement de rendement, capacité, stock ou prix. Bouton du module d'extraction activable en contexte, état prêt/actif/indisponible/énergie insuffisante et minuterie. Sauvegarde compatible avec les anciennes données : champ optionnel energyMilli validé, initialisé au maximum si absent ; aucune reprise automatique d'un cycle, débit conservé, aucun butin supplémentaire. Lors d'un changement de coque, réserve conservée et plafonnée au nouveau maximum ; aucune recharge gratuite. Les autres modules actifs, combat et défense sont reportés, les paramètres d'équilibrage restent à valider.
+ 
+### 8.11. Cartographie locale et découverte — chantier 17.6A
+La carte locale présente uniquement stations/hubs et portes identifiés du secteur, avec position du pilote et destination choisie. Aucun minerai, gaz ou site scientifique, même identifié, n'apparaît dans la carte de navigation ni dans ses filtres. Les infrastructures déjà découvertes ne sont plus comptées comme nouvelles par le scanner et restent connues via les données de secteur existantes, sauvegarde locale/cloud et retour dans un secteur ; aucun nouveau champ. Les gisements et sites renouvelés conservent leurs règles de génération, scan local et réinitialisation de l'identification. Le réseau régional conserve les connexions connues du monde, sans révéler les coordonnées d'une porte inconnue : l'action de guidage est indisponible jusqu'à son scan. Les contrôles de pilotage automatique refusent une infrastructure non identifiée ; vitesse et sauts manuels inchangés. Le radar reste l'outil de prospection. Atlas graphique régional reporté au chantier 17.6B. Aucun changement de distribution, économie, énergie ou sauvegarde par ce lot.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

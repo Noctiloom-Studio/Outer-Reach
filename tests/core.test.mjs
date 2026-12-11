@@ -309,7 +309,7 @@ test("layout 17.2 : quatre secteurs agrandis, cinq stations, ceintures et sécur
   assert.deepEqual(beltGroups(s).map(g=>g.length),[8,8,8,8]);for(const d of [...s.rocks,...s.gasClouds,...s.structures.filter(x=>x.siteKind)])assert.ok(infrastructureClear(s,d),d.id);
   for(const a of s.stations)for(const b of s.stations.filter(x=>x!==a))assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>3000);
  }
- const w=createWorld();assert.ok(sectorNavigation(w).some(q=>q.approx&&q.kind==="belt"));
+ const w=createWorld();assert.deepEqual(sectorNavigation(w),[]);
  const g=beltGroups(w)[0],old=beltCenter(g);g[0].remaining=0;assert.equal(updateRespawns(w,()=>.5),0);for(const d of g)d.remaining=0;assert.equal(updateRespawns(w,()=>.5),1);assert.ok(Math.hypot(beltCenter(g).x-old.x,beltCenter(g).y-old.y)>=4500);assert.ok(g.every(d=>d.remaining===d.initial&&!d.scanned&&d.generation===1&&infrastructureClear(w,d)));assert.deepEqual(snapshot(restoreSnapshot(snapshot(w))),snapshot(w));
 });
 test("logistique 17.2 : raffinage, fret local, assemblage, construction et vente aux bons services",()=>{
@@ -331,7 +331,7 @@ test("autopilote : plafond relatif pour chaque coque, reprise manuelle et arrêt
   assert.ok(w.autopilot);for(let i=0;i<180;i++)step(w,{x:1,y:0},1/60);assert.equal(w.autopilot,null);assert.ok(p.vx>SHIP_SPECS[id].speed*.99);
  }
  const w=createWorld(),p=w.player,station=w.stations[0];assert.equal(startAutopilot(w,{sector:"onyx",x:p.x,y:p.y}),false);
- assert.ok(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}));
+ assert.equal(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}),false);station.scanned=true;assert.ok(startAutopilot(w,{id:station.id,sector:w.sectorId,x:station.x,y:station.y}));
  for(let i=0;i<600&&w.autopilot;i++)step(w,{x:0,y:0},1/60);
  assert.equal(w.autopilot,null);assert.equal(p.vx,0);assert.ok(Math.abs(Math.hypot(p.x-station.x,p.y-station.y)-(station.size/2+45))<=3);assert.equal(w.docking.stationId,null);assert.equal(station.scanned,false);
  assert.ok(startAutopilot(w,{id:"point",sector:w.sectorId,x:p.x+1000,y:p.y}));assert.equal(restoreSnapshot(snapshot(w)).autopilot,null);assert.ok(cancelAutopilot(w));
@@ -405,4 +405,18 @@ test("17.5C : énergie insuffisante, arrêt propre, régénération bornée",()=
  for(let i=0;i<80;i++)stepEnergy(w,1/60);assert.equal(energyMilli(p),8000);assert.ok(engageMining(w).ok);
  stopMining(w);for(let i=0;i<3000;i++)stepEnergy(w,1/60);assert.equal(energyMilli(p),energyMaxMilli(p));assert.equal(vitalReadings(p).energy.text,"100/100");
  const old=snapshot(w);delete old.player.energyMilli;assert.equal(energyMilli(restoreSnapshot(old).player),100000);old.player.energyMilli=-1;assert.throws(()=>restoreSnapshot(old));
+});
+
+test("17.6A : carte sans fuite de positions, découverte persistante",()=>{
+ const w=createWorld(),p=w.player,station=w.stations[0],gate=w.structures.find(s=>s.type==="jump-gate");
+ assert.deepEqual(sectorNavigation(w),[]);
+ Object.assign(p,{x:station.x,y:station.y});const first=scanContacts(w);assert.ok(first.newly>=1);
+ assert.equal(scanContacts(w).found,0);assert.equal(sectorNavigation(w).length,1);assert.equal(sectorNavigation(w)[0].id,station.id);
+ Object.assign(p,{x:gate.x,y:gate.y});scanContacts(w);assert.equal(sectorNavigation(w).filter(q=>q.kind==="gate").length,1);
+ for(const d of [...w.rocks,...w.gasClouds,...w.structures.filter(s=>s.siteKind)])d.scanned=true;
+ assert.equal(sectorNavigation(w).length,2);assert.ok(sectorNavigation(w).every(q=>!q.approx&&["station","gate"].includes(q.kind)));
+ assert.ok(travel(w).ok);assert.deepEqual(sectorNavigation(w),[]);
+ const back=nearestGate(w).gate;Object.assign(p,{x:back.x,y:back.y});scanContacts(w);assert.ok(travel(w).ok);
+ assert.deepEqual(sectorNavigation(w).map(q=>q.id),[station.id,gate.id]);
+ const restored=restoreSnapshot(snapshot(w));assert.deepEqual(sectorNavigation(restored).map(q=>q.id),[station.id,gate.id]);
 });

@@ -42,11 +42,8 @@ export function expandSector(legacy,def){
  const gasClouds=gasPositions.map((pos,i)=>{const t=getGasType(def.gases[i%def.gases.length]);return {id:prefix+"gas-"+(i+1),kind:"gas",type:t.id,...transform(pos),r:42,scanned:false,generation:0,remaining:t.stock,initial:t.stock};});
  return {...legacy,width:SECTOR_WIDTH,height:SECTOR_HEIGHT,layoutVersion:LAYOUT_VERSION,stations,rocks,gasClouds,structures,spawn:{...transform([10800,17500])}};
 }
+// The navigation chart only exposes permanent infrastructure the pilot has identified.
 export function sectorNavigation(world){
- const p=world.player,point=(o,label,kind,approx=false)=>({id:o.id,label,kind,x:approx?Math.round(o.x/500)*500:o.x,y:approx?Math.round(o.y/500)*500:o.y,approx});
- const fixed=[...world.stations.map(s=>point(s,s.label,"station")),...world.structures.filter(s=>s.type==="jump-gate").map(s=>point(s,"Porte : "+s.destination,"gate"))];
- const belts=beltGroups(world).map(group=>point({...beltCenter(group),id:group[0].beltId},"Signal minéral","belt",true));
- const gases=world.gasClouds.filter(g=>g.remaining>0).map(g=>point(g,g.scanned?"Nuage identifié":"Signal gazeux","gas",!g.scanned));
- const science=world.structures.filter(s=>s.siteKind&&!s.explored).map(s=>point(s,s.scanned?s.label:"Signal scientifique","science",!s.scanned));
- return [...fixed,...belts,...gases,...science].map(q=>({...q,distance:Math.round(Math.hypot(q.x-p.x,q.y-p.y))}));
+ const p=world.player,point=(o,label,kind)=>({id:o.id,label,kind,x:o.x,y:o.y,approx:false,distance:Math.round(Math.hypot(o.x-p.x,o.y-p.y))});
+ return [...world.stations.filter(s=>s.scanned).map(s=>point(s,s.label,"station")),...world.structures.filter(s=>s.type==="jump-gate"&&s.scanned).map(s=>point(s,"Porte : "+s.destination,"gate"))];
 }
