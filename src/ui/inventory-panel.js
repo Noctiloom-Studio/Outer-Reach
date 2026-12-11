@@ -7,7 +7,7 @@ export function renderInventory(world,body){
  const model=inventoryModel(world.player.cargo),art=fleetArt(world.player.shipType);
  body.replaceChildren();body.classList.add("inventory-panel");
  const capacity=node("section",undefined,"cargo-capacity");capacity.setAttribute("aria-label","Capacité du fret");
- const heading=node("div",undefined,"cargo-capacity-heading");heading.append(node("strong","Fret"+(art?.model?" · "+art.model:"")),node("span",model.stacks.length+" pile(s)"));capacity.append(heading);
+ const heading=node("div",undefined,"cargo-capacity-heading");heading.append(node("strong","Fret"+(art?.label?" · "+art.label:"")),node("span",model.stacks.length+" pile(s)"));capacity.append(heading);
  const readings=node("div",undefined,"cargo-capacity-values");const used=node("strong",formatVolume(model.used)+" / "+formatVolume(model.capacity)+" m³"),free=node("span",formatVolume(model.free)+" m³ libres");used.dataset.inventoryUsed=String(model.used);free.dataset.inventoryFree=String(model.free);readings.append(used,free);capacity.append(readings);
  const progress=node("progress");progress.max=model.capacity||1;progress.value=model.used;progress.setAttribute("aria-label","Volume de fret occupé");progress.setAttribute("aria-valuetext",used.textContent+" · "+free.textContent);capacity.append(progress);body.append(capacity);
  const grid=node("div",undefined,"cargo-icon-grid");grid.setAttribute("role","group");grid.setAttribute("aria-label","Marchandises à bord");body.append(grid);
