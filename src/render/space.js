@@ -24,6 +24,16 @@ export function createRenderer(canvas,world,hudState){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
+  // Actual scanner range in world units; decorative ticks do not alter detection.
+  if(hudState.markers){
+   const p=world.player,r=shipStats(p).scanRange;
+   ctx.save();ctx.strokeStyle="#65a8bd";ctx.fillStyle="#a5becb";ctx.globalAlpha=.25;ctx.lineWidth=1;
+   ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.arc(p.x,p.y,r/2,0,Math.PI*2);ctx.stroke();
+   for(let i=0;i<72;i++){const a=i*Math.PI/36,d=i%6===0?10:4;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*(r-d),p.y+Math.sin(a)*(r-d));ctx.lineTo(p.x+Math.cos(a)*(r+2),p.y+Math.sin(a)*(r+2));ctx.stroke();}
+   ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText(r+" u",p.x-r+8,p.y-5);ctx.fillText(Math.round(r/2)+" u",p.x-r/2+8,p.y-5);
+   ctx.restore();
+  }
   const visibleDeposits=resources.draw(ctx,c,width,height);
   const visibleStations=stations.draw(ctx,c,width,height);
   const visibleStructures=structures.draw(ctx,c,width,height);
