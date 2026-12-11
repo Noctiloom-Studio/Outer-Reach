@@ -15,3 +15,6 @@ Conserver assets/ui/kit.css et les assets validés. La planche autonome docs/ui-
 
 ## Réception
 Valider visuellement la planche, puis migrer par écran sans toucher aux dimensions du HUD ni aux mécaniques. Tester les neuf résolutions habituelles, focus clavier, états désactivés et ouverture/fermeture de dialogue. Vérifier contrastes sur fonds réels et absence de débordement. Ne pas déployer sur main avant tests verts et accord utilisateur.
+
+## 18.0A.1 — HUD supérieur
+Portrait 40–56 px selon largeur, cadre et radar inchangés en dimensions, identité et ligne tactique conservées. Nouveau logo validé par le joueur, intégration binaire distincte à confirmer. Planche pixel art HD à produire. Validation navigateur requise.

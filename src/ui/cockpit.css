@@ -228,3 +228,17 @@
 .ship-qualification progress{width:100%;height:6px;accent-color:#83c9a0;margin:0}
 .ship-qualification[data-status=complete] strong{color:#83c9a0}
 .ship-qualification[data-status=pending] strong{color:#eac383}
+
+/* 18.0A.1 — portrait agrandi, empreinte du HUD inchangée. */
+#location{--portrait-size:clamp(44px,14cqw,56px);grid-template-columns:var(--portrait-size) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 16px 16px;gap:1px 6px;padding:4px 6px;background:linear-gradient(125deg,#142c40ed,#091724d9);border-color:#64869a}
+#location .pilot-emblem{width:var(--portrait-size);height:var(--portrait-size);max-height:100%;aspect-ratio:1;align-self:center;justify-self:center;box-sizing:border-box;border:1px solid #78a5ba;box-shadow:inset 0 0 0 2px #091724,0 0 0 1px #34566c;overflow:visible}
+#location .pilot-emblem #pilot-avatar{width:calc(100% - 6px);height:calc(100% - 6px);max-width:100%;max-height:100%;object-fit:contain;border-radius:50%}
+#location #pilot-dot{right:0;bottom:0}
+#location .location-copy{display:grid;align-content:center;gap:2px}
+#location .location-copy strong{font-size:clamp(10px,3.05cqw,15px);line-height:1.13}
+#location .location-copy small{margin-top:0;font-size:clamp(9px,2.55cqw,11px);line-height:1.15}
+#location #pilot-identity{padding-top:1px;gap:5px}
+#location #pilot-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#location #pilot-state{white-space:nowrap;font-size:9px}
+#location #tactical-line{min-height:0;padding-top:1px}
+@container(max-width:310px){#location{--portrait-size:40px;gap:1px 4px;padding-inline:4px}#location .location-copy strong{font-size:10px}#location .location-copy small{font-size:9px}}
