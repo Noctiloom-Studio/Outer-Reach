@@ -180,3 +180,9 @@
  #station-body .ship-tree-node{min-height:62px}
  #station-body .material-tile img{width:20px;height:20px}
 }
+
+/* 18.2B — fenêtres mates : cadre métallique sans reflet sur le contenu. */
+#panel,#station-panel{border-image-slice:28;border-image-repeat:stretch;background:#0b1825;box-shadow:none}
+#panel .oro-button,#station-panel .oro-button{border-image-slice:28;background:#132638;box-shadow:none}
+#panel .cargo-stack,#station-panel .cargo-stack,#panel .ship-tree-node,#station-panel .ship-tree-node{background:#102333;box-shadow:none}
+#panel .cargo-stack[aria-pressed=true],#station-panel .cargo-stack[aria-pressed=true],#panel .ship-tree-node[aria-pressed=true],#station-panel .ship-tree-node[aria-pressed=true]{background:#1a3b4e;outline:1px solid #84ddf0;outline-offset:-2px}
