@@ -1,0 +1,17 @@
+# Chantier 18.0A — Charte et kit UI, candidat 1
+11/12/2026 — proposition à validation visuelle, pas encore intégrée au jeu.
+ 
+## Références et périmètre
+Conserver assets/ui/kit.css et les assets validés. La planche autonome docs/ui-kit/index.html charge uniquement assets/ui/kit-v2.css. Elle ne modifie ni sauvegarde, ni moteur, ni cockpit en production. Les données affichées sont fictives. Les pictogrammes sont ceux déjà présents ; l'atlas original relève de 18.0B.
+
+## Règles proposées
+- Palette dérivée du kit existant : vide #090f1d, surface #102438, relief #173448, contour #54758c, cyan #60e1ff, sélection ambre #ffca5c, texte #edf6ff, secondaire #9db5c8. Vert de cycle #83c9a0, critique #ff8790, énergie #9b65ff. Ne pas modifier les couleurs ORION ou constructeurs.
+- Espacement 4/8/12/16 px, rayon 5 px, police système, chiffres tabulaires. Cible tactile 44 px lorsque la place le permet ; exceptions cockpit compact à tester explicitement.
+- Surfaces sobres, contours fins, pas de lueur permanente, icônes pixelisées existantes. Cyan pour action principale, ambre pour sélection, rouge pour danger. Un libellé et/ou symbole accompagne chaque état.
+- États : standard, survol, pression, focus visible, sélection, indisponible et verrouillé. Un verrou ne signifie jamais une nouvelle restriction de gameplay.
+- Fenêtres : titre, fermeture accessible, contenu local défilable si nécessaire ; pas de défilement global du jeu. Planche de documentation défilable par exception.
+- Barres proportionnelles avec valeurs réelles lors de l'intégration ; cycle de démonstration statique, aucune simulation du moteur.
+- Comms : exemples visuels seulement, aucun service réseau.
+
+## Réception
+Valider visuellement la planche, puis migrer par écran sans toucher aux dimensions du HUD ni aux mécaniques. Tester les neuf résolutions habituelles, focus clavier, états désactivés et ouverture/fermeture de dialogue. Vérifier contrastes sur fonds réels et absence de débordement. Ne pas déployer sur main avant tests verts et accord utilisateur.
