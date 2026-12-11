@@ -8,3 +8,6 @@ Références visuelles approuvées dans la conversation ; fichiers originaux non
 
 ## 19.0C — cockpit candidat
 Nouveaux SVG techniques radar, stick et cadran, avec les mêmes emplacements et interactions qu'auparavant. Télémétrie visible de vitesse et mode réel. Conservation des 36 segments, diagnostic et commandes. Cette première intégration ne constitue pas encore une reproduction au pixel près : contrôle visuel et archivage des références restent nécessaires.
+
+## 19.0D-E — cartes candidates
+Console locale et atlas : fenêtres sombres, contrôles fins, grille et anneaux autour de la position réelle, destination ambre, routes du réseau réel. Découverte, filtres, zoom, pilotage automatique et choix de destination conservés. Les anneaux sont des repères graphiques, pas une mesure de portée. Pas de nouvelle topologie. Validation visuelle nécessaire.

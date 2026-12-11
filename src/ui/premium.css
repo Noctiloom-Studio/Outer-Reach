@@ -32,3 +32,24 @@
 #game:has(#launch:not([hidden])) #premium-flight{visibility:hidden}
 #vital-diagnostic{border:1px solid var(--premium-line);border-radius:2px;background:#0b1821;box-shadow:none}
 @media(max-height:500px){#premium-flight{padding:2px 5px;bottom:calc(var(--instrument-bottom) + var(--instrument-size) + 4px)}}
+
+/* 19.0D-E — console de navigation locale et atlas. */
+#panel[data-view=map][open]{border:3px solid transparent;border-image:url(../../assets/ui/premium/frame.svg) 16 fill stretch;border-image-width:7px;background:#07111b;padding:7px}
+#panel[data-view=map]>header{border-bottom:1px solid #405b69;padding-bottom:5px}
+#panel-body.navigation-map{gap:5px}
+#panel-body.navigation-map .oro-button{border:1px solid #405b69;border-image:none;border-radius:2px;background:#0b1821;color:#e1e9ed;box-shadow:none;font-weight:500}
+#panel-body.navigation-map .oro-button[aria-pressed=true]{border-color:#64cddd;color:#64cddd;background:#102732}
+#panel-body.navigation-map .oro-button--primary{border-color:#aa824b;color:#e2ad62;background:#211d19}
+#panel-body.navigation-map .map-heading{padding:5px 6px;border-left:2px solid #64cddd;background:#0b1821}
+#panel-body.navigation-map :is(.map-tools,.atlas-tools) select{border:1px solid #405b69;border-radius:2px;background:#0b1821;color:#e1e9ed}
+#panel-body.navigation-map :is(.map-field,.atlas-frame){border:1px solid #405b69;border-radius:2px;background:radial-gradient(ellipse at 42% 42%,#112633,#050c13 82%)}
+#panel-body.navigation-map .map-stage{background:radial-gradient(ellipse at 50% 45%,#10222e,#07111b);border:1px solid #294452}
+#panel-body.navigation-map .map-pin[aria-pressed=true]{background:#10232d;border-color:#e2ad62;box-shadow:none}
+#panel-body.navigation-map .map-pilot{background:#e1e9ed;box-shadow:0 0 5px #64cddd}
+#panel-body.navigation-map .map-destination{border:1px solid #405b69;border-left:2px solid #e2ad62;border-radius:2px;background:#0b1821;padding:5px}
+#panel-body.navigation-map .map-destination small{color:#a0b6c3}
+#panel-body.navigation-map .atlas-node{border-radius:2px;background:#0b1821;box-shadow:none}
+#panel-body.navigation-map .atlas-node[aria-pressed=true]{background:#172a34;border-color:#e2ad62;box-shadow:none}
+#panel-body.navigation-map .atlas-system{letter-spacing:.04em;font-weight:500}
+#panel-body.navigation-map .atlas-route-copy{color:#e2ad62}
+@media(max-height:500px){#panel-body.navigation-map{gap:2px}#panel-body.navigation-map :is(.map-heading,.map-destination){padding:2px 4px}}
