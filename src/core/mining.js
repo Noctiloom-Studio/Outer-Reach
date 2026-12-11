@@ -1,3 +1,4 @@
+import {recordQualification} from "./qualifications.js";
 import {canPayEnergy} from "./energy.js";
 import {beginCycle,advanceCycle,resetCycle} from "./module-cycle.js";
 import {shipStats} from "../world/ship-config.js";
@@ -38,7 +39,7 @@ export function stepMining(world,dt,input={x:0,y:0}){
  if(!advanceCycle(m,MINING_MODULE,dt))return;
  const d=r.target,cargo=world.player.cargo,amount=Math.min(shipStats(world.player).miningYield,d.remaining,cargoFit(cargo,d.type));
  if(amount<=0){stopMining(world,cargoBlock(cargo,d.type)||"space");return;}
- cargo.items[d.type]+=amount;d.remaining-=amount;notify(world,"collected",amount,d.type);
+ cargo.items[d.type]+=amount;d.remaining-=amount;recordQualification(world.player,"extracted",amount);notify(world,"collected",amount,d.type);
  const end=d.remaining===0?"depleted":cargoBlock(cargo,d.type)||(!canPayEnergy(world.player,MINING_MODULE.cost)?"energy":null);if(end){m.event.end=end;m.targetId=null;}
 }
 export function miningMessage(reason){return ({energy:"Noyau insuffisant · extraction arrêtée",docked:"Quittez la station pour miner",scan:"Scannez un gisement",distance:"Approchez à 95 u",speed:"Ralentissez pour miner",full:"Soute pleine",space:"Volume libre insuffisant pour cette ressource",movement:"Extraction interrompue : déplacement",stopped:"Extraction arrêtée",started:"Extraction en cours"})[reason]||"Extraction interrompue";}

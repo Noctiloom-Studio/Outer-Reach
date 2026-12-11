@@ -1,3 +1,4 @@
+import {recordQualification} from "./qualifications.js";
 import {isScientificSite,scienceSiteType} from "../world/science-sites.js";
 import {fleetArt} from "../world/fleet-art.js";
 import {getSector} from "../world/sectors.js";
@@ -23,7 +24,7 @@ export function investigation(world){
 export function investigate(world){
  const r=investigation(world);if(!r.ok)return r;
  const p=world.player,qty=(p.cargo.items[r.type]??0)+r.amount;if(!Number.isSafeInteger(qty))return {...r,ok:false,reason:"overflow"};
- stopMining(world);p.vx=p.vy=0;p.cargo.items[r.type]=qty;r.target.explored=true;
+ stopMining(world);p.vx=p.vy=0;p.cargo.items[r.type]=qty;r.target.explored=true;recordQualification(p,"investigations",1);
  return {...r,reason:"investigated"};
 }
 export function investigationMessage(r){

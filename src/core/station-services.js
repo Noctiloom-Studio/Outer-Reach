@@ -1,6 +1,7 @@
+import {recordQualification} from "./qualifications.js";
 import {stationSupports} from "../world/sector-layout.js";
 import {cargoUsed,stopMining} from "./mining.js";
-import {CARGO_TYPES,getCargoType} from "../world/resources.js";
+import {CARGO_TYPES,getCargoType,volumeUnits} from "../world/resources.js";
 export const DOCK_MARGIN=65,DOCK_MAX_SPEED=30,UNDOCK_MARGIN=85;
 export const RESOURCE_PRICES=Object.freeze(Object.fromEntries(CARGO_TYPES.map(t=>[t.id,t.price])));
 export function createStationState(){return {stationId:null};}
@@ -34,7 +35,7 @@ export function sellResource(world,id,amount){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};if(!stationSupports(dockedStation(world),"market"))return {ok:false,reason:"service"};
  const quote=saleQuote(world,id,amount);if(!quote)return {ok:false,reason:"quantity"};
  const balance=world.player.credits+quote.value;if(!Number.isSafeInteger(balance))return {ok:false,reason:"overflow"};
- world.player.cargo.items[id]-=amount;world.player.credits=balance;return {ok:true,...quote};
+ world.player.cargo.items[id]-=amount;world.player.credits=balance;recordQualification(world.player,"soldVolume",amount*volumeUnits(getCargoType(id)));return {ok:true,...quote};
 }
 export function sellAll(world){
  if(!dockedStation(world))return {ok:false,reason:"not-docked"};if(!stationSupports(dockedStation(world),"market"))return {ok:false,reason:"service"};
@@ -44,6 +45,6 @@ export function sellAll(world){
  const value=quotes.reduce((sum,q)=>sum+q.value,0),amount=quotes.reduce((sum,q)=>sum+q.amount,0),balance=world.player.credits+value;
  if(!Number.isSafeInteger(value)||!Number.isSafeInteger(amount)||!Number.isSafeInteger(balance))return {ok:false,reason:"overflow"};
  for(const q of quotes)cargo.items[q.id]-=q.amount;
- world.player.credits=balance;return {ok:true,amount,value};
+ world.player.credits=balance;recordQualification(world.player,"soldVolume",quotes.reduce((sum,q)=>sum+q.amount*volumeUnits(getCargoType(q.id)),0));return {ok:true,amount,value};
 }
 export function stationMessage(reason){return ({scan:"Scannez les contacts avant d’amarrer",distance:"Approchez d’une station",speed:"Ralentissez pour amarrer",docked:"Déjà amarré","not-docked":"Amarrage nécessaire",empty:"Soute vide",quantity:"Quantité indisponible",overflow:"Solde maximal atteint",service:"Ce service est réservé aux hubs commerciaux"})[reason]||"Service indisponible";}

@@ -455,3 +455,17 @@ test("17.7A : quatre branches, seize profils, conditions réelles et distinction
  p.fleetTest=true;p.shipVisualId="vanth-oblivion";assert.equal(shipTreeModel(w).flatMap(b=>b.ships).find(s=>s.active).art.label,"Vega");
  p.hangar.ownedShips.push("prospector");const bore=shipTreeModel(w).flatMap(b=>b.ships).find(s=>s.id==="prospector");assert.equal(bore.owned,true);assert.equal(bore.active,false);assert.equal(bore.base.capacity,600);assert.equal(bore.switch.reason,"not-docked");
 });
+
+import {shipSwitchReadiness} from "../src/core/hangar.js";
+import {qualificationFor,recordQualification,createQualifications} from "../src/core/qualifications.js";
+test("17.7B : certifications consultatives, progression uniquement après actions réussies",()=>{
+ const w=createWorld(),p=w.player;assert.deepEqual(p.qualifications,createQualifications());assert.equal(qualificationFor(p,"pathfinder").completed,true);assert.equal(qualificationFor(p,"vanth-oblivion").target,null);assert.equal(qualificationFor(p,"astrion-kepler").target,3);
+ const d=w.rocks[0];Object.assign(p,{x:d.x,y:d.y});assert.equal(engageMining(w).ok,false);assert.equal(p.qualifications.extracted,0);scanContacts(w);assert.ok(engageMining(w).ok);for(let i=0;i<60;i++)stepMining(w,1/60);assert.equal(p.qualifications.extracted,0);stopMining(w);
+ assert.ok(engageMining(w).ok);for(let i=0;i<120;i++)stepMining(w,1/60);assert.equal(p.qualifications.extracted,3);stopMining(w);
+ const site=w.structures.find(s=>s.siteKind==="wreck");Object.assign(p,{x:site.x,y:site.y,vx:0,vy:0});scanContacts(w);assert.ok(investigate(w).ok);assert.equal(p.qualifications.investigations,1);assert.equal(investigate(w).ok,false);assert.equal(p.qualifications.investigations,1);
+ const station=w.stations[0];Object.assign(p,{x:station.x,y:station.y});scanContacts(w);assert.ok(dock(w).ok);assert.equal(sellResource(w,"ferrite",99).ok,false);assert.equal(p.qualifications.soldVolume,0);assert.ok(sellResource(w,"ferrite",1).ok);assert.equal(p.qualifications.soldVolume,10);const remaining=cargoUsed(p.cargo);assert.ok(sellAll(w).ok);assert.equal(p.qualifications.soldVolume,10+remaining);
+ assert.equal(qualificationFor(p,"karvex-stratum").target,50);assert.equal(recordQualification(p,"extracted",47),true);assert.equal(qualificationFor(p,"karvex-stratum").completed,true);
+ p.fleetTest=true;assert.equal(recordQualification(p,"extracted",1),false);p.fleetTest=false;
+ p.hangar.ownedShips.push("karvex-titanis");assert.equal(qualificationFor(p,"karvex-titanis").completed,false);assert.ok(shipSwitchReadiness(w,"karvex-titanis").ok);
+ const saved=snapshot(w);assert.deepEqual(restoreSnapshot(saved).player.qualifications,p.qualifications);delete saved.player.qualifications;assert.deepEqual(restoreSnapshot(saved).player.qualifications,createQualifications());saved.player.qualifications={investigations:-1,extracted:0,soldVolume:0};assert.throws(()=>restoreSnapshot(saved));
+});
