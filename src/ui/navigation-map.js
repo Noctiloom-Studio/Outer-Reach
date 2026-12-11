@@ -63,7 +63,7 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   const detail=node("div",undefined,"map-destination");detail.append(node("strong",q?q.label:"Aucune destination"),node("small",q?q.distance.toLocaleString("fr-FR")+" u"+(q.security?" · "+q.security:""):points.length?"—":"Scannez les infrastructures à proximité"));body.append(detail);
   const actions=node("div",undefined,"map-actions");
   const manual=button("Repère",()=>q&&onManual(q));manual.disabled=!q;
-  const auto=button("Auto · 60 %",()=>q&&onAuto(q),"oro-button oro-button--primary");auto.disabled=!q;if(q)auto.dataset.autopilot=q.id;
+  const auto=button("Auto · 60 %",()=>q&&onAuto(q),"oro-button oro-button--primary");auto.disabled=!q;if(q)auto.dataset.autopilot=q.id;const autoIcon=document.createElement("img");autoIcon.className="service-icon";autoIcon.alt="";autoIcon.src=new URL("../../assets/ui/icons/hd-v2/actions/autopilot.png",import.meta.url).href;auto.prepend(autoIcon);
   const clear=button("×",()=>{onClear();selected=null;draw();});clear.setAttribute("aria-label","Effacer le repère");clear.title="Effacer le repère";actions.append(manual,auto,clear);body.append(actions);
  }
  draw();

@@ -188,11 +188,18 @@
 #module-rack .module-socket[data-state=empty] img{opacity:.42;filter:grayscale(.65)}
 #station-body [data-module-tile] img{width:80%;max-width:44px;max-height:44px}
 /* Actions de pilotage distinctes du menu, pictogrammes HD cohérents avec les équipements. */
-#actions [data-action=scan] .action-shape img{content:url(../../assets/ui/icons/equipment/scanner.png)}
-#actions [data-action=mine] .action-shape img{content:url(../../assets/ui/icons/equipment/extractor.png)}
 
 /* 18.2E — pictogrammes autonomes, sans second cadre dans les boutons. */
 #nav .oro-tab .oro-icon{width:29px;height:29px;object-fit:contain;image-rendering:pixelated}
 #actions .context-action .action-shape img{image-rendering:pixelated}
 #actions #autopilot-stop .action-shape{background:none;border:0}
 @container(max-width:310px){#nav .oro-tab .oro-icon{width:25px;height:25px}}
+
+/* 18.2G — illustrations HD sans cadre imbriqué. */
+#nav .oro-tab .oro-icon{width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
+#nav .oro-tab{gap:0;line-height:1}
+#actions .context-action .action-shape,#actions .context-action:is([data-action=scan],[data-action=mine]) .action-shape{width:70%;height:70%}
+#station-tabs .oro-button,#station-undock,#station-body [data-industry-kind],#panel-body [data-autopilot]{display:flex;align-items:center;justify-content:center;gap:3px}
+#station-tabs .oro-button[hidden]{display:none}
+.service-icon{width:25px;height:25px;object-fit:contain;image-rendering:pixelated;flex:none}
+@container(max-width:310px){#nav .oro-tab .oro-icon{width:29px;height:29px}.service-icon{width:20px;height:20px}}
