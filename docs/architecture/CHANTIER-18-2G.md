@@ -1,0 +1,3 @@
+# 18.2G — Pack de navigation HD
+
+33 PNG RGBA 128×128 extraits des quatre planches validées, centrés sur canevas transparent avec marge. Répartition : navigation 5, actions 10, stations 8, social 10. Les anciens SVG et PNG restent disponibles. Ce commit importe uniquement les illustrations ; le raccordement des interfaces et le renommage visible Comms → Social seront traités séparément. Les futures fonctionnalités ne sont pas activées par cet import.
