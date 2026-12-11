@@ -146,3 +146,37 @@
 #station-panel[data-service=modules] .market-grid{margin-bottom:5px}
 #station-panel[data-service=hangar] .cargo-item-detail>.fleet-actions{display:flex;flex-wrap:wrap;gap:4px}
 #station-panel[data-service=hangar] .fleet-actions .oro-button,#station-panel[data-service=modules] .cargo-item-detail>.oro-button{min-height:40px}
+
+/* 18.1E — espacement commun et panneaux compacts, sans scroll global. */
+#station-panel[open]{gap:3px;padding:5px}
+#station-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:2px 0}
+#station-tabs .oro-button{min-width:0;min-height:36px;padding:2px}
+#station-tabs [hidden]{display:none}
+#station-summary,#station-feedback{margin:2px 0;line-height:1.2}
+#station-feedback:empty{min-height:0;margin:0}
+#station-undock{min-height:40px;margin-top:2px}
+#station-body{min-width:0;scrollbar-width:thin}
+#station-body .compact-station-section{gap:3px;margin-bottom:4px}
+#station-body .hangar-heading{margin:3px 0;font-size:12px}
+#station-body .cargo-item-detail{gap:3px;padding:5px}
+#station-body .material-grid{gap:3px}
+#station-body .material-tile{min-width:40px;padding:2px}
+#station-body .market-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:1px}
+#station-body .market-grid .cargo-stack{max-width:54px}
+#station-body .market-filters{gap:3px}
+#station-body .market-filters .oro-button{min-height:34px}
+#station-body .fleet-filter{gap:3px;margin:2px 0}
+#station-body .fleet-filter .oro-button{min-width:0;min-height:34px;padding:2px;font-size:10px;overflow-wrap:anywhere;white-space:normal}
+#station-body .ship-tree-track{gap:4px}
+#station-body .ship-tree-node{min-height:74px;padding:2px}
+#panel-body.ship-tree-panel{gap:4px;padding-top:2px}
+#panel-body.ship-tree-panel .ship-tree-detail{gap:4px}
+@media(max-height:500px){
+ #station-panel[open]{padding:4px;gap:2px}
+ #station-panel #station-tabs .oro-button{min-height:30px;font-size:10px}
+ #station-panel #station-undock{min-height:34px}
+ #station-body .market-filters .oro-button,#station-body .fleet-filter .oro-button{min-height:30px}
+ #station-body .market-grid .cargo-stack{max-width:42px}
+ #station-body .ship-tree-node{min-height:62px}
+ #station-body .material-tile img{width:20px;height:20px}
+}

@@ -20,3 +20,6 @@ Recettes sélectionnables par tuiles, composants requis et stock local, producti
 
 ## 18.1D — hangar et équipements
 Sélecteur constructeur et quatre coques par branche, fiche unique, matériaux en tuiles, fabrication et activation selon les règles existantes. Modules sélectionnables via leurs icônes, détails et actions contextuelles. Sélection conservée après opération. Catalogue complet d'essai graphique hors station inchangé.
+
+## 18.1E — optimisation des espacements
+En-têtes et marges des services rapprochés, feedback vide sans hauteur réservée, grille fixe à six colonnes pour les catégories de ressources, tuiles limitées en hauteur courte, hangar et matériaux compactés. Conservation des actions et du scroll interne de secours ; aucun scroll global ajouté.
