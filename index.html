@@ -8,9 +8,9 @@
  </header>
 <div id="status" role="status"></div><div id="mining-hint" aria-label="État du minage"></div><div id="navigation-guide" hidden aria-live="off"></div>
  <div id="actions" aria-label="Commandes contextuelles">
- <button id="autopilot-stop" class="context-action" type="button" hidden aria-label="Arrêter le pilotage automatique" title="Arrêter le pilotage automatique"><span class="action-shape auto-stop-shape" aria-hidden="true">■</span><span>Stop Auto</span></button>
- <button class="context-action" data-action="dock" hidden type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/dock.svg" alt=""></span><span>Amarrer</span></button>
- <button class="context-action" data-action="jump" type="button" hidden disabled title="Approchez-vous de la porte"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/gate.svg" alt=""></span><span>Sauter</span></button>
+ <button id="autopilot-stop" class="context-action" type="button" hidden aria-label="Arrêter le pilotage automatique" title="Arrêter le pilotage automatique"><span class="action-shape auto-stop-shape" aria-hidden="true"><img class="oro-icon" src="assets/ui/icons/navigation/stop.svg" alt=""></span><span>Stop Auto</span></button>
+ <button class="context-action" data-action="dock" hidden type="button" aria-disabled="true" title="Approchez d’une station et ralentissez (C)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/navigation/dock.svg" alt=""></span><span>Amarrer</span></button>
+ <button class="context-action" data-action="jump" type="button" hidden disabled title="Approchez-vous de la porte"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/navigation/jump.svg" alt=""></span><span>Sauter</span></button>
  <button class="context-action" data-action="scan" type="button" title="Scanner les contacts à 400 u (R)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/scan.svg" alt=""></span><span>Scanner</span></button>
  <button class="context-action" data-action="mine" type="button" hidden aria-pressed="false" data-ready="false" aria-describedby="mining-hint" title="Approcher un gisement puis miner (F)"><span class="action-shape"><img class="oro-icon" src="assets/ui/icons/mine.png" alt=""></span><span id="mining-label">Miner</span></button>
  </div>
@@ -22,11 +22,11 @@
  <div class="vital" data-vital="cargo" style="--fill:var(--oro-active)"><img class="oro-icon" src="assets/ui/hd/action-cargo.png" alt=""><div class="vital-track"><div class="vital-label"><span>Fret · m³</span><output>0/3</output></div><progress aria-label="Fret (volume en mètres cubes)" max="3" value="0"></progress></div></div>
  </div></div><section id="cockpit" aria-label="Cockpit du vaisseau"><div id="module-rack" aria-label="Modules installés"></div><div class="flight-info" hidden><span id="speed">0 u/s</span><span id="autopilot-state" hidden>AUTO</span><progress id="mining-progress" max="1" value="0" aria-label="Progression de l’extraction" hidden></progress></div></section>
 <nav class="oro-nav" id="nav" aria-label="Navigation principale">
-<button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/map.svg" alt=""><span>Carte</span></button>
-<button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/ship.svg" alt=""><span>Vaisseau</span></button>
-<button class="oro-tab" type="button" data-window="inventory" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/inventory.png" alt=""><span>Inventaire</span></button>
-<button class="oro-tab" type="button" data-window="missions" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/missions.svg" alt=""><span>Journal</span></button>
-<button class="oro-tab" type="button" data-window="comms" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/comms.png" alt=""><span>Comms</span></button>
+<button class="oro-tab" type="button" data-window="map" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/navigation/map.svg" alt=""><span>Carte</span></button>
+<button class="oro-tab" type="button" data-window="ship" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/navigation/ship.svg" alt=""><span>Vaisseau</span></button>
+<button class="oro-tab" type="button" data-window="inventory" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/navigation/inventory.svg" alt=""><span>Inventaire</span></button>
+<button class="oro-tab" type="button" data-window="missions" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/navigation/journal.svg" alt=""><span>Journal</span></button>
+<button class="oro-tab" type="button" data-window="comms" aria-pressed="false"><img class="oro-icon" src="assets/ui/icons/navigation/comms.svg" alt=""><span>Comms</span></button>
 </nav>
 <dialog id="panel" class="oro-window" aria-labelledby="panel-title"><header><h2 id="panel-title" class="oro-heading"></h2><button id="panel-close" class="oro-button" type="button" aria-label="Fermer">×</button></header><div id="panel-body"></div><small id="save-indicator" role="status"></small><small id="cloud-indicator" role="status"></small><small id="pilot-detail">Mode invité · sauvegarde locale</small><button id="account-home" class="oro-button" type="button">Sauvegarder et revenir à l’accueil</button></dialog>
 <dialog id="station-panel" class="oro-window" aria-labelledby="station-title">

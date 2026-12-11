@@ -11,11 +11,6 @@
 #nav .oro-tab{border-image:url(../../assets/ui/hd/button-standard.png) 26 fill stretch;border-image-width:4px;color:var(--oro-text)}
 #nav .oro-tab[aria-pressed=true]{border-image-source:url(../../assets/ui/hd/button-selected.png);color:var(--oro-active)}
 #nav .oro-tab .oro-icon{width:27px;height:27px;object-fit:contain}
-#nav .oro-tab[data-window=map] img{content:url(../../assets/ui/hd/nav-map.png)}
-#nav .oro-tab[data-window=ship] img{content:url(../../assets/ui/hd/nav-ship.png)}
-#nav .oro-tab[data-window=inventory] img{content:url(../../assets/ui/hd/nav-inventory.png)}
-#nav .oro-tab[data-window=missions] img{content:url(../../assets/ui/hd/nav-journal.png)}
-#nav .oro-tab[data-window=comms] img{content:url(../../assets/ui/hd/nav-comms.png)}
 #actions .context-action[data-action=scan] .action-shape{background:url(../../assets/ui/hd/action-scan.png) center/contain no-repeat;border-color:transparent}
 #actions .context-action[data-action=mine] .action-shape{background:url(../../assets/ui/hd/action-mine.png) center/contain no-repeat;border-color:transparent}
 #actions .context-action:is([data-action=scan],[data-action=mine]) .action-shape img{opacity:0}
@@ -195,3 +190,9 @@
 /* Actions de pilotage distinctes du menu, pictogrammes HD cohérents avec les équipements. */
 #actions [data-action=scan] .action-shape img{content:url(../../assets/ui/icons/equipment/scanner.png)}
 #actions [data-action=mine] .action-shape img{content:url(../../assets/ui/icons/equipment/extractor.png)}
+
+/* 18.2E — pictogrammes autonomes, sans second cadre dans les boutons. */
+#nav .oro-tab .oro-icon{width:29px;height:29px;object-fit:contain;image-rendering:pixelated}
+#actions .context-action .action-shape img{image-rendering:pixelated}
+#actions #autopilot-stop .action-shape{background:none;border:0}
+@container(max-width:310px){#nav .oro-tab .oro-icon{width:25px;height:25px}}
