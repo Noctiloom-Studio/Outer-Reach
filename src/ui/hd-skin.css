@@ -203,3 +203,14 @@
 #station-tabs .oro-button[hidden]{display:none}
 .service-icon{width:25px;height:25px;object-fit:contain;image-rendering:pixelated;flex:none}
 @container(max-width:310px){#nav .oro-tab .oro-icon{width:29px;height:29px}.service-icon{width:20px;height:20px}}
+
+/* 18.2G.2 — barre de navigation épurée, option A validée. */
+#game{--nav-height:54px;--instrument-bottom:calc(var(--nav-height) + var(--module-size) + 10px + max(4px,env(safe-area-inset-bottom)))}
+#nav{box-sizing:border-box;left:3px;right:3px;height:var(--nav-height);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch;gap:0;padding:2px 0;background:#0c202e;border:0;border-radius:5px;box-shadow:inset 0 1px #426174}
+#nav .oro-tab,#nav .oro-tab[aria-pressed=true]{box-sizing:border-box;display:grid;grid-template-rows:32px 12px;align-content:center;justify-items:center;align-items:center;width:100%;height:100%;min-width:0;min-height:0;padding:1px 0;gap:1px;border:0;border-image:none;border-radius:4px;background:transparent;box-shadow:none;filter:none;color:var(--oro-text);font-size:clamp(9px,2.4cqw,11px);line-height:12px;overflow:visible}
+#nav .oro-tab .oro-icon{display:block;width:32px;height:32px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+#nav .oro-tab span{display:block;max-width:100%;line-height:12px;white-space:nowrap;overflow:visible;text-overflow:clip}
+#nav .oro-tab[aria-pressed=true]{background:#173849;color:#89e1f3;box-shadow:inset 0 -2px #65cbdf}
+#nav .oro-tab:focus-visible{outline:2px solid #84ddf0;outline-offset:-2px}
+#cockpit{bottom:calc(var(--nav-height) + 3px + max(4px,env(safe-area-inset-bottom)))}
+@container(max-width:310px){#nav .oro-tab{font-size:9px}}
