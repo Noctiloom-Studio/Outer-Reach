@@ -11,3 +11,6 @@ Nouveaux SVG techniques radar, stick et cadran, avec les mêmes emplacements et 
 
 ## 19.0D-E — cartes candidates
 Console locale et atlas : fenêtres sombres, contrôles fins, grille et anneaux autour de la position réelle, destination ambre, routes du réseau réel. Découverte, filtres, zoom, pilotage automatique et choix de destination conservés. Les anneaux sont des repères graphiques, pas une mesure de portée. Pas de nouvelle topologie. Validation visuelle nécessaire.
+
+## 19.0F-H — consoles de gestion candidates
+Vaisseaux : aperçu sur grille technique, caractéristiques et équipements réels illustrés. Inventaire : capacité réelle, taux d'occupation et inspecteur, conservation des 25 ressources. Station : cadre et services homogènes, actions principales ambre. Les fonctions de commerce, stockage, recherche et industrie existantes restent inchangées. Aucun nouvel emplacement d'équipement fictif. Validation graphique encore requise.

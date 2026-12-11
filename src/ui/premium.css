@@ -53,3 +53,35 @@
 #panel-body.navigation-map .atlas-system{letter-spacing:.04em;font-weight:500}
 #panel-body.navigation-map .atlas-route-copy{color:#e2ad62}
 @media(max-height:500px){#panel-body.navigation-map{gap:2px}#panel-body.navigation-map :is(.map-heading,.map-destination){padding:2px 4px}}
+
+/* 19.0F-H — consoles de gestion Premium. */
+#panel:is([data-view=ship],[data-view=inventory])[open],#station-panel[open]{border-image:url(../../assets/ui/premium/frame.svg) 16 stretch;border-image-width:7px;background:#08131c;box-shadow:none}
+#panel:is([data-view=ship],[data-view=inventory])>header,#station-panel>header{border-bottom:1px solid #405b69;padding-bottom:4px}
+#panel:is([data-view=ship],[data-view=inventory]) .oro-button,#station-panel .oro-button{border:1px solid #405b69;border-image:none;border-radius:2px;background:#0b1821;color:#e1e9ed;font-weight:500;box-shadow:none}
+#panel:is([data-view=ship],[data-view=inventory]) .oro-button[aria-pressed=true],#station-panel .oro-button[aria-pressed=true]{border-color:#64cddd;color:#64cddd;background:#102732}
+#panel:is([data-view=ship],[data-view=inventory]) :is(.cargo-stack,.ship-tree-node),#station-panel :is(.cargo-stack,.ship-tree-node){border-radius:2px;background:#0b1821;box-shadow:none}
+#panel:is([data-view=ship],[data-view=inventory]) :is(.cargo-stack,.ship-tree-node)[aria-pressed=true],#station-panel :is(.cargo-stack,.ship-tree-node)[aria-pressed=true]{background:#152630;outline:1px solid #e2ad62;outline-offset:-2px}
+#panel .ship-current{display:grid;grid-template-columns: minmax(0,1fr);gap:5px;padding:5px;background:#08131c;border:1px solid #405b69}
+#panel .premium-ship-preview{position:relative;display:grid;place-items:center;min-height:84px;max-height:144px;aspect-ratio:3/1;overflow:hidden;background:radial-gradient(circle,#1c3c4b 0,transparent 65%),repeating-linear-gradient(0deg,transparent 0 19px,#35546355 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,#35546355 19px 20px),#07111b;border:1px solid #294452}
+#panel .premium-ship-preview::before{content:"";position:absolute;inset:10% 27%;border:1px dashed #527681;border-radius:50%;pointer-events:none}
+#panel .premium-ship-preview img{position:relative;width:100%;height:100%;max-height:136px;object-fit:contain;image-rendering:pixelated}
+#panel .ship-current>div:last-child{padding:3px;border-left:2px solid #64cddd}
+#panel :is(.ship-tree-states,.ship-tree-stats)>div,#panel :is(.ship-tree-requirements,.ship-tree-comparison,.ship-loadout){background:#0b1821;border:1px solid #405b69;border-radius:2px}
+#panel .ship-tree-stats strong{color:#8ed6e0;font-variant-numeric:tabular-nums}
+#panel .ship-loadout{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#panel .premium-loadout-item{display:grid;justify-items:center;align-content:start;gap:3px;padding:3px;border:1px solid #405b69;min-width:0;text-align:center}
+#panel .premium-loadout-item img{width:32px;height:32px;object-fit:contain}
+#panel .premium-loadout-item span{display:grid;gap:2px;max-width:100%;overflow-wrap:anywhere}
+#panel .premium-loadout-item small{font-size:9px;color:#a6c1d0}
+#panel .premium-loadout-item strong{font-size:10px;font-weight:500;color:#e1e9ed}
+#panel .cargo-capacity,#panel .cargo-item-detail,#station-panel .cargo-item-detail{border-radius:2px;background:#0b1821;border-color:#405b69;border-left:2px solid #64cddd}
+#panel .cargo-capacity progress{accent-color:#e2ad62;border-radius:0;height:5px}
+#panel .premium-utilization{font-size:9px;color:#e2ad62;text-align:right;font-variant-numeric:tabular-nums}
+#panel .cargo-quantity,#station-panel .cargo-quantity{border-radius:1px;background:#050c13ed}
+#station-title{font-weight:500;letter-spacing:.025em}
+#station-summary{padding:4px 5px;background:#0b1821;border-left:2px solid #e2ad62;color:#e2ad62}
+#station-panel #station-tabs .oro-button{border-radius:2px;box-shadow:none}
+#station-panel #station-undock{border-color:#b38a51;color:#e2ad62;background:#211d19}
+#station-body .material-tile{background:#0b1821;border-color:#405b69;border-radius:2px}
+#station-panel #station-feedback{color:#64cddd}
+@media(max-height:500px){#panel .premium-ship-preview{min-height:58px;max-height:84px}#panel .premium-ship-preview img{max-height:80px}}
