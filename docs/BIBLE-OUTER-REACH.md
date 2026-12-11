@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.18 — 11/12/2026.
+Noctiloom Studio — édition 1.19 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -191,6 +191,9 @@ La carte régionale devient un atlas schématique interactif : quatre secteurs, 
  
 ### 8.13. Inventaire graphique du fret — chantier 17.8A
 L'inventaire affiche uniquement les piles non vides de marchandises effectivement à bord, sans catégories, hangar, crédits ni stock de station. Grille de cases carrées, quantité en bas à droite, bordure de rareté, détail persistant au survol souris, focus clavier ou toucher. Capacité occupée / totale et volume libre exacts en m³, issus des centièmes entiers ; aucun plafond en nombre de cases. Les 25 types transportables actuels sont pris en charge, les icônes existantes conservées jusqu'à 18.0B. Raretés canoniques des minerais et gaz conservées, autres marchandises explicitement non classées tant que leur rareté n'est pas définie. Courtes descriptions fondées sur les usages actuels, pas de promesse de recette future. Navigation interne si nécessaire sur petit écran ; logique de présentation indépendante du moteur. Aucun changement de sauvegarde, prix, volume ou capacité. La gestion des entrepôts demeure dans les stations.
+ 
+### 8.14. Arbres constructeurs — chantier 17.7A
+Écran Vaisseau : quatre branches sélectionnables, quatre grades S/M/L/XL, sprites officiels, sélection d'une coque et fiche détaillée. Possession, activation et fabrication distinctes, conditions réelles du moteur et recettes actuelles. Statistiques équipées pour coque active, de base pour autres modèles ; comparaison explicite avec coque active. Le mode essai graphique conserve son catalogue indépendant, sans modifier la propriété. Les certifications de pilotage et plans ne sont pas encore requis ; flèches représentent progression de gamme, pas obligation de posséder le modèle précédent. Aucun nouveau verrou, changement de recette ou sauvegarde. Fabrication et activation restent en station.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

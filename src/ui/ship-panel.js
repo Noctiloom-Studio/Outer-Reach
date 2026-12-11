@@ -6,6 +6,7 @@ import {stationStock,moveCargo,stockVolume} from "../core/industry.js";
 import {cargoFit} from "../core/mining.js";
 import {CARGO_GROUPS,formatVolume,volumeUnits} from "../world/resources.js";
 import {VITAL_LABELS} from "./hud-model.js";
+import {shipTreeModel} from "./ship-tree-model.js";
 import {craftShip,switchShip,craftModule,fitModule,shipCraftReadiness,shipSwitchReadiness,moduleCraftReadiness,moduleFitReadiness,hangarMessage} from "../core/hangar.js";
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function action(label,fn,ready,attr,id,update){const b=el("button",label,"oro-button");b.type="button";b.dataset[attr]=id;b.disabled=!ready.ok;if(!ready.ok)b.title=hangarMessage(ready.reason);b.addEventListener("click",()=>update(fn()));return b;}
@@ -31,13 +32,36 @@ function testButton(p,art,refresh){const b=el("button","Essayer","oro-button");b
 function testNotice(p,body,refresh){if(!p.fleetTest)return;const box=el("div",undefined,"fleet-test-notice");box.append(el("strong","Mode essai graphique"),el("small","La coque d’essai ne modifie ni les caractéristiques, ni les crédits, ni la propriété."));const b=el("button","Revenir à la coque possédée","oro-button");b.type="button";b.disabled=!p.shipVisualId;b.addEventListener("click",()=>{setFleetTestVisual(p,null);refresh();});box.append(b);body.append(box);}
 function groups(body,build,compact=false,initial="astrion"){const corps=["astrion","karvex","meridian","vanth"];if(!compact){for(const corp of corps){const models=FLEET_ART.filter(a=>a.corp===corp);body.append(el("h3",models[0].corporation,"fleet-heading"),build(models));}return;}const bar=el("div",undefined,"fleet-filter"),content=el("div");let active=corps.includes(initial)?initial:"astrion";const btns=[];function show(corp){active=corp;for(const b of btns)b.setAttribute("aria-pressed",String(b.dataset.corp===corp));const models=FLEET_ART.filter(a=>a.corp===corp);content.replaceChildren(build(models));}for(const corp of corps){const b=el("button",FLEET_ART.find(a=>a.corp===corp).corporation,"oro-button");b.type="button";b.dataset.corp=corp;b.addEventListener("click",()=>show(corp));btns.push(b);bar.append(b);}body.append(bar,content);show(active);}
 export function renderShipOverview(world,body){
- const p=world.player,s=shipStats(p),type=getShipType(p.shipType),art=activeFleetArt(p);body.replaceChildren();
- const top=el("div",undefined,"ship-current"),info=el("div");
- info.append(el("strong",(art?modelName(art)+" · ":"")+type.label+" · "+type.role),el("small",statsLine(s)),el("small",VITAL_LABELS.hull+" "+s.hull+" · "+VITAL_LABELS.shield+" "+s.shield+" · "+VITAL_LABELS.energy+" "+s.energy+" (capacités maximales)"));top.append(icon(art,type.id),info);body.append(top);
- const mods=el("div",undefined,"ship-loadout");for(const [slot,label] of [["scanner","Scanner"],["mining","Extraction"],["cargo","Soute"]]){const m=getModule(p.hangar.equipped[slot]);mods.append(el("p",label+" : "+(m?m.label:"Standard")));}mods.append(el("p","Emplacements : "+shipStats(p).moduleSlots+" / 5"));body.append(mods);
- const refresh=()=>renderShipOverview(world,body);testNotice(p,body,refresh);
- groups(body,models=>{const grid=el("div",undefined,"ship-gallery");for(const a of models){const id=a.profileId,c=el("div",undefined,"ship-preview");c.dataset.fleetModel=a.id;c.append(icon(a),el("strong",modelName(a)),el("small",a.id===art?.id?"Actuel":p.hangar.ownedShips.includes(id)?"Possédé":"À fabriquer"));c.append(el("small",statsLine(SHIP_SPECS[id])));if(p.fleetTest)c.append(testButton(p,a,refresh));grid.append(c);}return grid;});
- 
+ const p=world.player,branches=shipTreeModel(world),active=branches.flatMap(b=>b.ships).find(s=>s.active);
+ let corp=active.art.corp,selected=active.id;
+ body.classList.add("ship-tree-panel");
+ function draw(){
+  body.replaceChildren();
+  const bar=el("div",undefined,"ship-tree-tabs");
+  for(const branch of branches){const b=el("button",branch.label.split(" ")[0],"oro-button");b.type="button";b.dataset.treeCorp=branch.id;b.setAttribute("aria-label",branch.label);b.setAttribute("aria-pressed",String(corp===branch.id));b.addEventListener("click",()=>{corp=branch.id;selected=branch.ships[0].id;draw();});bar.append(b);}body.append(bar);
+  const branch=branches.find(b=>b.id===corp),heading=el("div",undefined,"ship-tree-heading");heading.append(el("strong",branch.label),el("small",branch.role+" · S → M → L → XL"));body.append(heading);
+  const tree=el("div",undefined,"ship-tree-track");
+  for(const ship of branch.ships){const a=ship.art,b=el("button",undefined,"ship-tree-node");b.type="button";b.dataset.treeShip=ship.id;b.dataset.fleetModel=a.id;b.dataset.owned=String(ship.owned);b.setAttribute("aria-pressed",String(selected===ship.id));b.setAttribute("aria-label",modelName(a)+" · "+(ship.active?"Actif":ship.owned?"Possédé":"Non possédé"));b.append(el("small",a.grade),icon(a),el("strong",a.label),el("span",ship.active?"Actif":ship.owned?"Possédé":"À fabriquer"));b.addEventListener("click",()=>{selected=ship.id;draw();});tree.append(b);}body.append(tree);
+  const ship=branch.ships.find(s=>s.id===selected),a=ship.art,s=ship.current||ship.base,detail=el("section",undefined,"ship-tree-detail");detail.dataset.selectedShip=ship.id;
+  const top=el("div",undefined,"ship-current"),info=el("div");info.append(el("strong",modelName(a)+" · "+getShipType(ship.id).label),el("small",a.role+" · "+(ship.active?"Caractéristiques équipées":"Caractéristiques de base")));top.append(icon(a),info);detail.append(top);
+  const states=el("div",undefined,"ship-tree-states");
+  for(const [key,label,value] of [["owned","Possession",ship.owned?"Possédé":"Non possédé"],["pilot","Pilotage",ship.active?"Actif":ship.switch.ok?"Activable":ship.owned?hangarMessage(ship.switch.reason):"Acquisition requise"],["craft","Fabrication",ship.owned?"Déjà possédé":ship.craft.ok?"Fabricable ici":hangarMessage(ship.craft.reason)]]){const e=el("div");e.dataset.shipState=key;e.append(el("small",label),el("strong",value));states.append(e);}detail.append(states);
+  const stats=el("div",undefined,"ship-tree-stats");
+  for(const [label,value] of [[VITAL_LABELS.hull,s.hull],[VITAL_LABELS.shield,s.shield],[VITAL_LABELS.energy,s.energy],[VITAL_LABELS.cargo,formatVolume(s.capacity)+" m³"],["Vitesse",s.speed+" u/s"],["Scan",s.scanRange+" u"],["Extraction",s.miningYield+" u/cycle"],["Modules",s.moduleSlots+"/5"]]){const e=el("div");e.append(el("small",label),el("strong",String(value)));stats.append(e);}detail.append(stats);
+  const requirements=el("div",undefined,"ship-tree-requirements");requirements.append(el("strong","Prérequis de pilotage"),el("small","Posséder le vaisseau, être amarré et disposer d’un fret compatible. Certifications : non définies."));
+  requirements.append(el("strong","Construction"),el("small",ship.recipe?"Station industrielle · matériaux de l’entrepôt local. Plans : non encore requis.":"Vega offert au départ."));
+  for(const m of ship.materials){const row=el("div",undefined,"ship-tree-material");row.append(el("span",getIndustryItem(m.id).label),el("strong",m.available===null?String(m.required):m.available+"/"+m.required));requirements.append(row);}detail.append(requirements);
+  if(ship.active){const mods=el("div",undefined,"ship-loadout");for(const [slot,label] of [["scanner","Scanner"],["mining","Extraction"],["cargo","Fret"]]){const m=getModule(p.hangar.equipped[slot]);mods.append(el("p",label+" : "+(m?m.label:"Standard")));}detail.append(mods);}
+  if(!ship.active){const compare=el("div",undefined,"ship-tree-comparison");compare.append(el("strong","Comparaison avec "+active.art.label));const cur=shipStats(p);for(const [label,k,unit] of [[VITAL_LABELS.hull,"hull",""],[VITAL_LABELS.shield,"shield",""],[VITAL_LABELS.energy,"energy",""],[VITAL_LABELS.cargo,"capacity"," m³"],["Vitesse","speed"," u/s"]]){const delta=ship.base[k]-cur[k];const value=k==="capacity"?formatVolume(delta):String(delta);const row=el("div");row.append(el("span",label),el("strong",(delta>0?"+":"")+value+unit));row.dataset.delta=delta>0?"up":delta<0?"down":"same";compare.append(row);}detail.append(compare);}
+  body.append(detail);
+ }
+ // Keep the existing full visual-test catalogue accessible only in test mode.
+ if(p.fleetTest){
+  body.classList.remove("ship-tree-panel");
+  const refresh=()=>renderShipOverview(world,body);body.replaceChildren();testNotice(p,body,refresh);
+  groups(body,models=>{const grid=el("div",undefined,"ship-gallery");for(const a of models){const c=el("div",undefined,"ship-preview");c.dataset.fleetModel=a.id;c.append(icon(a),el("strong",modelName(a)),testButton(p,a,refresh));grid.append(c);}return grid;});return;
+ }
+ draw();
 }
 let hangarCorp="astrion";
 export function renderHangar(world,body,update){

@@ -447,3 +447,11 @@ test("17.8A : inventaire limité aux piles réelles, volumes et raretés",()=>{
  assert.equal(full.stacks.find(s=>s.id==="vesperite").rarityLabel,"Légendaire");assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").rarityLabel,"Non classé");
  assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").icon,"refined-vesperite.svg");
 });
+
+import {shipTreeModel} from "../src/ui/ship-tree-model.js";
+test("17.7A : quatre branches, seize profils, conditions réelles et distinction essai visuel",()=>{
+ const w=createWorld(),p=w.player,tree=shipTreeModel(w);assert.equal(tree.length,4);assert.ok(tree.every(b=>b.ships.map(s=>s.art.grade).join(",")==="S,M,L,XL"));
+ const all=tree.flatMap(b=>b.ships);assert.equal(all.length,16);assert.equal(all.filter(s=>s.owned).length,1);assert.equal(all.filter(s=>s.active).length,1);assert.equal(all[0].art.label,"Vega");assert.equal(all[0].current.capacity,300);assert.equal(all[1].craft.reason,"not-docked");assert.ok(all[1].materials.length>0&&all[1].materials.every(m=>m.available===null));
+ p.fleetTest=true;p.shipVisualId="vanth-oblivion";assert.equal(shipTreeModel(w).flatMap(b=>b.ships).find(s=>s.active).art.label,"Vega");
+ p.hangar.ownedShips.push("prospector");const bore=shipTreeModel(w).flatMap(b=>b.ships).find(s=>s.id==="prospector");assert.equal(bore.owned,true);assert.equal(bore.active,false);assert.equal(bore.base.capacity,600);assert.equal(bore.switch.reason,"not-docked");
+});
