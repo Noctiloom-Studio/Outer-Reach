@@ -11,3 +11,6 @@ Modules circulaires de 40 à 44 px, anneau de cycle alimenté par --cycle exista
 - 18.1F : audit mobile, tablette et PC.
 
 Pas de défilement global, privilégier les onglets et grilles ; défilement interne exceptionnel. Les données réelles et règles existantes priment sur les maquettes illustratives.
+
+## 18.1B — marché en tuiles
+Cinq catégories du catalogue réel : minerais, gaz, raffinés, composants, données. Réutilisation du modèle et des icônes de l'inventaire. Tuiles des marchandises détenues, quantité et rareté ; fiche unique et vente unitaire / lot / intégralité. Sélection conservée après transaction tant que possible. Aucun achat introduit : le moteur actuel ne permet que la vente. Grille et contrôles compacts, défilement interne de secours en hauteur réduite. Tests de filtre vide, retour, sélection et vente existante.

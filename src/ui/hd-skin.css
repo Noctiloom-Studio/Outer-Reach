@@ -109,3 +109,30 @@
 #module-rack .module-socket[data-state=active] img{align-self:center;margin:0;width:20px;height:20px;transform:translateY(-3px)}
 #module-rack .module-timer{font-size:8px;line-height:9px;bottom:3px}
 #module-rack .module-socket:focus-visible{outline:2px solid #80d4e8;outline-offset:1px}
+
+/* 18.1B — marché en tuiles, même vocabulaire visuel que le fret. */
+#station-body.station-market{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0}
+.market-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:none}
+.market-filters .oro-button{min-width:0;min-height:34px;padding:2px;font-size:10px;white-space:normal;line-height:1.05}
+.market-filters [aria-pressed=true]{color:var(--oro-active);filter:brightness(1.25)}
+.market-grid{flex:0 0 auto;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;overflow:visible}
+.market-grid .cargo-stack{max-width:60px;justify-self:center}
+.market-grid .cargo-stack img{max-width:32px;max-height:32px}
+.market-empty{grid-column:1/-1;color:var(--oro-muted);padding:8px 0}
+.market-detail{flex:none;padding:6px;gap:4px}
+.market-sale-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.market-sale-actions .oro-button{min-height:40px;padding:3px;font-size:10px;white-space:normal}
+#station-body.station-market #station-sell-all{flex:none;margin-top:auto}
+@container(max-width:310px){.market-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:500px){
+ #station-panel[data-service=market]{padding:4px}
+ #station-panel[data-service=market] #station-tabs{margin:2px 0;gap:2px}
+ #station-panel[data-service=market] #station-tabs .oro-button{min-height:30px}
+ #station-panel[data-service=market] #station-summary,#station-panel[data-service=market] #station-feedback{margin:3px 0;font-size:10px}
+ #station-panel[data-service=market] #station-undock,#station-body.station-market #station-sell-all{min-height:34px;margin-top:3px}
+ #station-body.station-market{gap:3px}
+ .market-filters .oro-button{min-height:28px;font-size:9px}
+ .market-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:1px}
+ .market-detail{padding:3px;gap:2px}
+ .market-sale-actions .oro-button{min-height:34px}
+}
