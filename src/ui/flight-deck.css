@@ -39,3 +39,36 @@
 #game:has(#launch:not([hidden])) #flight-brand{visibility:hidden}
 @container(max-width:360px){#cockpit{left:14cqw;right:14cqw}#location .location-copy strong{font-size:11px}}
 @media(max-height:500px){#game{--nav-height:49px;--module-size:40px;--instrument-size:60px;--instrument-bottom:calc(100px + max(4px,env(safe-area-inset-bottom)))}#hud{--hud-height:72px}#flight-vital-summary{display:none}#cockpit{left:10cqw;right:10cqw;bottom:calc(53px + max(4px,env(safe-area-inset-bottom)))}#premium-flight{width:100px}#actions .context-action,#actions #autopilot-stop{height:36px}}
+
+/* 19.2A-B — feedback joueur, HUD épuré et palette unique des ressources. */
+#game{--vital-shield:#64d9ef;--vital-hull:#e7ad62;--vital-energy:#b7a0ed;--vital-cargo:#79d3ac}
+#flight-brand{letter-spacing:0;padding:0 3cqw;justify-content:center}
+#flight-brand #tactical-line{width:100%;height:100%;border:0;padding:0;justify-content:center;min-height:0;font-size:clamp(10px,2.2cqw,15px);color:#92cbd8}
+#flight-brand #tactical-line[data-priority=warning]{color:#e7ad62}
+#flight-brand #tactical-line[data-priority=critical]{color:#ff8790}
+#flight-brand #tactical-line[data-priority=notice]{color:#79d3ac}
+#premium-flight[hidden]{display:none}
+#location{--portrait-size:clamp(48px,15cqw,104px);grid-template-columns:var(--portrait-size) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 2cqw;padding:clamp(4px,1.3cqw,9px)}
+#location .pilot-emblem{width:100%;height:auto;max-height:100%;aspect-ratio:1}
+#location .location-copy{display:grid;align-content:center;gap:2px;min-height:0}
+#location #pilot-identity{display:block;grid-column:auto;width:100%;padding:0 0 2px;border:0;text-align:left}
+#location #pilot-name{font-size:clamp(11px,2.8cqw,19px);font-weight:600;line-height:1.15;color:#dcebf1}
+#location #pilot-state,#location #pilot-dot{display:none}
+#location #system-name{font-size:clamp(10px,2.6cqw,18px);font-weight:500;line-height:1.15}
+#location .location-copy small{font-size:clamp(9px,2.2cqw,15px)}
+#vital-dial [data-ring=shield]{--ring-color:var(--vital-shield)}
+#vital-dial [data-ring=hull]{--ring-color:var(--vital-hull)}
+#vital-dial [data-ring=energy]{--ring-color:var(--vital-energy)}
+#vital-dial [data-ring=cargo]{--ring-color:var(--vital-cargo)}
+#vitals :is([data-vital=shield],[data-flight-stat=shield]){--stat-color:var(--vital-shield)}
+#vitals :is([data-vital=hull],[data-flight-stat=hull]){--stat-color:var(--vital-hull)}
+#vitals :is([data-vital=energy],[data-flight-stat=energy]){--stat-color:var(--vital-energy)}
+#vitals :is([data-vital=cargo],[data-flight-stat=cargo]){--stat-color:var(--vital-cargo)}
+#flight-vital-summary span{color:var(--stat-color);border-bottom-color:color-mix(in srgb,var(--stat-color) 45%,transparent);font-weight:500}
+#vital-diagnostic{gap:5px;padding:7px;background:#07121bf5}
+#vital-diagnostic .vital{padding:5px 6px;border:1px solid #405b69;border-left:2px solid var(--stat-color);background:#10232d}
+#vital-diagnostic .vital-label,#vital-diagnostic .vital-label output{color:var(--stat-color)}
+#vital-diagnostic progress{accent-color:var(--stat-color)}
+#vital-diagnostic progress::-webkit-progress-value{background:var(--stat-color)}
+#vital-diagnostic progress::-moz-progress-bar{background:var(--stat-color)}
+@media(max-height:500px){#location{--portrait-size:44px;gap:0 4px;padding:4px}#location .location-copy{gap:1px}#location #pilot-name{font-size:10px}}

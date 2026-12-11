@@ -8,16 +8,46 @@ function starTile(seed,dense){
  for(let i=0;i<dense;i++){const x=Math.floor(random()*512),y=Math.floor(random()*512),r=random();ctx.fillStyle=r>.96?"#b4d5e8":r>.75?"#6a8cab":"#344965";ctx.fillRect(x,y,r>.96?2:1,1);if(r>.985){ctx.fillStyle="#405c79";ctx.fillRect(x-1,y,4,1);ctx.fillRect(x+1,y-1,1,3);ctx.fillStyle="#d4e5ef";ctx.fillRect(x+1,y,1,1);}}
  return c;
 }
+// Cached pixel-art celestial sprites. Visual only: no collision or resource mechanics.
+function celestial(size,base,kind){
+ const c=document.createElement("canvas");c.width=c.height=size;const g=c.getContext("2d"),im=g.createImageData(size,size),random=seeded(size*71+base[0]);
+ const mid=(size-1)/2,r=size*.44;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const nx=(x-mid)/r,ny=(y-mid)/r,d=nx*nx+ny*ny;if(d>1)continue;
+  const z=Math.sqrt(1-d),light=kind==="sun"?(.7+.3*z):Math.max(.09,-nx*.55-ny*.38+z*.55),band=kind==="planet"?Math.sin(ny*24+nx*1.5)*.11:0;
+  const grain=(random()-.5)*(kind==="moon"?.23:.12),shade=Math.max(.06,Math.round((light+band+grain)*12)/12),i=(y*size+x)*4;
+  for(let k=0;k<3;k++)im.data[i+k]=Math.min(255,base[k]*shade);im.data[i+3]=255;
+ }
+ g.putImageData(im,0,0);return c;
+}
 export function createEnvironment(canvas,world){
  const images=new Map(ENVIRONMENTS.map(id=>[id,loadImage(id)])),planet=loadImage("distant-world"),stars=starTile(471,260),near=starTile(1029,90);
  const premium=loadImage("premium-nebula");
+ const sun=celestial(128,[255,212,121],"sun"),gas=celestial(192,[125,181,226],"planet"),moon=celestial(80,[178,188,198],"moon"),rock=celestial(128,[198,148,119],"planet");
+ const bodies=[{x:.43,y:.47,size:1800,img:gas},{x:.48,y:.44,size:390,img:moon},{x:.16,y:.13,size:1350,img:sun,glow:true},{x:.78,y:.73,size:1250,img:rock},{x:.82,y:.71,size:300,img:moon}];
  const all=[...images.values(),planet,premium];
  const status=()=>{canvas.dataset.environment=all.every(ready)?"ready":all.some(i=>i.complete&&!i.naturalWidth)?"fallback":"loading";};
  for(const img of all){img.addEventListener("load",status);img.addEventListener("error",status);}status();
  function tile(ctx,img,c,w,h,size,parallax,opacity=1){if(opacity<=0)return;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,size),y=tileOffset(c.y,parallax,size);for(let top=y;top<h;top+=size)for(let left=x;left<w;left+=size)ctx.drawImage(img,left,top,size,size);ctx.globalAlpha=1;}
  return {draw(ctx,c,w,h){
   ctx.fillStyle="#090F1D";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
-  if(ready(premium)){const scale=Math.max(w/premium.naturalWidth,h/premium.naturalHeight),dw=premium.naturalWidth*scale,dh=premium.naturalHeight*scale;ctx.drawImage(premium,(w-dw)/2,(h-dh)/2,dw,dh);canvas.dataset.background="premium";return;}
+  if(ready(premium)){
+   // One continuous backdrop covers the entire sector, not the viewport.
+   const scale=Math.max(world.width/premium.naturalWidth,world.height/premium.naturalHeight),dw=premium.naturalWidth*scale,dh=premium.naturalHeight*scale;
+   ctx.drawImage(premium,(world.width-dw)/2-c.x,(world.height-dh)/2-c.y,dw,dh);
+   // Near stars are world-anchored; distant stars move with a slower parallax.
+   tile(ctx,stars,c,w,h,512,.35,.50);
+   const flipX=world.sectorId==="oree-b"||world.sectorId==="vesper",flipY=world.sectorId==="onyx"||world.sectorId==="vesper";
+   for(const body of bodies){
+    const x=(flipX?1-body.x:body.x)*world.width-c.x,y=(flipY?1-body.y:body.y)*world.height-c.y,r=body.size/2,extent=body.glow?r*2:r;
+    if(x+extent<0||y+extent<0||x-extent>w||y-extent>h)continue;
+    ctx.save();ctx.globalAlpha=.72;
+    if(body.glow){const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*2);halo.addColorStop(0,"#ffc77455");halo.addColorStop(1,"#ffc77400");ctx.fillStyle=halo;ctx.fillRect(x-extent,y-extent,extent*2,extent*2);}
+    ctx.drawImage(body.img,Math.round(x-r),Math.round(y-r),body.size,body.size);ctx.restore();
+   }
+   tile(ctx,near,c,w,h,512,.82,.70);
+   canvas.dataset.background="premium";canvas.dataset.backgroundAnchor="sector";canvas.dataset.backgroundCameraX=String(Math.round(c.x));canvas.dataset.backgroundCameraY=String(Math.round(c.y));return;
+  }
   canvas.dataset.background="fallback";
   const {first,second,mix}=environmentBlend(world.player.y,world.height),a=images.get(first),b=images.get(second);
   if(ready(a))tile(ctx,a,c,w,h,768,.12);

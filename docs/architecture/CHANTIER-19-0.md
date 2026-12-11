@@ -26,3 +26,6 @@ N.02 (9bb44ca) : surfaces techniques unifiées, géométrie des commandes conser
 
 ## 19.1A–E — reconstruction de l’écran principal
 Nouvelle grille portrait, bandeau, panneau sectoriel illustré, radar agrandi, télémétrie de cible identifiée, cercle de portée réelle, cockpit proportionnel, modules angulaires et navigation à cadres biseautés. Données réelles uniquement, aucune station révélée avant scan. Les contrôles et les dialogues existants restent fonctionnels par conception. Validation navigateur et comparaison visuelle requises avant main. Les nouvelles contraintes graphiques remplacent les assertions de forme héritées, pas les tests de gameplay.
+
+## 19.2 — retours visuels joueur
+Télémétrie droite masquée, bandeau supérieur consacré aux messages tactiques, nom du pilote au-dessus du système, avatar agrandi et état cloud conservé seulement hors HUD. Palette unique : égide cyan, coque ambre, noyau violet, fret vert. Fond Premium ancré aux coordonnées du secteur 24000 × 36000, étoiles en parallaxe et corps célestes décoratifs fixes, sprites pixel art procéduraux mis en cache. Pas de modification des coordonnées de gameplay. Validation visuelle nécessaire.
