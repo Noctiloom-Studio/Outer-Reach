@@ -29,3 +29,6 @@ Joystick à gauche, cadran des quatre ressources à droite, diamètre identique,
 Même asset de cadre, même diamètre, même origine de peinture que le joystick. Anneaux segmentés : coque 12, bouclier 10, énergie 8, fret 6. Remplissage partiel du dernier segment selon les données réelles ; seuils d'alerte conservés. Aucun changement de disposition.
 
 Correctif 18.0A.5 : cadre dédié aux ressources, sans flèches directionnelles, symbole central de diagnostic. Dimensions identiques au joystick, habillages distincts.
+
+## 18.0A.6 — uniformisation validée
+Cadre panel-compact du système repris sur navigation, modules, fenêtres, diagnostic et actions. Cadran : véritable texture du joystick, intérieur masqué par disque opaque pour ne conserver que le contour. Actions centrées, taille nominale 64 % du joystick, adaptation à trois actions et retour sur deux lignes à quatre ou cinq actions sur mobile étroit. Pas de modification des règles de disponibilité.

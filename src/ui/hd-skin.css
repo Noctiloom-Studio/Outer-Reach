@@ -44,7 +44,7 @@
 #controls{left:8px;right:auto;bottom:var(--instrument-bottom)}
 #stick{width:var(--instrument-size);height:var(--instrument-size);box-sizing:border-box}
 #vitals{position:absolute;right:8px;bottom:var(--instrument-bottom);width:var(--instrument-size);height:var(--instrument-size);display:block;padding:0;gap:0;z-index:4;pointer-events:auto}
-#vital-dial{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;padding:9%;border:2px solid transparent;border-radius:50%;background:url(../../assets/ui/hd/resource-dial-frame.svg) center/contain no-repeat;cursor:pointer;touch-action:manipulation}
+#vital-dial{position:relative;display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;padding:9%;border:2px solid transparent;border-radius:50%;background:url(../../assets/ui/hd/joystick-base.png) center/contain no-repeat;cursor:pointer;touch-action:manipulation}
 #vital-dial svg{width:100%;height:100%;background:#081522;border-radius:50%;overflow:visible}
 #vital-dial circle{fill:none;stroke-width:6;stroke-linecap:butt}
 #vital-dial .ring-track{stroke:#2b3d4c}
@@ -76,3 +76,18 @@
 #stick,#vital-dial{background-origin:border-box;background-clip:border-box;background-size:100% 100%;background-position:center;background-repeat:no-repeat;border:2px solid transparent}
 #vital-dial svg{background:transparent}
 #vital-dial .ring-track{stroke:#344858}
+
+/* 18.0A.6 — habillage unifié et commandes contextuelles adaptatives. */
+#nav .oro-tab,#nav .oro-tab[aria-pressed=true],#module-rack .module-socket,#panel,#station-panel,#vital-diagnostic,.oro-button,.oro-button--primary,.oro-button[aria-pressed=true],.oro-button:disabled{border-image:url(../../assets/ui/hd/panel-compact.png) 28 fill stretch;border-image-width:5px;border-image-outset:0}
+#nav .oro-tab[aria-pressed=true]{color:var(--oro-active);filter:brightness(1.2)}
+#module-rack .module-socket[data-state=active]{filter:brightness(1.22)}
+#vital-dial{background-image:radial-gradient(circle closest-side at center,#081522 0 78%,transparent 79%),url(../../assets/ui/hd/joystick-base.png);background-size:100% 100%,100% 100%;background-origin:border-box;background-clip:border-box;padding:9%}
+#actions{--action-size:calc(var(--instrument-size)*.64);gap:3px}
+#actions .context-action,#actions #autopilot-stop{box-sizing:border-box;flex:0 0 var(--action-size);width:var(--action-size);height:var(--action-size);min-height:0;min-width:0;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid transparent;border-image:url(../../assets/ui/hd/panel-compact.png) 28 fill stretch;border-image-width:4px;background:#091724;color:var(--oro-text);font-size:clamp(7px,2.4cqw,10px);line-height:1.05;white-space:nowrap;overflow:hidden}
+#actions .context-action[hidden],#actions #autopilot-stop[hidden]{display:none}
+#actions .context-action .action-shape,#actions .context-action:is([data-action=scan],[data-action=mine]) .action-shape{width:55%;height:55%;min-height:0;flex:0 1 auto;display:grid;place-items:center;background:none;border:0;border-radius:0}
+#actions .context-action .action-shape img,#actions .context-action:is([data-action=scan],[data-action=mine]) .action-shape img{opacity:1;width:100%;height:100%;object-fit:contain}
+#actions .context-action:is(:disabled,[aria-disabled=true]){opacity:.5}
+#actions .context-action:is([aria-pressed=true],[data-ready=true]){filter:brightness(1.2)}
+#actions:has(> :nth-child(3 of .context-action:not([hidden]))){--action-size:min(calc(var(--instrument-size)*.64),calc((100cqw - 24px - var(--instrument-size)*2 - 6px)/3))}
+#actions:has(> :nth-child(4 of .context-action:not([hidden]))){--action-size:min(calc(var(--instrument-size)*.47),calc((100cqw - 24px - var(--instrument-size)*2 - 6px)/3))}
