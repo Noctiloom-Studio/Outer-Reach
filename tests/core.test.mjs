@@ -431,3 +431,19 @@ test("17.6B : atlas dérivé du réseau, frontières et itinéraires réels",()=
  for(const n of g.nodes){const group=g.groups.find(x=>x.name===n.name);assert.ok(n.x>group.x&&n.x<group.x+group.width&&n.y>group.y&&n.y<group.y+group.height);}
  for(const edge of g.edges){assert.ok(SECTOR_DEFS.find(d=>d.id===edge.from).destinations.includes(edge.to));assert.ok(edge.reciprocal);}
 });
+
+import {inventoryModel} from "../src/ui/inventory-model.js";
+test("17.8A : inventaire limité aux piles réelles, volumes et raretés",()=>{
+ const w=createWorld(),cargo=w.player.cargo;
+ assert.deepEqual(inventoryModel(cargo),{used:0,capacity:300,free:300,stacks:[]});
+ cargo.items.ferrite=3;cargo.items.hydrogen=2;cargo.items["scientific-data"]=1;
+ w.player.hangar.ownedModules.push("cargo-i");
+ const model=inventoryModel(cargo);assert.equal(model.used,39);assert.equal(model.free,261);assert.deepEqual(model.stacks.map(s=>s.id),["ferrite","hydrogen","scientific-data"]);
+ assert.equal(model.stacks[0].quantity,3);assert.equal(model.stacks[0].total,30);assert.equal(model.stacks[0].rarityLabel,"Commun");
+ assert.equal(model.stacks[1].total,4);assert.equal(model.stacks[2].rarityLabel,"Non classé");
+ assert.ok(model.stacks.every(s=>s.description&&s.icon));
+ const all=createCargo();all.capacity=18000;for(const type of CARGO_TYPES)all.items[type.id]=1;
+ const full=inventoryModel(all);assert.equal(full.stacks.length,25);assert.equal(full.used,cargoUsed(all));assert.equal(full.stacks.reduce((sum,s)=>sum+s.total,0),full.used);
+ assert.equal(full.stacks.find(s=>s.id==="vesperite").rarityLabel,"Légendaire");assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").rarityLabel,"Non classé");
+ assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").icon,"refined-vesperite.svg");
+});

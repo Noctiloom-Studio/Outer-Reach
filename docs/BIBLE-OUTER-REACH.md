@@ -1,6 +1,6 @@
 # Outer Reach Online — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.17 — 11/12/2026.
+Noctiloom Studio — édition 1.18 — 11/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -188,6 +188,9 @@ La carte locale présente uniquement stations/hubs et portes identifiés du sect
  
 ### 8.12. Atlas ORION — chantier 17.6B
 La carte régionale devient un atlas schématique interactif : quatre secteurs, trois systèmes nommés, trois liens réciproques dérivés de SECTOR_DEFS. Regroupements et limites de systèmes, non frontières politiques ; coordonnées de présentation sans rapport avec les distances physiques. Chaque secteur indique son grade ORION, le pilote actuel est marqué ; sélection tactile/clavier et liste alternative, zoom 1–2, défilement interne. Calcul du plus court chemin en nombre de sauts, surlignage du trajet, risque ORION maximal et prochaine porte. Une porte inconnue interdit le guidage tant que non scannée ; aucun saut automatique ou nouvelle région. Le réseau se dérive du catalogue et peut grandir ; regroupements disposés automatiquement, choix de mise en page à affiner au-delà du réseau actuel. Pas de changement de sauvegarde ni gameplay.
+ 
+### 8.13. Inventaire graphique du fret — chantier 17.8A
+L'inventaire affiche uniquement les piles non vides de marchandises effectivement à bord, sans catégories, hangar, crédits ni stock de station. Grille de cases carrées, quantité en bas à droite, bordure de rareté, détail persistant au survol souris, focus clavier ou toucher. Capacité occupée / totale et volume libre exacts en m³, issus des centièmes entiers ; aucun plafond en nombre de cases. Les 25 types transportables actuels sont pris en charge, les icônes existantes conservées jusqu'à 18.0B. Raretés canoniques des minerais et gaz conservées, autres marchandises explicitement non classées tant que leur rareté n'est pas définie. Courtes descriptions fondées sur les usages actuels, pas de promesse de recette future. Navigation interne si nécessaire sur petit écran ; logique de présentation indépendante du moteur. Aucun changement de sauvegarde, prix, volume ou capacité. La gestion des entrepôts demeure dans les stations.
  
 ## 9. Réservoir de lore — pistes narratives, non canon figé
 

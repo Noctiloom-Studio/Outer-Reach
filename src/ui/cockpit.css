@@ -168,3 +168,31 @@
 .atlas-destination{gap:1px}.atlas-destination small{line-height:1.15}
 #panel-body.navigation-map>[data-region-route]{flex:none;min-height:38px;border-width:4px;font-size:12px}
 @media(max-height:500px){.atlas-tools button{min-height:30px}.atlas-tools select{font-size:10px}.atlas-legend{display:none}.atlas-destination small{font-size:9px}#panel-body.navigation-map>[data-region-route]{min-height:30px;font-size:11px}}
+
+/* 17.8A — freight only, compact square stacks and persistent item inspection. */
+#panel[data-view="inventory"][open]{width:calc(100% - 10px);max-width:430px;height:calc(100% - 10px);max-height:min(480px,calc(100% - 10px));padding:6px;border-width:6px;display:flex;flex-direction:column;overflow:hidden}
+#panel[data-view="inventory"]>header{flex:none}
+#panel-body.inventory-panel{display:flex;flex:1;flex-direction:column;min-height:0;gap:6px;padding:4px 0 0;overflow:hidden}
+.cargo-capacity{flex:none;display:grid;gap:4px;padding:6px;border:1px solid #456780;border-radius:5px;background:#102333}
+.cargo-capacity-heading,.cargo-capacity-values{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:11px;line-height:1.15}
+.cargo-capacity-heading span{font-size:10px;color:#a6c1d0}
+.cargo-capacity-values strong{font-variant-numeric:tabular-nums;color:#e4edf4}
+.cargo-capacity-values span{color:#80d4e8;font-size:10px}
+.cargo-capacity progress{width:100%;height:7px;margin:0;display:block;accent-color:#deb96a;border:0;border-radius:3px;overflow:hidden}
+.cargo-icon-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+.cargo-stack{position:relative;display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1;border:1px solid #405d72;border-bottom:2px solid var(--rarity);border-radius:4px;background:linear-gradient(145deg,#173247,#0a1724);padding:3px;cursor:pointer;color:#f1f5f7;isolation:isolate}
+.cargo-stack img{width:66%;height:auto;max-width:44px;max-height:44px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.cargo-stack[aria-pressed=true]{border-color:#84ddf0;box-shadow:inset 0 0 0 1px #84ddf0;background:#1a3b4e}
+.cargo-stack:focus-visible{outline:2px solid #84ddf0;outline-offset:1px}
+.cargo-quantity{position:absolute;bottom:2px;right:2px;max-width:calc(100% - 4px);padding:1px 3px;border-radius:3px;background:#07111eea;color:#f1f5f7;font-size:10px;line-height:1.1;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.cargo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#a6c1d0}
+.cargo-empty span{color:#e4edf4;font-weight:650;font-size:13px}.cargo-empty small{font-size:11px}
+.cargo-item-detail{flex:none;display:grid;gap:4px;border:1px solid #456780;border-radius:5px;padding:6px;background:#102333;min-width:0}
+.cargo-detail-head{display:flex;align-items:center;gap:6px;min-width:0}
+.cargo-detail-head img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.cargo-detail-copy{display:grid;gap:2px;min-width:0}.cargo-detail-copy strong{font-size:12px;line-height:1.1;overflow-wrap:anywhere}
+.cargo-rarity{justify-self:start;border:1px solid var(--rarity);border-radius:3px;padding:1px 4px;color:var(--rarity);font-size:9px;line-height:1.15}
+.cargo-description{margin:0;color:#d0dce5;font-size:11px;line-height:1.25}
+.cargo-detail-volume{color:#a6c1d0;font-size:10px;line-height:1.15}
+@container(max-width:310px){.cargo-icon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:500px){#panel-body.inventory-panel{gap:4px}.cargo-capacity,.cargo-item-detail{padding:4px;gap:3px}.cargo-detail-head img{width:25px;height:25px}.cargo-description{font-size:10px}.cargo-detail-volume{font-size:9px}}
