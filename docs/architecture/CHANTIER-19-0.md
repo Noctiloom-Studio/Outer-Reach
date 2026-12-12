@@ -29,3 +29,6 @@ Nouvelle grille portrait, bandeau, panneau sectoriel illustré, radar agrandi, t
 
 ## 19.2 — retours visuels joueur
 Télémétrie droite masquée, bandeau supérieur consacré aux messages tactiques, nom du pilote au-dessus du système, avatar agrandi et état cloud conservé seulement hors HUD. Palette unique : égide cyan, coque ambre, noyau violet, fret vert. Fond Premium ancré aux coordonnées du secteur 24000 × 36000, étoiles en parallaxe et corps célestes décoratifs fixes, sprites pixel art procéduraux mis en cache. Pas de modification des coordonnées de gameplay. Validation visuelle nécessaire.
+
+## 19.3 — finitions HUD
+Anneaux de l’extérieur vers l’intérieur : égide, coque, noyau, fret. Cadran non interactif et diagnostic supprimé ; valeurs textuelles conservées. Commandes contextuelles à deux lignes séparées et slots modules reprenant le cadre Premium des menus. Tests de ressources désormais fondés sur les valeurs réelles des anneaux et le texte du HUD.
