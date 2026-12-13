@@ -141,3 +141,10 @@
 .atlas-universe .atlas-region-label:focus-visible{outline:1px dashed var(--territory-color);outline-offset:2px}
 .atlas-universe .atlas-region-label[aria-pressed=true]{color:var(--territory-color)}
 .atlas-universe [data-universe-territory][data-selected=true]{stroke-width:1.8;filter:drop-shadow(0 0 3px #79d3ac)}
+
+/* Universe titles: independent of the territory fill and selection frame. */
+#panel-body.navigation-map .atlas-universe .atlas-region-label{width:max-content;max-width:43%;padding:0 3px 4px;outline:none;border:0;background:transparent;box-shadow:none;font-size:clamp(8px,2.1cqw,13px);letter-spacing:.11em;line-height:1.05;white-space:nowrap;filter:none}
+#panel-body.navigation-map .atlas-universe .atlas-region-label strong{font-weight:650}
+#panel-body.navigation-map .atlas-universe .atlas-region-label::after{content:"";display:block;width:95%;height:4px;border-top:1px solid currentColor;clip-path:polygon(0 100%,4% 0,96% 0,100% 100%,98% 100%,95% 30%,5% 30%,2% 100%);background:currentColor;opacity:.72}
+#panel-body.navigation-map .atlas-universe .atlas-region-label[aria-pressed=true]{outline:none;box-shadow:none;color:var(--territory-color)}
+#panel-body.navigation-map .atlas-universe .atlas-region-label:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
