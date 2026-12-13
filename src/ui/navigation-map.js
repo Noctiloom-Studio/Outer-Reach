@@ -69,10 +69,6 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
  }
  function catalog(){
   const universe=tab==="universe",r=regionById(regionId),target=systemById(catalogTarget),route=catalogRoute(liveSystem(world.sectorId)?.id,catalogTarget),positions=[[75,85],[250,186],[105,310]],w=340,h=380;
-  const tools=node("div",undefined,"atlas-tools");const pick=node("select");pick.setAttribute("aria-label",universe?"Région":"Système");
-  for(const item of universe?REGIONS:r.systems){const o=node("option",item.name||item.label);o.value=item.id;pick.append(o);}
-  pick.value=universe?regionId:catalogTarget;pick.addEventListener("change",()=>{if(universe){regionId=pick.value;catalogTarget=regionById(regionId).systems[0].id;}else catalogTarget=pick.value;draw();});
-  const minus=button("−",()=>{zoom=Math.max(1,zoom-.25);draw();}),plus=button("+",()=>{zoom=Math.min(2,zoom+.25);draw();});minus.dataset.atlasZoom="out";plus.dataset.atlasZoom="in";minus.disabled=zoom<=1;plus.disabled=zoom>=2;tools.append(pick,minus,plus);if(!universe)body.append(tools);
   const frame=node("div",undefined,"atlas-frame atlas-catalog"),stage=node("div",undefined,"atlas-stage");stage.style.setProperty("--atlas-zoom",String(zoom));stage.style.setProperty("--atlas-min-height",Math.round(300*zoom)+"px");frame.append(stage);
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 340 380");svg.setAttribute("preserveAspectRatio","none");svg.classList.add("atlas-lines");svg.setAttribute("aria-hidden","true");stage.append(svg);
   const add=(name,attrs)=>{const e=document.createElementNS(svg.namespaceURI,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);return e;};
@@ -111,6 +107,15 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
     add("line",{x1:q[0],y1:q[1],x2:y[0],y2:y[1],stroke:REGIONS[rb].color,"stroke-width":1,"stroke-opacity":.7});
     add("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#f5d992","stroke-width":1.6,"stroke-dasharray":"1 3.2","stroke-linecap":"round","data-universe-passage":a+"/"+b});
    }
+  }else{
+   frame.classList.add("atlas-regional");stage.style.setProperty("--atlas-min-height","0px");frame.style.setProperty("--territory-color",r.color);
+   for(let x=10;x<w;x+=20)add("line",{x1:x,y1:0,x2:x,y2:h,stroke:r.color,"stroke-opacity":.11,"stroke-width":.5});
+   for(let y=10;y<h;y+=20)add("line",{x1:0,y1:y,x2:w,y2:y,stroke:r.color,"stroke-opacity":.11,"stroke-width":.5});
+   add("rect",{x:5,y:5,width:330,height:370,rx:5,fill:"none",stroke:r.color,"stroke-opacity":.45,"stroke-width":.6});
+   const seen=new Set();for(const s of r.systems)for(const id of s.destinations){const d=systemById(id),key=[s.id,id].sort().join("/");if(seen.has(key))continue;seen.add(key);add("line",{x1:s.x,y1:s.y,x2:d.x,y2:d.y,stroke:route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?"#e2ad62":r.color,"stroke-width":route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?2.4:1.4,"data-catalog-edge":key});}
+   for(const s of r.systems){const b=button("",()=>{if(frame.dataset.dragging==="true")return;catalogTarget=s.id;draw();},"atlas-star-node");b.dataset.catalogSystem=s.id;b.dataset.current=String(s.liveId===world.sectorId);b.setAttribute("aria-pressed",String(s.id===catalogTarget));b.style.setProperty("--region",orionColor(s.danger));b.setAttribute("aria-label",s.label+" · "+formatOrion(s.danger));b.append(node("i"),node("strong",s.label),node("small","ORION "+getOrionGrade(s.danger).roman));pos(b,s.x,s.y);}
+   for(const pair of INTERREGIONAL_LINKS){const own=pair.find(id=>systemById(id).regionId===r.id);if(!own)continue;const s=systemById(own),other=systemById(pair.find(id=>id!==own)),y=s.y<150?8:367;add("line",{x1:s.x,y1:s.y,x2:s.x,y2:y,stroke:"#e2ad62","stroke-dasharray":"4 3"});const b=button("↔ "+other.label,()=>{if(frame.dataset.dragging==="true")return;regionId=other.regionId;catalogTarget=other.id;atlasScroll={left:0,top:0};draw();},"atlas-bridge");b.dataset.regionalPassage=other.id;b.setAttribute("aria-label","Vers "+other.label+" · "+regionById(other.regionId).name);pos(b,s.x,y);}
+  }
    // Wheel and pinch zoom the map only; dragging never changes the selected region.
    let scale=1,drag=null,swallow=false;const pointers=new Map();
    const resize=(value,x,y)=>{const old=scale;scale=Math.max(1,Math.min(3,value));if(old===scale)return;const rect=frame.getBoundingClientRect(),px=x-rect.left,py=y-rect.top,left=(frame.scrollLeft+px)/old,top=(frame.scrollTop+py)/old;stage.style.setProperty("--atlas-zoom",String(scale));frame.scrollLeft=left*scale-px;frame.scrollTop=top*scale-py;};
@@ -119,16 +124,11 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
    frame.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const previous=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1],before=Math.hypot(previous.x-other.x,previous.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(before>0)resize(scale*after/before,(e.clientX+other.x)/2,(e.clientY+other.y)/2);return;}if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){swallow=true;frame.dataset.dragging="true";frame.setPointerCapture(e.pointerId);frame.scrollLeft=drag.left+drag.x-e.clientX;frame.scrollTop=drag.top+drag.y-e.clientY;}});
    const release=e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null;};frame.addEventListener("pointerup",release);frame.addEventListener("pointercancel",release);
    frame.addEventListener("click",e=>{if(swallow){e.stopImmediatePropagation();e.preventDefault();swallow=false;frame.dataset.dragging="false";}},true);
-  }else{
-   const seen=new Set();for(const s of r.systems)for(const id of s.destinations){const d=systemById(id),key=[s.id,id].sort().join("/");if(seen.has(key))continue;seen.add(key);add("line",{x1:s.x,y1:s.y,x2:d.x,y2:d.y,stroke:route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?"#e2ad62":"#7096ab","stroke-width":route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?2.4:1.4,"data-catalog-edge":key});}
-   for(const s of r.systems){const b=button("",()=>{catalogTarget=s.id;draw();},"atlas-star-node");b.dataset.catalogSystem=s.id;b.dataset.current=String(s.liveId===world.sectorId);b.setAttribute("aria-pressed",String(s.id===catalogTarget));b.style.setProperty("--region",orionColor(s.danger));b.append(node("i"),node("strong",s.label),node("small","ORION "+getOrionGrade(s.danger).roman));pos(b,s.x,s.y);}
-   for(const pair of INTERREGIONAL_LINKS){const own=pair.find(id=>systemById(id).regionId===r.id);if(!own)continue;const s=systemById(own),other=systemById(pair.find(id=>id!==own)),y=s.y<150?8:367;add("line",{x1:s.x,y1:s.y,x2:s.x,y2:y,stroke:"#e2ad62","stroke-dasharray":"4 3"});const b=button("↔ "+other.label,()=>{regionId=other.regionId;catalogTarget=other.id;draw();},"atlas-bridge");pos(b,s.x,y);}
-  }
   body.append(frame);frame.scrollLeft=atlasScroll.left;frame.scrollTop=atlasScroll.top;
   const detail=node("div",undefined,"map-destination atlas-destination");
   if(universe){detail.append(node("strong",r.name),node("small","10 systèmes · 50 stations prévues · ORION "+getOrionGrade(Math.min(...r.systems.map(s=>s.danger))).roman+" à "+getOrionGrade(Math.max(...r.systems.map(s=>s.danger))).roman));body.append(detail);}
-  else{detail.append(node("strong",target.label),node("small",formatOrion(target.danger)),node("small",target.liveId?"Système jouable · réseau actuel":"Cartographié · ouverture future"),node("small",route.length>1?"Route ORION : "+(route.length-1)+" saut(s) · "+route.map(id=>systemById(id).label).join(" → "):"Position actuelle","atlas-route-copy"));body.append(detail);const action=button(target.liveId===world.sectorId?"Voir le système actuel":target.liveId?"Itinéraire disponible":"Système non ouvert",()=>{if(target.liveId===world.sectorId){tab="local";filter="all";}else{networkTarget=target.liveId;tab="network";}draw();});action.disabled=!target.liveId;body.append(action);}
-  const legend=node("div",undefined,"atlas-legend");for(let i=1;i<=5;i++){const e=node("span","● "+getOrionGrade(i).roman);e.style.color=orionColor(i);legend.append(e);}if(!universe)body.append(legend);
+  else{const action=button(target.liveId===world.sectorId?"Voir le système actuel":target.liveId?"Itinéraire disponible":"Système non ouvert",()=>{if(target.liveId===world.sectorId){tab="local";filter="all";}else{networkTarget=target.liveId;tab="network";}draw();});action.disabled=!target.liveId;body.append(action);}
+
  }
  function destination(q){
   const detail=node("div",undefined,"map-destination");detail.append(node("strong",q?q.label:"Aucune destination"),node("small",q?q.distance.toLocaleString("fr-FR")+" u"+(q.security?" · "+q.security:""):points.length?"—":"Scannez les infrastructures à proximité"));body.append(detail);
