@@ -1,7 +1,9 @@
 # Outer Reach — Bible des régions, systèmes et atlas interstellaire
 
-Noctiloom Studio — édition de travail 0.1 — 13/12/2026 — chantier 19.4A–D.
+Noctiloom Studio — édition 0.2 — 13/12/2026 — chantier 19.4A–D.
 Annexe de la [Bible de l’univers et des vaisseaux](BIBLE-OUTER-REACH.md).
+**Validation du 13/12/2026 :** les 3 régions, 30 systèmes, 150 stations, leurs ressources, les 41 liaisons et ORION sont approuvés par le studio. Les mentions PROPOSITION relatives à ces registres deviennent CANON ; les modalités techniques et positions physiques des astres restent à définir.
+
 **Statuts :** CANON = décision validée ; EXISTANT = comportement du dépôt au commit 70aa59f ; PROPOSITION = contenu éditorial ou technique à valider avant implantation. Ce document est la référence de conception, pas une déclaration de fonctionnalités livrées.
 
 ## 1. Canon structurel et périmètre
@@ -330,3 +332,6 @@ Source de vérité cible : registre machine lisible unique pour régions, systè
 
 ## 9. Sources et entretien
 Bible mère §2, §3, §7, §8.2 ; référentiel ORION ; src/world/sectors.js, resources.js, sector-layout.js, atlas.js ; décisions du projet 13/12/2026 sur distinction régions/systèmes et cartes à trois échelles. Les noms et graphes nouveaux sont des propositions éditoriales de cette édition. Toute validation ultérieure doit être datée et répercutée dans le registre ; conserver l'historique de migration. La présente rédaction ne modifie aucun fichier d'exécution.
+
+## 10. Première implantation Atlas — 13/12/2026
+Maquette graphique approuvée comme direction quasi définitive. Trois onglets Univers/Régions/Systèmes, cadres du cockpit réutilisés ; carte locale limitée aux infrastructures identifiées et aux ressources/sites actifs révélés par scan. Un site vidé ou renouvelé disparaît jusqu'à nouvelle découverte ; quantités issues de l'état réel. Le jeu est en pause dans la carte : les données sont recalculées à l'ouverture. Première passe : catalogue canonique des 30 systèmes et 41 liens, distinction explicite entre systèmes jouables et futurs ; les quatre secteurs historiques restent seuls navigables jusqu'à migration du moteur. Aucun saut fictif. La route jouable existante est conservée séparément et identifiée comme telle. Aucun changement de sauvegarde. Les maquettes ne doivent pas réintroduire l'heure, les indicateurs ou le logo supprimés du cockpit.
