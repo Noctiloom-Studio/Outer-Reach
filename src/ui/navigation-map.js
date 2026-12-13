@@ -81,11 +81,7 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   if(universe){
    frame.classList.add("atlas-universe");stage.style.setProperty("--atlas-min-height","0px");
    // Territory outlines are cartographic artwork, while stars and links are canonical data.
-   const territories=[
-    {box:[13,17,184,150],label:[110,9],path:"M8 80 L20 65 20 55 34 47 43 47 43 35 62 35 69 28 89 28 99 25 109 25 118 26 132 26 132 39 150 39 161 32 175 32 187 45 190 58 206 58 216 72 211 87 211 99 196 111 183 111 183 124 163 124 154 139 132 139 117 151 100 151 91 166 75 169 66 155 48 155 48 142 30 142 30 123 17 114 17 99 8 94 Z"},
-    {box:[202,111,118,138],label:[265,80],path:"M186 159 L199 148 211 148 211 137 225 128 240 128 240 115 252 108 267 108 275 96 289 96 289 117 301 126 316 126 316 139 330 147 336 164 331 180 336 190 324 206 324 222 308 229 296 229 289 245 272 245 261 255 245 249 230 249 220 234 203 234 196 222 182 218 188 202 201 189 185 183 Z"},
-    {box:[36,253,153,100],label:[106,205],path:"M10 294 L22 280 22 264 40 256 49 240 65 240 76 222 88 232 103 232 103 246 123 246 123 258 145 258 153 270 173 270 173 282 190 282 190 296 210 305 219 316 214 332 196 332 184 348 165 348 158 360 138 360 126 369 106 364 91 373 75 362 57 362 49 349 32 349 32 337 17 330 17 314 8 308 Z"}
-   ];
+   const territories=[{"label":[104,19],"path":"M10 105 L22 90 22 75 37 66 49 66 49 55 65 55 75 43 94 43 104 34 119 34 130 47 144 47 144 59 164 59 174 51 185 51 198 65 198 83 211 83 221 98 215 110 204 117 194 133 185 145 177 161 157 161 148 173 129 173 118 188 101 188 92 199 76 199 65 184 48 184 48 170 29 170 29 153 17 144 17 128 10 123 Z","stars":[[106,58],[58,82],[157,79],[37,115],[83,115],[131,115],[182,110],[58,151],[143,151],[178,140]]},{"label":[267,88],"path":"M204 117 L220 117 231 105 252 105 265 96 280 96 280 113 296 125 311 125 311 139 326 148 333 165 326 182 333 194 321 210 321 227 304 235 287 235 278 251 261 251 250 267 234 267 219 260 207 251 195 246 183 240 177 225 169 213 177 199 164 189 164 176 177 161 185 145 194 133 Z","stars":[[207,137],[250,119],[291,139],[193,180],[250,167],[309,179],[205,209],[280,213],[247,239],[207,235]]},{"label":[95,224],"path":"M10 300 L23 286 23 272 40 262 52 262 63 249 77 249 86 237 100 243 117 243 129 254 145 254 158 245 170 245 183 240 195 246 207 251 219 260 211 277 211 292 224 305 214 323 197 323 185 340 166 340 155 354 135 354 123 367 106 360 91 371 77 360 60 360 48 346 31 346 31 331 17 325 17 312 Z","stars":[[181,260],[77,269],[142,272],[65,296],[117,293],[183,294],[48,323],[103,325],[163,327],[125,349]]}];
    const defs=document.createElementNS(svg.namespaceURI,"defs");svg.append(defs);
    const coords=new Map();
    REGIONS.forEach((g,i)=>{
@@ -96,22 +92,12 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
     outline.style.pointerEvents="auto";outline.style.cursor="pointer";outline.addEventListener("click",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();});
     for(let x=0;x<=340;x+=15)add("line",{x1:x,y1:0,x2:x,y2:380,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
     for(let y=0;y<=380;y+=15)add("line",{x1:0,y1:y,x2:340,y2:y,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
-    const [bx,by,bw,bh]=t.box;
-    for(const s of g.systems){
-      let x=bx+(s.x/340)*bw,y=by+(s.y/380)*bh;
-      const center=[bx+bw/2,by+bh/2];
-      // Polygon containment is independent of browser layout.
-      const vertices=t.path.match(/\d+\s+\d+/g).map(pair=>pair.split(/\s+/).map(Number));
-      const contains=(px,py)=>{let hit=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)hit=!hit;}return hit;};
-      const clear=()=>[[0,0],[-6,0],[6,0],[0,-6],[0,6],[-4,-4],[4,4],[-4,4],[4,-4]].every(([dx,dy])=>contains(x+dx,y+dy));
-      for(let n=0;n<40&&!clear();n++){x+=(center[0]-x)*.12;y+=(center[1]-y)*.12;}
-      coords.set(s.id,[x,y]);
-    }
+    g.systems.forEach((s,j)=>coords.set(s.id,t.stars[j]));
     const seen=new Set();for(const s of g.systems)for(const id of s.destinations){const key=[s.id,id].sort().join("/");if(seen.has(key)||!coords.has(id))continue;seen.add(key);const [x,y]=coords.get(s.id),[xx,yy]=coords.get(id);add("line",{x1:x,y1:y,x2:xx,y2:yy,stroke:g.color,"stroke-opacity":.42,"stroke-width":.8,"clip-path":"url(#"+clip.id+")","data-universe-internal":key});}
     for(const s of g.systems){const [x,y]=coords.get(s.id);add("circle",{cx:x,cy:y,r:2.6,fill:orionColor(s.danger),stroke:g.color,"stroke-width":.5,"data-universe-system":s.id});}
     const b=button("",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.style.setProperty("--territory-color",g.color);b.setAttribute("aria-label",g.name);b.append(node("strong",g.name));pos(b,...t.label);
    });
-   for(const [a,b] of INTERREGIONAL_LINKS){const x=coords.get(a),y=coords.get(b);add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#d7b16e","stroke-width":1.3,"stroke-dasharray":"5 4","data-universe-link":a+"/"+b});}
+   for(const [a,b] of INTERREGIONAL_LINKS){const x=coords.get(a),y=coords.get(b);add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#f5d992","stroke-width":1.6,"stroke-dasharray":"1 3.2","stroke-linecap":"round","data-universe-link":a+"/"+b});}
    // Wheel and pinch zoom the map only; dragging never changes the selected region.
    let scale=1,drag=null,swallow=false;const pointers=new Map();
    const resize=(value,x,y)=>{const old=scale;scale=Math.max(1,Math.min(3,value));if(old===scale)return;const rect=frame.getBoundingClientRect(),px=x-rect.left,py=y-rect.top,left=(frame.scrollLeft+px)/old,top=(frame.scrollTop+py)/old;stage.style.setProperty("--atlas-zoom",String(scale));frame.scrollLeft=left*scale-px;frame.scrollTop=top*scale-py;};
