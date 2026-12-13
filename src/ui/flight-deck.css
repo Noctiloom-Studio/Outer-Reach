@@ -88,3 +88,45 @@
 #module-rack .module-socket[data-state=active]{background:linear-gradient(to top,#276747 var(--cycle,0%),#102333 var(--cycle,0%))}
 #module-rack .module-socket[data-state=active] img{transform:translateY(-3px)}
 @media(max-height:500px){#flight-vital-summary{font-size:7px;gap:0;line-height:1}}
+
+/* 19.4D/F — Atlas: three scales, cockpit-compatible frames. */
+#panel[data-view=map][open]{width:calc(100% - 8px);max-width:510px;height:calc(100% - var(--nav-height) - 12px);max-height:calc(100% - var(--nav-height) - 12px);margin:4px auto auto;inset:0;background:#07121b;border-image:url(../../assets/ui/premium/frame.svg) 16 stretch}
+#panel-body.navigation-map .map-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel-body.navigation-map :is(.oro-button,.map-heading,.map-destination){border:2px solid transparent;border-image:url(../../assets/ui/premium/frame.svg) 16 stretch;border-image-width:5px;border-radius:0;background:linear-gradient(145deg,#13232d,#08121b)}
+#panel-body.navigation-map .map-heading{padding:9px;min-height:44px;background:linear-gradient(90deg,#081721fa,#08172190),url(../../assets/space/backgrounds/premium-nebula.png) right center/cover}
+#panel-body.navigation-map .oro-button[aria-pressed=true]{border-image-source:url(../../assets/ui/premium/frame-amber.svg);color:#e2ad62}
+#panel-body.navigation-map .atlas-catalog{background:radial-gradient(ellipse at 38% 38%,#123d5160,#050c13 85%),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+.atlas-region-label,.atlas-star-node,.atlas-bridge{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;color:#dceaf2;font:inherit;display:grid;justify-items:center;gap:2px;padding:2px;text-align:center;cursor:pointer}
+.atlas-region-label{width:37%;background:#07121bd9;padding:5px;font-size:clamp(10px,2.7cqw,14px)}
+.atlas-region-label small,.atlas-star-node small{font-size:clamp(8px,2cqw,11px);color:#a7c3d0}
+.atlas-region-label[aria-pressed=true],.atlas-star-node[aria-pressed=true] i{outline:1px solid #e2ad62;outline-offset:3px}
+.atlas-star-node{transform:translate(-50%,-10px);width:24%;font-size:clamp(9px,2.3cqw,13px);line-height:1.1}
+.atlas-star-node i{display:block;width:17px;height:17px;border-radius:50%;border:2px solid var(--region);background:radial-gradient(circle,var(--region) 0 35%,#07121b 40%);box-shadow:0 0 8px var(--region)}
+.atlas-star-node[data-current=true] i{outline:2px solid #e5f4ff;outline-offset:3px}
+.atlas-bridge{font-size:9px;color:#e2ad62;background:#07121b}
+#panel-body.navigation-map .map-stage{background:radial-gradient(ellipse at center,#10232c88,#07111bd9),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+@media(max-height:500px){#panel[data-view=map][open]{height:calc(100% - 6px);max-height:calc(100% - 6px)}#panel-body.navigation-map .map-heading{min-height:0;padding:3px}}
+
+/* Atlas full portrait page: same navigation strip and frames as the flight deck. */
+#panel[data-view=map][open]{height:calc(100% - 8px);max-height:calc(100% - 8px);max-width:none;padding:6px;gap:4px;margin:auto}
+#panel[data-view=map]>header{min-height:24px;padding:0 3px 3px;display:flex;align-items:center;justify-content:space-between}
+#panel[data-view=map]>header h2{font-size:clamp(10px,2.5cqw,15px);letter-spacing:.08em;text-transform:uppercase}
+#panel[data-view=map] #panel-close{min-width:30px;min-height:25px;padding:0;border-image:url(../../assets/ui/premium/frame.svg) 16 stretch;border:1px solid #526b78;background:#0b1821}
+.atlas-bottom-nav{display:none}
+#panel[data-view=map][open] .atlas-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;height:var(--nav-height);flex:none}
+.atlas-bottom-nav .oro-tab{display:grid;grid-template-rows:minmax(0,1fr) 1.3em;justify-items:center;align-items:center;min-width:0;padding:3px 1px;border:2px solid transparent;border-image:url(../../assets/ui/premium/frame.svg) 16 stretch;border-image-width:6px;background:linear-gradient(145deg,#13232d,#08121b);color:#e1e9ed;font-size:clamp(9px,2.25cqw,16px);line-height:1.2}
+.atlas-bottom-nav .oro-tab[aria-pressed=true]{border-image-source:url(../../assets/ui/premium/frame-amber.svg);color:#e2ad62}
+.atlas-bottom-nav .oro-icon{width:clamp(24px,6.6cqw,46px);height:clamp(24px,6.6cqw,46px);object-fit:contain}
+#panel-body.navigation-map .map-heading{display:flex;align-items:center;gap:9px;min-height:54px}
+.atlas-emblem{width:38px;height:38px;object-fit:contain;flex:none}
+#panel-body.navigation-map .map-heading>div{display:grid;gap:3px;min-width:0}
+#panel-body.navigation-map .atlas-catalog{background:radial-gradient(ellipse at 38% 38%,#123d5160,#050c13 85%),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+#panel-body.navigation-map .atlas-catalog .atlas-stage{min-height:var(--atlas-min-height)}
+#panel-body.navigation-map .map-field{position:relative;overflow:auto;place-items:start center;overscroll-behavior:contain}
+#panel-body.navigation-map .map-stage{height:calc(min(100cqh,150cqw) * var(--local-zoom,1));max-width:none;flex:none}
+.atlas-local-tools{position:sticky;bottom:4px;left:4px;justify-self:start;display:flex;gap:3px;z-index:5;height:0;align-items:end}
+.atlas-local-tools button{width:30px;height:28px;padding:0}
+#panel-body.navigation-map .map-pilot{width:13px;height:15px;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%);background:#43d9a1;border-radius:0;transform:translate(-50%,-50%) rotate(var(--heading,0rad));box-shadow:none}
+#panel-body.navigation-map .map-pin{font-size:19px;color:var(--pin)}
+#panel-body.navigation-map .map-destination{min-height:32px}
+@media(max-height:500px){#panel[data-view=map][open]{gap:2px;padding:3px}#panel-body.navigation-map .map-heading{min-height:28px;padding:3px;gap:4px}.atlas-emblem{width:24px;height:24px}#panel[data-view=map] .atlas-bottom-nav{height:36px}.atlas-bottom-nav .oro-icon{width:20px;height:20px}.atlas-bottom-nav .oro-tab{font-size:8px;padding:1px}.atlas-catalog .atlas-stage{min-height:240px}}

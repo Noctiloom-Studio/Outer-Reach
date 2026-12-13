@@ -6,7 +6,7 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".png":"image/png",".svg":"image/svg+xml",".json":"application/json"};
 const allowed=/^(?:index\.html|src\/|assets\/|docs\/ui\/)/;
 const server=createServer(async(req,res)=>{try{
- const path=decodeURIComponent(new URL(req.url,"http://localhost").pathname);const file=resolve(root,"."+ (path==="/"?"/index.html":path));const rel=relative(root,file).split(sep).join("/");
+ const path=decodeURIComponent(new URL(req.url,"http://localhost").pathname);if(path==="/dev.html"){const html=(await readFile(resolve(root,"index.html"),"utf8")).replace("<head>",'<head><meta name="oro-dev-sandbox" content="1">');res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"});res.end(html);return;}const file=resolve(root,"."+ (path==="/"?"/index.html":path));const rel=relative(root,file).split(sep).join("/");
  if(!allowed.test(rel)||rel.startsWith("../")||!types[extname(file)]||!(await stat(file)).isFile()){res.writeHead(404);res.end("Not found");return;}
  if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405);res.end();return;}
  res.writeHead(200,{"Content-Type":types[extname(file)],"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(req.method==="HEAD"?undefined:await readFile(file));
