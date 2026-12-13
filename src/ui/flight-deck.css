@@ -130,3 +130,12 @@
 #panel-body.navigation-map .map-pin{font-size:19px;color:var(--pin)}
 #panel-body.navigation-map .map-destination{min-height:32px}
 @media(max-height:500px){#panel[data-view=map][open]{gap:2px;padding:3px}#panel-body.navigation-map .map-heading{min-height:28px;padding:3px;gap:4px}.atlas-emblem{width:24px;height:24px}#panel[data-view=map] .atlas-bottom-nav{height:36px}.atlas-bottom-nav .oro-icon{width:20px;height:20px}.atlas-bottom-nav .oro-tab{font-size:8px;padding:1px}.atlas-catalog .atlas-stage{min-height:240px}}
+
+/* Universe territory chart — fill the available portrait area. */
+#panel-body.navigation-map[data-map-mode=universe] .atlas-universe{flex:1;min-height:0;touch-action:none;cursor:grab;scrollbar-width:none;background:radial-gradient(ellipse at 45% 45%,#102d4160,#050c1355),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+.atlas-universe::-webkit-scrollbar{display:none}
+#panel-body.navigation-map .atlas-universe .atlas-stage{width:calc(100% * var(--atlas-zoom,1));height:calc(100% * var(--atlas-zoom,1));min-height:0;user-select:none}
+.atlas-universe[data-dragging=true]{cursor:grabbing}
+.atlas-universe .atlas-region-label{width:39%;background:#07121bd9;border:1px solid #688da277;padding:5px 2px;color:#e4edf4;font-size:clamp(10px,3cqw,17px);line-height:1.2}
+.atlas-universe .atlas-region-label[aria-pressed=true]{border-color:#e2ad62;outline:none}
+.atlas-universe [data-universe-territory][data-selected=true]{stroke-width:1.8;filter:drop-shadow(0 0 3px #79d3ac)}

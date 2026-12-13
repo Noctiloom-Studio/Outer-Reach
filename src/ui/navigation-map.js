@@ -72,15 +72,45 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   const tools=node("div",undefined,"atlas-tools");const pick=node("select");pick.setAttribute("aria-label",universe?"Région":"Système");
   for(const item of universe?REGIONS:r.systems){const o=node("option",item.name||item.label);o.value=item.id;pick.append(o);}
   pick.value=universe?regionId:catalogTarget;pick.addEventListener("change",()=>{if(universe){regionId=pick.value;catalogTarget=regionById(regionId).systems[0].id;}else catalogTarget=pick.value;draw();});
-  const minus=button("−",()=>{zoom=Math.max(1,zoom-.25);draw();}),plus=button("+",()=>{zoom=Math.min(2,zoom+.25);draw();});minus.dataset.atlasZoom="out";plus.dataset.atlasZoom="in";minus.disabled=zoom<=1;plus.disabled=zoom>=2;tools.append(pick,minus,plus);body.append(tools);
+  const minus=button("−",()=>{zoom=Math.max(1,zoom-.25);draw();}),plus=button("+",()=>{zoom=Math.min(2,zoom+.25);draw();});minus.dataset.atlasZoom="out";plus.dataset.atlasZoom="in";minus.disabled=zoom<=1;plus.disabled=zoom>=2;tools.append(pick,minus,plus);if(!universe)body.append(tools);
   const frame=node("div",undefined,"atlas-frame atlas-catalog"),stage=node("div",undefined,"atlas-stage");stage.style.setProperty("--atlas-zoom",String(zoom));stage.style.setProperty("--atlas-min-height",Math.round(300*zoom)+"px");frame.append(stage);
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 340 380");svg.setAttribute("preserveAspectRatio","none");svg.classList.add("atlas-lines");svg.setAttribute("aria-hidden","true");stage.append(svg);
   const add=(name,attrs)=>{const e=document.createElementNS(svg.namespaceURI,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);return e;};
   for(let i=0;i<120;i++)add("circle",{cx:i*137.39%w,cy:i*83.71%h,r:i%13===0?1:.4,fill:"#a3c8de",opacity:.45});
   const pos=(b,x,y)=>{b.style.left=x/w*100+"%";b.style.top=y/h*100+"%";stage.append(b);};
   if(universe){
-   for(const [a,b] of INTERREGIONAL_LINKS){const x=positions[REGIONS.findIndex(r=>r.id===systemById(a).regionId)],y=positions[REGIONS.findIndex(r=>r.id===systemById(b).regionId)];add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#d7b16e","stroke-dasharray":"5 4","data-universe-link":a+"/"+b});}
-   REGIONS.forEach((g,i)=>{const [x,y]=positions[i];add("ellipse",{cx:x,cy:y,rx:70,ry:45,fill:g.color,"fill-opacity":.1,stroke:g.color,"stroke-dasharray":"4 3"});g.systems.forEach((s,j)=>add("circle",{cx:x+Math.sin(j*2.4)*52,cy:y+Math.cos(j*1.7)*31,r:2.5,fill:orionColor(s.danger)}));const b=button("",()=>{regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.append(node("strong",g.name),node("small","10 systèmes"));pos(b,x,y);});
+   frame.classList.add("atlas-universe");stage.style.setProperty("--atlas-min-height","0px");
+   // Territory outlines are cartographic artwork, while stars and links are canonical data.
+   const territories=[
+    {box:[13,17,184,150],label:[102,89],path:"M8 80 L20 65 20 55 34 47 43 47 43 35 62 35 69 22 89 22 99 10 109 10 118 26 132 26 132 39 150 39 161 32 175 32 187 45 190 58 206 58 216 72 211 87 211 99 196 111 183 111 183 124 163 124 154 139 132 139 117 151 100 151 91 166 75 169 66 155 48 155 48 142 30 142 30 123 17 114 17 99 8 94 Z"},
+    {box:[192,104,137,156],label:[267,191],path:"M186 159 L199 148 211 148 211 137 225 128 240 128 240 115 252 108 267 108 275 96 289 96 289 117 301 126 316 126 316 139 330 147 336 164 331 180 336 190 324 206 324 222 308 229 296 229 289 245 272 245 261 255 245 249 230 249 220 234 203 234 196 222 182 218 188 202 201 189 185 183 Z"},
+    {box:[19,232,185,132],label:[112,306],path:"M10 294 L22 280 22 264 40 256 49 240 65 240 76 222 88 232 103 232 103 246 123 246 123 258 145 258 153 270 173 270 173 282 190 282 190 296 210 305 219 316 214 332 196 332 184 348 165 348 158 360 138 360 126 369 106 364 91 373 75 362 57 362 49 349 32 349 32 337 17 330 17 314 8 308 Z"}
+   ];
+   const defs=document.createElementNS(svg.namespaceURI,"defs");svg.append(defs);
+   const coords=new Map();
+   REGIONS.forEach((g,i)=>{
+    const t=territories[i],clip=document.createElementNS(svg.namespaceURI,"clipPath"),shape=document.createElementNS(svg.namespaceURI,"path");clip.id="atlas-clip-"+g.id;shape.setAttribute("d",t.path);clip.append(shape);defs.append(clip);
+    const gradient=document.createElementNS(svg.namespaceURI,"radialGradient");gradient.id="atlas-glow-"+g.id;
+    for(const [offset,opacity] of [["0%",".27"],["100%",".06"]]){const stop=document.createElementNS(svg.namespaceURI,"stop");stop.setAttribute("offset",offset);stop.setAttribute("stop-color",g.color);stop.setAttribute("stop-opacity",opacity);gradient.append(stop);}defs.append(gradient);
+    const outline=add("path",{d:t.path,fill:"url(#"+gradient.id+")",stroke:g.color,"stroke-width":1.1,"stroke-linejoin":"round","data-universe-territory":g.id,"data-selected":String(g.id===regionId)});
+    outline.style.pointerEvents="auto";outline.style.cursor="pointer";outline.addEventListener("click",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();});
+    for(let x=0;x<=340;x+=15)add("line",{x1:x,y1:0,x2:x,y2:380,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
+    for(let y=0;y<=380;y+=15)add("line",{x1:0,y1:y,x2:340,y2:y,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
+    const [bx,by,bw,bh]=t.box;
+    for(const s of g.systems)coords.set(s.id,[bx+(s.x/340)*bw,by+(s.y/380)*bh]);
+    const seen=new Set();for(const s of g.systems)for(const id of s.destinations){const key=[s.id,id].sort().join("/");if(seen.has(key)||!coords.has(id))continue;seen.add(key);const [x,y]=coords.get(s.id),[xx,yy]=coords.get(id);add("line",{x1:x,y1:y,x2:xx,y2:yy,stroke:g.color,"stroke-opacity":.42,"stroke-width":.8,"clip-path":"url(#"+clip.id+")","data-universe-internal":key});}
+    for(const s of g.systems){const [x,y]=coords.get(s.id);add("circle",{cx:x,cy:y,r:2.6,fill:orionColor(s.danger),stroke:g.color,"stroke-width":.5,"data-universe-system":s.id});}
+    const b=button("",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.append(node("strong",g.name),node("small","10 systèmes"));pos(b,...t.label);
+   });
+   for(const [a,b] of INTERREGIONAL_LINKS){const x=coords.get(a),y=coords.get(b);add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#d7b16e","stroke-width":1.3,"stroke-dasharray":"5 4","data-universe-link":a+"/"+b});}
+   // Wheel and pinch zoom the map only; dragging never changes the selected region.
+   let scale=1,drag=null,swallow=false;const pointers=new Map();
+   const resize=(value,x,y)=>{const old=scale;scale=Math.max(1,Math.min(3,value));if(old===scale)return;const rect=frame.getBoundingClientRect(),px=x-rect.left,py=y-rect.top,left=(frame.scrollLeft+px)/old,top=(frame.scrollTop+py)/old;stage.style.setProperty("--atlas-zoom",String(scale));frame.scrollLeft=left*scale-px;frame.scrollTop=top*scale-py;};
+   frame.addEventListener("wheel",e=>{e.preventDefault();resize(scale*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);},{passive:false});
+   frame.addEventListener("pointerdown",e=>{if(e.button!==0)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:frame.scrollTop};swallow=false;frame.dataset.dragging="false";}else{drag=null;swallow=true;frame.dataset.dragging="true";}});
+   frame.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const previous=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1],before=Math.hypot(previous.x-other.x,previous.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(before>0)resize(scale*after/before,(e.clientX+other.x)/2,(e.clientY+other.y)/2);return;}if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){swallow=true;frame.dataset.dragging="true";frame.setPointerCapture(e.pointerId);frame.scrollLeft=drag.left+drag.x-e.clientX;frame.scrollTop=drag.top+drag.y-e.clientY;}});
+   const release=e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null;};frame.addEventListener("pointerup",release);frame.addEventListener("pointercancel",release);
+   frame.addEventListener("click",e=>{if(swallow){e.stopImmediatePropagation();e.preventDefault();swallow=false;frame.dataset.dragging="false";}},true);
   }else{
    const seen=new Set();for(const s of r.systems)for(const id of s.destinations){const d=systemById(id),key=[s.id,id].sort().join("/");if(seen.has(key))continue;seen.add(key);add("line",{x1:s.x,y1:s.y,x2:d.x,y2:d.y,stroke:route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?"#e2ad62":"#7096ab","stroke-width":route.some((id,i)=>i>0&&[route[i-1],id].sort().join("/")===key)?2.4:1.4,"data-catalog-edge":key});}
    for(const s of r.systems){const b=button("",()=>{catalogTarget=s.id;draw();},"atlas-star-node");b.dataset.catalogSystem=s.id;b.dataset.current=String(s.liveId===world.sectorId);b.setAttribute("aria-pressed",String(s.id===catalogTarget));b.style.setProperty("--region",orionColor(s.danger));b.append(node("i"),node("strong",s.label),node("small","ORION "+getOrionGrade(s.danger).roman));pos(b,s.x,s.y);}
@@ -88,9 +118,9 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   }
   body.append(frame);frame.scrollLeft=atlasScroll.left;frame.scrollTop=atlasScroll.top;
   const detail=node("div",undefined,"map-destination atlas-destination");
-  if(universe){detail.append(node("strong",r.name),node("small","10 systèmes · 50 stations prévues · ORION "+getOrionGrade(Math.min(...r.systems.map(s=>s.danger))).roman+" à "+getOrionGrade(Math.max(...r.systems.map(s=>s.danger))).roman));body.append(detail,button("Explorer la région",()=>{tab="region";zoom=1;draw();}));}
+  if(universe){detail.append(node("strong",r.name),node("small","10 systèmes · 50 stations prévues · ORION "+getOrionGrade(Math.min(...r.systems.map(s=>s.danger))).roman+" à "+getOrionGrade(Math.max(...r.systems.map(s=>s.danger))).roman));body.append(detail);}
   else{detail.append(node("strong",target.label),node("small",formatOrion(target.danger)),node("small",target.liveId?"Système jouable · réseau actuel":"Cartographié · ouverture future"),node("small",route.length>1?"Route ORION : "+(route.length-1)+" saut(s) · "+route.map(id=>systemById(id).label).join(" → "):"Position actuelle","atlas-route-copy"));body.append(detail);const action=button(target.liveId===world.sectorId?"Voir le système actuel":target.liveId?"Itinéraire disponible":"Système non ouvert",()=>{if(target.liveId===world.sectorId){tab="local";filter="all";}else{networkTarget=target.liveId;tab="network";}draw();});action.disabled=!target.liveId;body.append(action);}
-  const legend=node("div",undefined,"atlas-legend");for(let i=1;i<=5;i++){const e=node("span","● "+getOrionGrade(i).roman);e.style.color=orionColor(i);legend.append(e);}body.append(legend);
+  const legend=node("div",undefined,"atlas-legend");for(let i=1;i<=5;i++){const e=node("span","● "+getOrionGrade(i).roman);e.style.color=orionColor(i);legend.append(e);}if(!universe)body.append(legend);
  }
  function destination(q){
   const detail=node("div",undefined,"map-destination");detail.append(node("strong",q?q.label:"Aucune destination"),node("small",q?q.distance.toLocaleString("fr-FR")+" u"+(q.security?" · "+q.security:""):points.length?"—":"Scannez les infrastructures à proximité"));body.append(detail);
