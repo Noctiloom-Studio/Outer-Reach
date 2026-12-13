@@ -82,9 +82,9 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
    frame.classList.add("atlas-universe");stage.style.setProperty("--atlas-min-height","0px");
    // Territory outlines are cartographic artwork, while stars and links are canonical data.
    const territories=[
-    {box:[13,17,184,150],label:[102,89],path:"M8 80 L20 65 20 55 34 47 43 47 43 35 62 35 69 22 89 22 99 10 109 10 118 26 132 26 132 39 150 39 161 32 175 32 187 45 190 58 206 58 216 72 211 87 211 99 196 111 183 111 183 124 163 124 154 139 132 139 117 151 100 151 91 166 75 169 66 155 48 155 48 142 30 142 30 123 17 114 17 99 8 94 Z"},
-    {box:[192,104,137,156],label:[267,191],path:"M186 159 L199 148 211 148 211 137 225 128 240 128 240 115 252 108 267 108 275 96 289 96 289 117 301 126 316 126 316 139 330 147 336 164 331 180 336 190 324 206 324 222 308 229 296 229 289 245 272 245 261 255 245 249 230 249 220 234 203 234 196 222 182 218 188 202 201 189 185 183 Z"},
-    {box:[19,232,185,132],label:[112,306],path:"M10 294 L22 280 22 264 40 256 49 240 65 240 76 222 88 232 103 232 103 246 123 246 123 258 145 258 153 270 173 270 173 282 190 282 190 296 210 305 219 316 214 332 196 332 184 348 165 348 158 360 138 360 126 369 106 364 91 373 75 362 57 362 49 349 32 349 32 337 17 330 17 314 8 308 Z"}
+    {box:[13,17,184,150],label:[117,13],path:"M8 80 L20 65 20 55 34 47 43 47 43 35 62 35 69 22 89 22 99 10 109 10 118 26 132 26 132 39 150 39 161 32 175 32 187 45 190 58 206 58 216 72 211 87 211 99 196 111 183 111 183 124 163 124 154 139 132 139 117 151 100 151 91 166 75 169 66 155 48 155 48 142 30 142 30 123 17 114 17 99 8 94 Z"},
+    {box:[192,104,137,156],label:[264,80],path:"M186 159 L199 148 211 148 211 137 225 128 240 128 240 115 252 108 267 108 275 96 289 96 289 117 301 126 316 126 316 139 330 147 336 164 331 180 336 190 324 206 324 222 308 229 296 229 289 245 272 245 261 255 245 249 230 249 220 234 203 234 196 222 182 218 188 202 201 189 185 183 Z"},
+    {box:[19,232,185,132],label:[112,207],path:"M10 294 L22 280 22 264 40 256 49 240 65 240 76 222 88 232 103 232 103 246 123 246 123 258 145 258 153 270 173 270 173 282 190 282 190 296 210 305 219 316 214 332 196 332 184 348 165 348 158 360 138 360 126 369 106 364 91 373 75 362 57 362 49 349 32 349 32 337 17 330 17 314 8 308 Z"}
    ];
    const defs=document.createElementNS(svg.namespaceURI,"defs");svg.append(defs);
    const coords=new Map();
@@ -100,7 +100,7 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
     for(const s of g.systems)coords.set(s.id,[bx+(s.x/340)*bw,by+(s.y/380)*bh]);
     const seen=new Set();for(const s of g.systems)for(const id of s.destinations){const key=[s.id,id].sort().join("/");if(seen.has(key)||!coords.has(id))continue;seen.add(key);const [x,y]=coords.get(s.id),[xx,yy]=coords.get(id);add("line",{x1:x,y1:y,x2:xx,y2:yy,stroke:g.color,"stroke-opacity":.42,"stroke-width":.8,"clip-path":"url(#"+clip.id+")","data-universe-internal":key});}
     for(const s of g.systems){const [x,y]=coords.get(s.id);add("circle",{cx:x,cy:y,r:2.6,fill:orionColor(s.danger),stroke:g.color,"stroke-width":.5,"data-universe-system":s.id});}
-    const b=button("",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.append(node("strong",g.name),node("small","10 systèmes"));pos(b,...t.label);
+    const b=button("",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.style.setProperty("--territory-color",g.color);b.setAttribute("aria-label",g.name);b.append(node("strong",g.name));pos(b,...t.label);
    });
    for(const [a,b] of INTERREGIONAL_LINKS){const x=coords.get(a),y=coords.get(b);add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#d7b16e","stroke-width":1.3,"stroke-dasharray":"5 4","data-universe-link":a+"/"+b});}
    // Wheel and pinch zoom the map only; dragging never changes the selected region.
