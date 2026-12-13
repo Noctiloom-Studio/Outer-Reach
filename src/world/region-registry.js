@@ -645,3 +645,13 @@ export const regionById=id=>REGIONS.find(r=>r.id===id);
 export const systemById=id=>SYSTEMS.find(s=>s.id===id);
 export const liveSystem=id=>SYSTEMS.find(s=>s.liveId===id);
 export const INTERREGIONAL_LINKS=[["oree-erevan","onyx-kharon"],["onyx-obsidia","vesper-nymeris"]];
+
+// Route on the approved chart, independent from the currently available flight network.
+export function catalogRoute(from,to){
+ if(!systemById(from)||!systemById(to))return [];
+ const queue=[[from]],seen=new Set([from]);
+ for(let i=0;i<queue.length;i++){const path=queue[i],id=path.at(-1);if(id===to)return path;
+ const links=[...systemById(id).destinations,...INTERREGIONAL_LINKS.filter(p=>p.includes(id)).map(p=>p.find(x=>x!==id))];
+ for(const next of links)if(!seen.has(next)){seen.add(next);queue.push([...path,next]);}}
+ return [];
+}
