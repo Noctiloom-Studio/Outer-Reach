@@ -136,6 +136,8 @@
 .atlas-universe::-webkit-scrollbar{display:none}
 #panel-body.navigation-map .atlas-universe .atlas-stage{width:calc(100% * var(--atlas-zoom,1));height:calc(100% * var(--atlas-zoom,1));min-height:0;user-select:none}
 .atlas-universe[data-dragging=true]{cursor:grabbing}
-.atlas-universe .atlas-region-label{width:39%;background:#07121bd9;border:1px solid #688da277;padding:5px 2px;color:#e4edf4;font-size:clamp(10px,3cqw,17px);line-height:1.2}
-.atlas-universe .atlas-region-label[aria-pressed=true]{border-color:#e2ad62;outline:none}
+.atlas-universe .atlas-region-label{width:max-content;max-width:48%;background:none;border:0;padding:4px 2px;color:var(--territory-color);font-size:clamp(9px,2.4cqw,14px);line-height:1.15;letter-spacing:.065em;text-transform:uppercase;text-shadow:0 1px 3px #02070c,0 0 7px #02070c,0 0 12px var(--territory-color)}
+.atlas-universe .atlas-region-label strong{font-weight:600}
+.atlas-universe .atlas-region-label:focus-visible{outline:1px dashed var(--territory-color);outline-offset:2px}
+.atlas-universe .atlas-region-label[aria-pressed=true]{color:var(--territory-color)}
 .atlas-universe [data-universe-territory][data-selected=true]{stroke-width:1.8;filter:drop-shadow(0 0 3px #79d3ac)}
