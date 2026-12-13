@@ -1,3 +1,4 @@
+import {seedDevStation} from "../core/dev-sandbox.js";
 import {stationSupports} from "../world/sector-layout.js";
 import {renderStorage} from "./ship-panel.js";
 import {analyzeData} from "../core/exploration.js";
@@ -19,10 +20,10 @@ export function createStationPanel(world,onUndock,onChange=()=>{}){
  function refresh(){
   const station=dockedStation(world);if(!station)return;
   const available=key=>key==="industry"?stationSupports(station,"refining")||stationSupports(station,"assembly"):stationSupports(station,key);if(!available(tab))tab="storage";
-  heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+world.player.credits+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
+  if(world.player.devSandbox)seedDevStation(world,station);heading.textContent=station.label;const cargo=world.player.cargo;summary.textContent="Crédits : "+(world.player.devSandbox?"∞":world.player.credits)+" · Soute : "+formatVolume(cargoUsed(cargo))+"/"+formatVolume(cargo.capacity)+" m³";
   summary.dataset.credits=String(world.player.credits);summary.dataset.cargo=String(cargoUsed(cargo));body.replaceChildren();body.classList.toggle("station-market",tab==="market");dialog.dataset.service=tab;for(const b of tabs){b.hidden=!available(b.dataset.stationTab);b.setAttribute("aria-pressed",String(b.dataset.stationTab===tab));}
   const update=r=>{feedback.textContent=hangarMessage(r.reason);if(r.ok)onChange();refresh();};
-  if(tab==="storage"){renderStorage(world,body,update);return;}
+  if(tab==="storage"){if(world.player.devSandbox){const refill=button("DEV · Ajouter 10 de chaque ressource",()=>{seedDevStation(world,station,true);onChange();refresh();});refill.dataset.devRefill="true";body.append(refill);}renderStorage(world,body,update);return;}
   if(tab==="hangar"){renderHangar(world,body,update);return;}
   if(tab==="modules"){renderModules(world,body,update);return;}
   if(tab==="industry"){renderIndustry(world,body,update);return;}

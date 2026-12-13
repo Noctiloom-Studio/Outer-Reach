@@ -1,3 +1,4 @@
+import {DEV_SAVE_KEY,prepareDevWorld,refreshDevCredits} from "./core/dev-sandbox.js";
 import {cancelAutopilot} from "./core/autopilot.js";
 import {investigation,investigate,investigationMessage,INVESTIGATE_RANGE} from "./core/exploration.js";
 import {scanContacts} from "./core/scanner.js";
@@ -14,12 +15,15 @@ import {createRenderer} from "./render/space.js";
 import {createHud} from "./ui/hud.js";
 import {createHudState} from "./ui/hud-model.js";
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
-const initial=readSave(storage),world=initial.world||createWorld(),hudState=createHudState(),clock={accumulator:0};
-let localSave=createLocalSave(storage,initial),activeKey=SAVE_KEY,cloudSession=null,started=false,paused=false;
+const devSandbox=document.querySelector('meta[name="oro-dev-sandbox"]')?.content==="1"&&!document.querySelector('meta[name="oro-build"]');
+const saveKey=devSandbox?DEV_SAVE_KEY:SAVE_KEY;
+const initial=readSave(storage,saveKey),world=initial.world||createWorld(),hudState=createHudState(),clock={accumulator:0};
+if(devSandbox)prepareDevWorld(world);
+let localSave=createLocalSave(storage,initial,saveKey),activeKey=saveKey,cloudSession=null,started=false,paused=false;
 let accountUid=null,accountBusy=false,selection=null;
 const saveStatus=document.querySelector("#save-status"),play=document.querySelector("#play");
 if(initial.world){play.textContent="Reprendre";saveStatus.textContent="Progression locale disponible";}else if(!initial.ok)saveStatus.textContent="Sauvegarde inaccessible ou incompatible : aucune écriture ne sera effectuée.";
-function saveProgress(){if(!started)return;const r=localSave.write(world);if(r.ok&&!r.unchanged&&cloudSession&&!cloudSession.blocked&&pilotCloudState==="ok")cloudMessage({status:"pending",message:"Modifications locales en attente de synchronisation."});if(!r.ok&&cloudSession&&!cloudSession.blocked)cloudSession.block();if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
+function saveProgress(){if(!started)return;refreshDevCredits(world);const r=localSave.write(world);if(r.ok&&!r.unchanged&&cloudSession&&!cloudSession.blocked&&pilotCloudState==="ok")cloudMessage({status:"pending",message:"Modifications locales en attente de synchronisation."});if(!r.ok&&cloudSession&&!cloudSession.blocked)cloudSession.block();if(r.ok)saveStatus.textContent="Progression enregistrée sur cet appareil";else saveStatus.textContent=r.reason==="conflict"?"Sauvegarde modifiée ailleurs. Rechargez pour reprendre la dernière version.":"Sauvegarde locale indisponible. Progression non enregistrée.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}
 window.addEventListener("storage",e=>{if(e.key===activeKey&&started){localSave.block();if(cloudSession)cloudSession.block();saveStatus.textContent="Autre session détectée. Rechargez pour éviter un écrasement.";document.querySelector("#save-indicator").textContent=saveStatus.textContent;}});
 world.player.fleetTest=new URLSearchParams(location.search).get("fleet-test")==="1";
 const canvas=document.querySelector("#world"),launch=document.querySelector("#launch"),controls=document.querySelector("#controls"),nav=document.querySelector("#nav");
@@ -41,7 +45,7 @@ function requestUndock(){
 function requestJump(){
  if(!enabled())return;
  cancelAutopilot(world);const result=travel(world);
- if(result.ok){miningSerial=world.mining.serial;input.clear();clock.accumulator=0;report("Arrivée : "+result.label,"navigation","notice");canvas.focus();saveProgress();}
+ if(result.ok){if(devSandbox)prepareDevWorld(world);miningSerial=world.mining.serial;input.clear();clock.accumulator=0;report("Arrivée : "+result.label,"navigation","notice");canvas.focus();saveProgress();}
  else report(result.reason==="scan"?"Scannez les contacts avant de sauter":result.reason==="speed"?"Ralentissez avant le saut":result.reason==="distance"?"Approchez-vous de la porte":"Saut indisponible","navigation","warning");
 }
 const hud=createHud(world,hudState,value=>{paused=value;input.clear();clock.accumulator=0;},requestJump,requestScan,requestMine,requestDock);
@@ -90,6 +94,7 @@ function showChoices(){
  else accountMessage.textContent="Compte Google connecté. Choisissez votre partie solo.";
 }
 async function prepareAccount(){
+ if(devSandbox)return;
  if(started||accountBusy||!partie)return;busy(true);selection=null;accountOptions.replaceChildren();
  accountMessage.textContent="Connexion au compte Noctiloom…";
  try{
@@ -130,7 +135,8 @@ async function chooseAccount(choice){
 const accountSheet=document.querySelector("#title-account-sheet"),newsSheet=document.querySelector("#title-news-sheet"),full=document.querySelector("#title-fullscreen");
 function openSheet(sheet){sheet.hidden=false;sheet.querySelector("button")?.focus();}
 function closeSheet(sheet,button){if(accountBusy&&sheet===accountSheet)return;sheet.hidden=true;button.focus();}
-accountButton.addEventListener("click",()=>{openSheet(accountSheet);void prepareAccount();});
+if(devSandbox){accountButton.hidden=true;accountButton.disabled=true;saveStatus.textContent="MODE DEV · 16 vaisseaux · crédits illimités · stocks de test locaux";document.querySelector("#game").dataset.devSandbox="true";document.querySelector("#pilot-detail").textContent="Bac à sable local, sans cloud";}
+accountButton.addEventListener("click",()=>{if(devSandbox)return;openSheet(accountSheet);void prepareAccount();});
 document.querySelector("#account-retry").addEventListener("click",prepareAccount);
 document.querySelector("#account-close").addEventListener("click",()=>closeSheet(accountSheet,accountButton));
 document.querySelector("#account-guest").addEventListener("click",()=>{if(!accountBusy){accountSheet.hidden=true;startGame();}});
@@ -149,5 +155,5 @@ let last=null;
 document.addEventListener("visibilitychange",()=>{last=null;clock.accumulator=0;input.clear();if(document.hidden){cancelAutopilot(world);saveProgress();}});
 window.addEventListener("pagehide",saveProgress);
 setInterval(saveProgress,5000);
-function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(paidCycleSerial!==world.mining.cycleSerial){paidCycleSerial=world.mining.cycleSerial;saveProgress();}if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;const event=world.mining.event;report(miningEventText(world),"mining",event?.kind==="energy"||event?.end==="energy"||event?.end==="full"||event?.end==="space"?"warning":event?.end==="depleted"?"notice":"info");saveProgress();}renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
+function frame(now){let scienceRespawned=false;const elapsed=last===null?0:(now-last)/1000;last=now;if(enabled())advance(clock,elapsed,dt=>{const movement=input.read();step(world,movement,dt);stepMining(world,dt,movement);updateRespawns(world);if(updateScienceRespawns(world))scienceRespawned=true;});else clock.accumulator=0;if(scienceRespawned)saveProgress();if(paidCycleSerial!==world.mining.cycleSerial){paidCycleSerial=world.mining.cycleSerial;saveProgress();}if(miningSerial!==world.mining.serial){miningSerial=world.mining.serial;const event=world.mining.event;report(miningEventText(world),"mining",event?.kind==="energy"||event?.end==="energy"||event?.end==="full"||event?.end==="space"?"warning":event?.end==="depleted"?"notice":"info");saveProgress();}refreshDevCredits(world);renderer.draw(elapsed,enabled());hud.render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

@@ -19,6 +19,24 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+  sandbox:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer le bac à sable isolé
+        run: |
+          mkdir -p _sandbox
+          cp -R src assets tools package.json _sandbox/
+          python - <<'PY'
+          from pathlib import Path
+          Path("_sandbox/index.html").write_text(Path("index.html").read_text().replace("<head>", '<head><meta name="oro-dev-sandbox" content="1">', 1))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outer-reach-dev-sandbox
+          path: _sandbox
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify
