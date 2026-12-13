@@ -81,7 +81,7 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   if(universe){
    frame.classList.add("atlas-universe");stage.style.setProperty("--atlas-min-height","0px");
    // Territory outlines are cartographic artwork, while stars and links are canonical data.
-   const territories=[{"label":[104,19],"path":"M10 105 L22 90 22 75 37 66 49 66 49 55 65 55 75 43 94 43 104 34 119 34 130 47 144 47 144 59 164 59 174 51 185 51 198 65 198 83 211 83 221 98 215 110 204 117 194 133 185 145 177 161 157 161 148 173 129 173 118 188 101 188 92 199 76 199 65 184 48 184 48 170 29 170 29 153 17 144 17 128 10 123 Z","stars":[[106,58],[58,82],[157,79],[37,115],[83,115],[131,115],[182,110],[58,151],[143,151],[178,140]]},{"label":[267,88],"path":"M204 117 L220 117 231 105 252 105 265 96 280 96 280 113 296 125 311 125 311 139 326 148 333 165 326 182 333 194 321 210 321 227 304 235 287 235 278 251 261 251 250 267 234 267 219 260 207 251 195 246 183 240 177 225 169 213 177 199 164 189 164 176 177 161 185 145 194 133 Z","stars":[[207,137],[250,119],[291,139],[193,180],[250,167],[309,179],[205,209],[280,213],[247,239],[207,235]]},{"label":[95,224],"path":"M10 300 L23 286 23 272 40 262 52 262 63 249 77 249 86 237 100 243 117 243 129 254 145 254 158 245 170 245 183 240 195 246 207 251 219 260 211 277 211 292 224 305 214 323 197 323 185 340 166 340 155 354 135 354 123 367 106 360 91 371 77 360 60 360 48 346 31 346 31 331 17 325 17 312 Z","stars":[[181,260],[77,269],[142,272],[65,296],[117,293],[183,294],[48,323],[103,325],[163,327],[125,349]]}];
+   const territories=[{"label":[104,19],"path":"M10 105 L22 90 22 75 37 66 49 66 49 55 65 55 75 43 94 43 104 34 119 34 130 47 144 47 144 59 164 59 174 51 185 51 198 65 198 83 211 83 221 98 215 110 204 117 194 133 185 145 177 161 157 161 148 173 129 173 118 188 101 188 92 199 76 199 65 184 48 184 48 170 29 170 29 153 17 144 17 128 10 123 Z","origin":[20.449999999999974,16.505999999999986],"scale":0.5150000000000001},{"label":[267,78],"path":"M204 117 L220 117 231 105 252 105 265 96 280 96 280 113 296 125 311 125 311 139 326 148 333 165 326 182 333 194 321 210 321 227 304 235 287 235 278 251 261 251 250 267 234 267 219 260 207 251 195 246 183 240 177 225 169 213 177 199 164 189 164 176 177 161 185 145 194 133 Z","origin":[163.27499999999998,92.88199999999998],"scale":0.46500000000000014},{"label":[95,224],"path":"M10 300 L23 286 23 272 40 262 52 262 63 249 77 249 86 237 100 243 117 243 129 254 145 254 158 245 170 245 183 240 195 246 207 251 219 260 211 277 211 292 224 305 214 323 197 323 185 340 166 340 155 354 135 354 123 367 106 360 91 371 77 360 60 360 48 346 31 346 31 331 17 325 17 312 Z","origin":[41.187499999999986,233.8],"scale":0.37500000000000006}];
    const defs=document.createElementNS(svg.namespaceURI,"defs");svg.append(defs);
    const coords=new Map();
    REGIONS.forEach((g,i)=>{
@@ -92,12 +92,25 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
     outline.style.pointerEvents="auto";outline.style.cursor="pointer";outline.addEventListener("click",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();});
     for(let x=0;x<=340;x+=15)add("line",{x1:x,y1:0,x2:x,y2:380,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
     for(let y=0;y<=380;y+=15)add("line",{x1:0,y1:y,x2:340,y2:y,stroke:g.color,"stroke-opacity":.12,"stroke-width":.5,"clip-path":"url(#"+clip.id+")"});
-    g.systems.forEach((s,j)=>coords.set(s.id,t.stars[j]));
+    g.systems.forEach(s=>coords.set(s.id,[t.origin[0]+s.x*t.scale,t.origin[1]+s.y*t.scale]));
     const seen=new Set();for(const s of g.systems)for(const id of s.destinations){const key=[s.id,id].sort().join("/");if(seen.has(key)||!coords.has(id))continue;seen.add(key);const [x,y]=coords.get(s.id),[xx,yy]=coords.get(id);add("line",{x1:x,y1:y,x2:xx,y2:yy,stroke:g.color,"stroke-opacity":.42,"stroke-width":.8,"clip-path":"url(#"+clip.id+")","data-universe-internal":key});}
     for(const s of g.systems){const [x,y]=coords.get(s.id);add("circle",{cx:x,cy:y,r:2.6,fill:orionColor(s.danger),stroke:g.color,"stroke-width":.5,"data-universe-system":s.id});}
     const b=button("",()=>{if(frame.dataset.dragging==="true")return;regionId=g.id;catalogTarget=g.systems[0].id;draw();},"atlas-region-label");b.dataset.catalogRegion=g.id;b.setAttribute("aria-pressed",String(g.id===regionId));b.style.setProperty("--territory-color",g.color);b.setAttribute("aria-label",g.name);b.append(node("strong",g.name));pos(b,...t.label);
    });
-   for(const [a,b] of INTERREGIONAL_LINKS){const x=coords.get(a),y=coords.get(b);add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"#f5d992","stroke-width":1.6,"stroke-dasharray":"1 3.2","stroke-linecap":"round","data-universe-link":a+"/"+b});}
+   for(const [a,b] of INTERREGIONAL_LINKS){
+    const x=coords.get(a),y=coords.get(b),ra=REGIONS.findIndex(g=>g.id===systemById(a).regionId),rb=REGIONS.findIndex(g=>g.id===systemById(b).regionId);
+    const seam=ra===0?[[204,117],[194,133],[185,145],[177,161]]:[[183,240],[195,246],[207,251],[219,260]];
+    const dx=y[0]-x[0],dy=y[1]-x[1];
+    let cross=null;for(let i=1;i<seam.length;i++){const p=seam[i-1],q=seam[i],ex=q[0]-p[0],ey=q[1]-p[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-8)continue;const t=((p[0]-x[0])*ey-(p[1]-x[1])*ex)/den,u=((p[0]-x[0])*dy-(p[1]-x[1])*dx)/den;if(t>=0&&t<=1&&u>=0&&u<=1){cross=[x[0]+t*dx,x[1]+t*dy];break;}}
+    if(!cross)cross=ra===0?[190,139]:[201,249];
+    const d1=Math.hypot(cross[0]-x[0],cross[1]-x[1]),d2=Math.hypot(cross[0]-y[0],cross[1]-y[1]);
+    const near=(p,d)=>[cross[0]+(p[0]-cross[0])*Math.min(1,8/d),cross[1]+(p[1]-cross[1])*Math.min(1,8/d)];
+    const p=near(x,d1),q=near(y,d2);
+    add("line",{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:"none","data-universe-link":a+"/"+b});
+    add("line",{x1:x[0],y1:x[1],x2:p[0],y2:p[1],stroke:REGIONS[ra].color,"stroke-width":1,"stroke-opacity":.7});
+    add("line",{x1:q[0],y1:q[1],x2:y[0],y2:y[1],stroke:REGIONS[rb].color,"stroke-width":1,"stroke-opacity":.7});
+    add("line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:"#f5d992","stroke-width":1.6,"stroke-dasharray":"1 3.2","stroke-linecap":"round","data-universe-passage":a+"/"+b});
+   }
    // Wheel and pinch zoom the map only; dragging never changes the selected region.
    let scale=1,drag=null,swallow=false;const pointers=new Map();
    const resize=(value,x,y)=>{const old=scale;scale=Math.max(1,Math.min(3,value));if(old===scale)return;const rect=frame.getBoundingClientRect(),px=x-rect.left,py=y-rect.top,left=(frame.scrollLeft+px)/old,top=(frame.scrollTop+py)/old;stage.style.setProperty("--atlas-zoom",String(scale));frame.scrollLeft=left*scale-px;frame.scrollTop=top*scale-py;};
