@@ -152,3 +152,15 @@
 /* Approved connected territories: refined title ornaments, no opaque selection frame. */
 #panel-body.navigation-map .atlas-universe .atlas-region-label::before{content:"";position:absolute;bottom:1px;left:50%;width:4px;height:4px;background:currentColor;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 4px currentColor}
 #panel-body.navigation-map .atlas-universe .atlas-region-label{letter-spacing:.13em}
+
+/* Régions: même interaction directe et même surface utile que l'Univers. */
+#panel-body.navigation-map[data-map-mode=region] .atlas-regional{flex:1;min-height:0;touch-action:none;cursor:grab;scrollbar-width:none;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--territory-color) 13%,transparent),#050c1370),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+.atlas-regional::-webkit-scrollbar{display:none}
+#panel-body.navigation-map .atlas-regional .atlas-stage{width:calc(100% * var(--atlas-zoom,1));height:calc(100% * var(--atlas-zoom,1));min-height:0;user-select:none}
+.atlas-regional[data-dragging=true]{cursor:grabbing}
+.atlas-regional .atlas-star-node{width:22%;text-shadow:0 1px 3px #01070c,0 0 5px #01070c;gap:3px;outline:none;box-shadow:none;background:none;border:0}
+.atlas-regional .atlas-star-node small{color:var(--region);letter-spacing:.04em}
+.atlas-regional .atlas-star-node[aria-pressed=true] strong{color:#e2ad62}
+.atlas-regional .atlas-star-node:focus-visible i{outline:2px solid #e2ad62;outline-offset:3px}
+.atlas-regional .atlas-bridge{color:#e2ad62;background:transparent;text-shadow:0 1px 4px #01070c;white-space:nowrap;letter-spacing:.03em}
+#panel-body.navigation-map[data-map-mode=region] > .oro-button:last-child{flex:none;min-height:36px}
