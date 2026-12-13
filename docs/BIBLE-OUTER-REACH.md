@@ -1,6 +1,6 @@
 # Outer Reach — Bible de l’univers et des vaisseaux
 
-Noctiloom Studio — édition 1.22 — 11/12/2026.
+Noctiloom Studio — édition 1.23 — 13/12/2026.
 Document de référence interne en texte Markdown UTF-8. Complément canonique du [référentiel général](REFERENTIEL-OUTER-REACH-2.0.md).
 Les rubriques « canon » regroupent les décisions validées et les faits établis du projet ; les rubriques « à développer » ne sont ni des faits historiques imposés ni des fonctionnalités livrées. Le présent texte prévaut sur les anciennes propositions de nomenclature de vaisseaux. Une modification ultérieure du canon nécessite une validation explicite.
 
@@ -10,7 +10,9 @@ Outer Reach désigne la frontière spatiale : un univers industriel, immersif et
 
 Le joueur débute avec un petit appareil d’exploration, le Vega, dans les Marches d’Orée. L’ambition est de faire émerger des carrières de prospecteur, explorateur, commerçant, transporteur ou combattant, avec des boucles d’exploration, collecte, transport, commerce, missions et industrie. Aucune profession n’est une classe de personnage définitivement verrouillée. La liberté de changer de vaisseau et de spécialisation structure la progression. Ce dernier principe est un objectif de conception, pas une promesse de mécanisme réseau.
 
-## 2. Atlas initial et réseau — canon
+## 2. Atlas initial et réseau — canon historique du prototype
+
+**Clarification validée le 13/12/2026 :** les Marches d’Orée, les Failles d’Onyx et le Voile de Vesper sont des régions contenant chacune une petite dizaine de systèmes stellaires ; ORION s'applique à chaque système. Les quatre cartes ci-dessous décrivent l'état historique du moteur, pas la géographie finale. Le registre de conception et les cartes à trois échelles sont désormais centralisés dans la [Bible des régions, systèmes et atlas interstellaire](BIBLE-REGIONS-SYSTEMES.md). Les noms, ressources par système et liaisons nouvelles de cette annexe restent des propositions jusqu'à validation explicite.
 
 | Région / système | Secteur | ID technique | ORION | Minerais | Gaz prévus |
 |---|---|---|---|---|---|
@@ -229,3 +231,5 @@ La documentation ne constitue pas un déploiement. Aucun code, sprite, prix ou r
 - [Catalogue des ressources actuel](../src/world/resources.js), [secteurs actuels](../src/world/sectors.js), [grades ORION](../src/world/orion.js).
 - Référence des décisions : échanges du projet du 03/12/2026 (ORION, économie volumique, quatre corporations et catalogue des seize coques) ; identité de frontière spatiale et pilotage libre établis auparavant. Les propositions historiques non validées restent distinctes du canon.
 - À chaque validation de lore, inscrire le fait, son statut et sa date dans la bible ; préserver les contradictions comme historique seulement et ne pas les réintroduire. README public non-spoil.
+
+- [Bible des régions, systèmes et atlas interstellaire](BIBLE-REGIONS-SYSTEMES.md) — chantier 19.4, registre de conception et continuité des sauvegardes.

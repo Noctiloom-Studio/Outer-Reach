@@ -14,7 +14,7 @@ Ne pas confondre maquette et jeu : aucun élément interactif ne doit être simu
 
 ## 2. Identité du jeu
 
-La [Bible de l’univers et des vaisseaux](BIBLE-OUTER-REACH.md) consolide les décisions narratives, ORION, les corporations, le catalogue des seize coques et l’industrie validée le 03/12/2026. Elle prime sur les nomenclatures provisoires antérieures, sans modifier la référence graphique maîtresse.
+La [Bible de l’univers et des vaisseaux](BIBLE-OUTER-REACH.md) consolide les décisions narratives, ORION, les corporations, le catalogue des seize coques et l’industrie validée le 03/12/2026. Elle prime sur les nomenclatures provisoires antérieures, sans modifier la référence graphique maîtresse. La [Bible des régions, systèmes et atlas interstellaire](BIBLE-REGIONS-SYSTEMES.md) complète ce canon pour le chantier 19.4 : distinguer régions et systèmes, préserver les cartes historiques, référencer les propositions de nomenclature et les schémas de l'écran Carte.
 
 - Exploration spatiale : pilotage libre de son vaisseau, observation et exploration des systèmes des Marches d’Orée, découverte de structures, anomalies et ressources.
 - Boucle cible : navigation → scan → extraction/exploration → retour ou interaction avec une station → gestion du vaisseau et de l'inventaire → progression.
