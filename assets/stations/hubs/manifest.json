@@ -1,5 +1,5 @@
 {
-  "source": "Planche des hubs régionaux validée le 14 décembre 2026",
+  "source": "Planche V2 des hubs orbitaux, 14 décembre 2026",
   "canvas": [
     256,
     256
@@ -8,40 +8,18 @@
   "variants": [
     {
       "file": "hub-oree-standard.png",
-      "gitBlobSha": "7cb50603f6db2db2b4b6e34bdfa279188b4f800b"
-    },
-    {
-      "file": "hub-oree-azur.png",
-      "gitBlobSha": "d54db5cd7b804af91af6ad5d5ec01650994256b0"
-    },
-    {
-      "file": "hub-oree-emeraude.png",
-      "gitBlobSha": "0dbb09de2287ef01f25a370c2cca1b4c84fb4ead"
+      "gitBlobSha": "ed0d930f4075170e2d7208c27ecce4f5e8f57312"
     },
     {
       "file": "hub-onyx-standard.png",
-      "gitBlobSha": "76dadba6d719af460615a0817a78225c3d6952cd"
-    },
-    {
-      "file": "hub-onyx-obsidienne.png",
-      "gitBlobSha": "5f6ca4a40ef9e89c3680237fb5643f40a2895a88"
-    },
-    {
-      "file": "hub-onyx-carmin.png",
-      "gitBlobSha": "4a0af8e232b5bbf343fbbd637ed5eec5485580b3"
+      "gitBlobSha": "7dc2dfe02371ceff10a48fc1b89264f474452eb6"
     },
     {
       "file": "hub-vesper-standard.png",
-      "gitBlobSha": "2c741905f7ddc4c798f751ab6b32a890bbbd78f0"
-    },
-    {
-      "file": "hub-vesper-celeste.png",
-      "gitBlobSha": "73d20aa4f305d63799b06ebfba623842935a20ac"
-    },
-    {
-      "file": "hub-vesper-ethere.png",
-      "gitBlobSha": "778e0dae2d40a888b3c94daa37907ac8f75f060f"
+      "gitBlobSha": "6e2aa014591948261595c4ad953f2291d4d95579"
     }
   ],
-  "placement": "Hub A standard, hub B variante alternée selon le rang canonique du système."
+  "placement": "Hub A et B : même sprite V2 régional.",
+  "archive": "https://drive.google.com/file/d/1Kzg7BVupLqSAI1K77puZdycBZal2kmCn/view",
+  "previousRevision": "5add675815e2e6e2dd843100870bacdd9abe0cff"
 }

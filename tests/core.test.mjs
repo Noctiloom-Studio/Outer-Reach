@@ -488,9 +488,9 @@ test("Atlas canonique : 30 systèmes, 41 liaisons et routes accessibles",async()
 import {HUB_VARIANTS,HUB_SPRITES,stationSpriteId} from "../src/world/station-skins.js";
 import {readFileSync as readHubFile} from "node:fs";
 import {createHash as hubHash} from "node:crypto";
-test("hubs régionaux : neuf PNG RGBA originaux de 256 px et affectation déterministe",()=>{
- const expected={"oree-standard":"7cb50603f6db2db2b4b6e34bdfa279188b4f800b","oree-azur":"d54db5cd7b804af91af6ad5d5ec01650994256b0","oree-emeraude":"0dbb09de2287ef01f25a370c2cca1b4c84fb4ead","onyx-standard":"76dadba6d719af460615a0817a78225c3d6952cd","onyx-obsidienne":"5f6ca4a40ef9e89c3680237fb5643f40a2895a88","onyx-carmin":"4a0af8e232b5bbf343fbbd637ed5eec5485580b3","vesper-standard":"2c741905f7ddc4c798f751ab6b32a890bbbd78f0","vesper-celeste":"73d20aa4f305d63799b06ebfba623842935a20ac","vesper-ethere":"778e0dae2d40a888b3c94daa37907ac8f75f060f"};
- assert.equal(HUB_SPRITES.length,9);
+test("hubs régionaux V2 : trois PNG RGBA originaux de 256 px et affectation déterministe",()=>{
+ const expected={"oree-standard":"ed0d930f4075170e2d7208c27ecce4f5e8f57312","onyx-standard":"7dc2dfe02371ceff10a48fc1b89264f474452eb6","vesper-standard":"6e2aa014591948261595c4ad953f2291d4d95579"};
+ assert.equal(HUB_SPRITES.length,3);
  for(const id of HUB_SPRITES){
   const bytes=readHubFile(new URL("../assets/stations/"+id+".png",import.meta.url));
   assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
@@ -498,13 +498,12 @@ test("hubs régionaux : neuf PNG RGBA originaux de 256 px et affectation déterm
   assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),expected[id.replace("hubs/hub-","")]);
  }
  const market={type:"orbital-hub",role:"market",id:"station-1"};
- for(const [sector,region] of [["oree-a","oree"],["oree-b","oree"],["onyx","onyx"],["vesper","vesper"]]){
+ for(const [sector,region] of [["oree-a","oree"],["oree-b","oree"],["onyx","onyx"],["vesper","vesper"],["oree-solearis","oree"],["onyx-kharon","onyx"],["vesper-nymeris","vesper"]]){
+  assert.deepEqual(HUB_VARIANTS[region],["standard"]);
   assert.equal(stationSpriteId(market,sector),"hubs/hub-"+region+"-standard");
-  assert.ok(HUB_VARIANTS[region].slice(1).some(v=>stationSpriteId({...market,id:sector+"-station-4"},sector)==="hubs/hub-"+region+"-"+v));
+  assert.equal(stationSpriteId({...market,id:sector+"-station-4"},sector),"hubs/hub-"+region+"-standard");
  }
  assert.equal(stationSpriteId({...market,type:"industrial-outpost"},"onyx"),"industrial-outpost");
+ assert.equal(stationSpriteId({...market,type:"research-array"},"vesper"),"research-array");
  assert.equal(stationSpriteId(market,"unknown"),"orbital-hub");
- const used=new Set();
- for(const systems of [["oree-solearis","oree-asterion"],["onyx-kharon","onyx-vulkar"],["vesper-nymeris","vesper-astrea"]])for(const system of systems){used.add(stationSpriteId(market,system));used.add(stationSpriteId({...market,id:"station-4"},system));}
- assert.equal(used.size,9);
 });
