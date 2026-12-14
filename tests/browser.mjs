@@ -19,7 +19,7 @@ try{
   assert.equal(await page.locator("[data-structure]").count(),6);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),0);
   assert.equal(await page.locator(".unknown-blip").count(),46);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
   const depositAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/resources/deposits/")[1]))].sort());
-  assert.deepEqual(depositAssets,["ferrite.png","cobalt.png","silica.png","aetherite.png","noctyrite.png","vesperite.png","atlas-hd.png"].sort(),"Atlas HD et six sprites de secours chargés");
+  assert.deepEqual(depositAssets,["ferrite.png","cobalt.png","silica.png","aetherite.png","noctyrite.png","vesperite.png","atlas-hd.png","gas-atlas-hd.png"].sort(),"Atlas HD minerais et gaz, six sprites de secours chargés");
   assert.equal(await page.locator("[data-rock]").count(),32);
   const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite","noctyrite","vesperite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,Array.from({length:6},()=>[32,32]));
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/fleet/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
@@ -173,6 +173,7 @@ try{
  await positionAt(gp,"gas",0,35,0);
  assert.equal(await gp.locator('[data-gas="0"]').getAttribute("data-identified"),"false");
  await gp.locator('[data-action="scan"]').tap();await gp.waitForFunction(()=>document.querySelector('[data-gas="0"]').dataset.identified==="true"&&Number(document.querySelector("#world").dataset.gasSprites)>0);
+ await gp.waitForFunction(()=>document.querySelector("#world").dataset.gasTiles?.split(",").includes("hydrogen"));
  const collect=gp.locator('[data-action="mine"]');await gp.waitForFunction(()=>document.querySelector('#mining-label').textContent==="Collecter"&&document.querySelector('[data-action="mine"]').dataset.ready==="true");assert.match(await collect.locator("img").getAttribute("src"),/actions\/collect.png$/);await collect.tap();
  await gp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===6);await collect.tap();
  await gp.locator('[data-window="inventory"]').tap();assert.equal(await gp.locator('[data-resource="hydrogen"]').textContent(),"3");assert.match(await gp.locator("#panel-body").textContent(),/0,06 \/ 3,00 m³/);

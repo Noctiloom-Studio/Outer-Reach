@@ -1,0 +1,20 @@
+{
+  "source": "Planche 19.4G.04 approuvée le 14 décembre 2026 ; extraction sans redessin, détourage alpha sur fond sombre",
+  "format": "PNG RGBA",
+  "width": 576,
+  "height": 384,
+  "tileSize": 192,
+  "columns": 3,
+  "rows": 2,
+  "types": [
+    "hydrogen",
+    "helium",
+    "xenon",
+    "aether-gas",
+    "nebulium",
+    "umbrium"
+  ],
+  "sha": "10141d792e914366bf60ea67fa4e9f7a501b2414",
+  "archive": "https://drive.google.com/file/d/11aB-hUPyl1NVakjHSPZO8ZZ5c1upfn_9/view",
+  "effects": "Pulsation faible, cinq particules, taille et opacité selon stock, mouvement réduit respecté. Rayons logiques et mécanique de collecte inchangés."
+}
