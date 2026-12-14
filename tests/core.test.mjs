@@ -507,3 +507,24 @@ test("hubs régionaux V2 : trois PNG RGBA originaux de 256 px et affectation dé
  assert.equal(stationSpriteId({...market,type:"research-array"},"vesper"),"research-array");
  assert.equal(stationSpriteId(market,"unknown"),"orbital-hub");
 });
+
+import {GATE_SPRITES,structureSpriteId} from "../src/world/structure-skins.js";
+test("portes : six PNG RGBA originaux et sélection régionale sans modifier les liaisons",()=>{
+ const expected={"local-oree":"0b9be72b80125ffc27145085bbfb30cc83acbe99","regional-oree":"6f5bc64d6370fab0e39f1cceb34928864ded9e77","regional-onyx":"6929ea6034c1d328dee0eb003a6daa48305d6ff8","local-vesper":"1f2236f938dd026a814a384be811d5ec1a1965fd","local-onyx":"4b86c5cad78214fdaa0a9bd5685b80f9adca7929","regional-vesper":"9e9ba22f5f364387a52f5bcb71ec4491e604b33a"};
+ assert.equal(GATE_SPRITES.length,6);
+ for(const id of GATE_SPRITES){
+  const bytes=readFileSync(new URL("../assets/structures/"+id+".png",import.meta.url));
+  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.equal(bytes.readUInt32BE(16),256);assert.equal(bytes.readUInt32BE(20),256);assert.equal(bytes[25],6);
+  assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),expected[id.replace("gates/gate-","")]);
+ }
+ const gate=destination=>({type:"jump-gate",destination});
+ const live=[["oree-a","oree-b","local-oree"],["oree-b","oree-a","local-oree"],["oree-b","onyx","regional-oree"],["onyx","oree-b","regional-onyx"],["onyx","vesper","regional-onyx"],["vesper","onyx","regional-vesper"]];
+ for(const [from,to,id] of live)assert.equal(structureSpriteId(gate(to),from),"gates/gate-"+id);
+ for(const def of SECTOR_DEFS)for(const g of createSector(def.id).structures.filter(s=>s.type==="jump-gate")){
+  assert.equal(g.size,112);assert.ok(live.some(([from,to,id])=>def.id===from&&g.destination===to&&structureSpriteId(g,def.id)==="gates/gate-"+id));
+ }
+ for(const [from,to,id] of [["onyx-kharon","onyx-vulkar","local-onyx"],["vesper-nymeris","vesper-astrea","local-vesper"],["oree-erevan","onyx-kharon","regional-oree"],["onyx-obsidia","vesper-nymeris","regional-onyx"]])assert.equal(structureSpriteId(gate(to),from),"gates/gate-"+id);
+ assert.equal(structureSpriteId(gate("unknown"),"oree-a"),"jump-gate");
+ assert.equal(structureSpriteId({type:"derelict"},"onyx"),"derelict");
+});
