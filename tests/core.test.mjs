@@ -545,3 +545,20 @@ test("astéroïdes HD : atlas original, six familles et trois variantes détermi
  }
  assert.equal(asteroidTile({type:"hydrogen"}),null);
 });
+
+import {GAS_TILE,GAS_ART_TYPES,gasTile,gasAppearance} from "../src/world/gas-art.js";
+test("nuages HD : six cellules RGBA, apparence progressive et mouvement réduit",()=>{
+ const bytes=readFileSync(new URL("../assets/resources/deposits/gas-atlas-hd.png",import.meta.url));
+ assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.equal(bytes.readUInt32BE(16),576);assert.equal(bytes.readUInt32BE(20),384);assert.equal(bytes[25],6);
+ assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),"10141d792e914366bf60ea67fa4e9f7a501b2414");
+ assert.equal(GAS_TILE,192);assert.equal(GAS_ART_TYPES.length,6);
+ for(const [i,id] of GAS_ART_TYPES.entries()){assert.ok(getGasType(id));assert.deepEqual(gasTile(id),{x:i%3*192,y:Math.floor(i/3)*192,size:192});}
+ assert.equal(gasTile("ferrite"),null);
+ const full={remaining:30,initial:30,x:100,y:100},half={...full,remaining:15};
+ const a=gasAppearance(full,0,true),b=gasAppearance(half,0,true);
+ assert.equal(a.scale,1);assert.ok(b.scale<a.scale&&b.alpha<a.alpha);
+ assert.equal(gasAppearance({...full,remaining:0},0,true).alpha,0);
+ assert.deepEqual(gasAppearance(full,0,true),gasAppearance(full,10,true));
+ assert.notDeepEqual(gasAppearance(full,0),gasAppearance(full,10));
+});
