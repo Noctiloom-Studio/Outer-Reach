@@ -562,3 +562,23 @@ test("nuages HD : six cellules RGBA, apparence progressive et mouvement réduit"
  assert.deepEqual(gasAppearance(full,0,true),gasAppearance(full,10,true));
  assert.notDeepEqual(gasAppearance(full,0),gasAppearance(full,10));
 });
+
+import {SCIENCE_TILE,SCIENCE_ART_TYPES,scienceTile,scienceOpacity} from "../src/world/science-art.js";
+test("sites scientifiques HD : quatre cellules, types existants, mouvement réduit",()=>{
+ const bytes=readFileSync(new URL("../assets/structures/science/atlas-hd.png",import.meta.url));
+ assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.equal(bytes.readUInt32BE(16),512);assert.equal(bytes.readUInt32BE(20),512);assert.equal(bytes[25],6);
+ assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),"f772d7942ee13a0357a23366c80bc79341521f87");
+ assert.equal(SCIENCE_TILE,256);
+ assert.deepEqual([...SCIENCE_ART_TYPES].sort(),SCIENCE_SITE_TYPES.map(t=>t.id).sort());
+ for(const [i,kind] of SCIENCE_ART_TYPES.entries()){
+  const type=SCIENCE_SITE_TYPES.find(t=>t.id===kind);
+  assert.deepEqual(scienceTile({type:type.family,siteKind:kind}),{kind,x:i%2*256,y:Math.floor(i/2)*256,size:256});
+ }
+ assert.equal(scienceTile({type:"jump-gate"}),null);
+ assert.equal(scienceTile({type:"derelict"}).kind,"wreck");assert.equal(scienceTile({type:"anomaly"}).kind,"anomaly");
+ assert.equal(scienceOpacity({type:"anomaly"},10,true),1);
+ assert.equal(scienceOpacity({type:"anomaly",explored:true},10),.36);
+ assert.equal(scienceOpacity({type:"derelict",explored:true},10),1);
+ for(const def of SECTOR_DEFS){const sites=createSector(def.id).structures.filter(s=>s.siteKind);assert.equal(sites.length,4);for(const s of sites){assert.ok(scienceTile(s));assert.equal(s.size,s.type==="anomaly"?80:96);}}
+});

@@ -1,0 +1,18 @@
+{
+  "source": "Planche V2 19.4G.05 acceptée par Vekamel le 14 décembre 2026 ; découpage des pixels d'origine, détourage manuel de l'épave, alpha des halos estimé depuis le fond spatial",
+  "format": "PNG RGBA",
+  "width": 512,
+  "height": 512,
+  "tileSize": 256,
+  "columns": 2,
+  "rows": 2,
+  "types": [
+    "wreck",
+    "anomaly",
+    "gravimetric",
+    "lost-probe"
+  ],
+  "sha": "f772d7942ee13a0357a23366c80bc79341521f87",
+  "archive": "https://drive.google.com/file/d/1bq2R0w0m4CrLZByuLgtH4s0MPTSHpopT/view",
+  "effects": "Pulsation faible des anomalies ; mouvement réduit respecté ; état exploré conservé. Dimensions logiques, découverte, exploration, récompenses et sauvegardes inchangées."
+}
