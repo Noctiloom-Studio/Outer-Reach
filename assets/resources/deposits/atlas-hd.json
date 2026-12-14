@@ -1,0 +1,19 @@
+{
+  "source": "Planche 19.4G.03 validée par Vekamel le 14 décembre 2026, extraction sans redessin",
+  "format": "PNG RGBA",
+  "width": 384,
+  "height": 768,
+  "tileSize": 128,
+  "columns": 3,
+  "rows": [
+    "ferrite",
+    "cobalt",
+    "silica",
+    "aetherite",
+    "noctyrite",
+    "vesperite"
+  ],
+  "sha": "d76567fdfdf0c24aae776edfffa8bde5c270f4d3",
+  "archive": "https://drive.google.com/file/d/1JNd23Wz8_CJG5Nu68c5Mmjpd29FkspKo/view",
+  "placement": "Variante selon identifiant et génération ; diamètre logique, ressources et scanner inchangés."
+}

@@ -528,3 +528,20 @@ test("portes : six PNG RGBA originaux et sélection régionale sans modifier les
  assert.equal(structureSpriteId(gate("unknown"),"oree-a"),"jump-gate");
  assert.equal(structureSpriteId({type:"derelict"},"onyx"),"derelict");
 });
+
+import {ASTEROID_TYPES,ASTEROID_TILE,asteroidTile} from "../src/world/asteroid-art.js";
+test("astéroïdes HD : atlas original, six familles et trois variantes déterministes",()=>{
+ const bytes=readFileSync(new URL("../assets/resources/deposits/atlas-hd.png",import.meta.url));
+ assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.equal(bytes.readUInt32BE(16),384);assert.equal(bytes.readUInt32BE(20),768);assert.equal(bytes[25],6);
+ assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),"d76567fdfdf0c24aae776edfffa8bde5c270f4d3");
+ assert.equal(ASTEROID_TILE,128);assert.equal(ASTEROID_TYPES.length,6);
+ for(const [row,type] of ASTEROID_TYPES.entries()){
+  const d={type,id:"deposit-1",generation:0};
+  const cells=[0,1,2].map(generation=>asteroidTile({...d,generation}));
+  assert.deepEqual(cells.map(c=>c.x).sort((a,b)=>a-b),[0,128,256]);
+  assert.ok(cells.every(c=>c.y===row*128&&c.size===128));
+  assert.deepEqual(asteroidTile(d),asteroidTile(d));
+ }
+ assert.equal(asteroidTile({type:"hydrogen"}),null);
+});
