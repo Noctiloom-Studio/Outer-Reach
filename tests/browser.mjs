@@ -18,7 +18,8 @@ try{
   assert.deepEqual(structureAssets,["derelict.png","gates/gate-local-onyx.png","gates/gate-local-oree.png","gates/gate-local-vesper.png","gates/gate-regional-onyx.png","gates/gate-regional-oree.png","gates/gate-regional-vesper.png","jump-gate.png","navigation-beacon.png"],"Les trois structures historiques et six portes régionales sont chargées");
   assert.equal(await page.locator("[data-structure]").count(),6);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),0);
   assert.equal(await page.locator(".unknown-blip").count(),46);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
-  const depositAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).length);assert.equal(depositAssets,6,"Gisements chargés");
+  const depositAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/resources/deposits/")[1]))].sort());
+  assert.deepEqual(depositAssets,["ferrite.png","cobalt.png","silica.png","aetherite.png","noctyrite.png","vesperite.png","atlas-hd.png"].sort(),"Atlas HD et six sprites de secours chargés");
   assert.equal(await page.locator("[data-rock]").count(),32);
   const iconSizes=await page.evaluate(async()=>Promise.all(["ferrite","cobalt","silica","aetherite","noctyrite","vesperite"].map(async id=>{const img=new Image();img.src="assets/resources/icons/"+id+".png";await img.decode();return [img.naturalWidth,img.naturalHeight];})));assert.deepEqual(iconSizes,Array.from({length:6},()=>[32,32]));
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/fleet/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
@@ -98,6 +99,7 @@ try{
  const mp=await mineContext.newPage(),mineErrors=[];mp.on("pageerror",e=>mineErrors.push(e.message));mp.on("console",m=>{if(m.type()==="error")mineErrors.push(m.text());});
  await positionAt(mp,"rock",0,160,0);
  await mp.locator('[data-action="scan"]').tap();assert.match(await mp.locator("#status").textContent(),/gisement/);
+ await mp.waitForFunction(()=>document.querySelector("#world").dataset.asteroidTiles?.includes("ferrite:"));
  await mp.keyboard.down("ArrowLeft");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=10525);await mp.keyboard.up("ArrowLeft");
  
  const mine=mp.locator('[data-action="mine"]');await mp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");assert.equal(await mp.locator('[data-module-slot="mining"]').getAttribute("data-state"),"ready");
