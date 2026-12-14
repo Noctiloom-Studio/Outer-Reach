@@ -164,3 +164,13 @@
 .atlas-regional .atlas-star-node:focus-visible i{outline:2px solid #e2ad62;outline-offset:3px}
 .atlas-regional .atlas-bridge{color:#e2ad62;background:transparent;text-shadow:0 1px 4px #01070c;white-space:nowrap;letter-spacing:.03em}
 #panel-body.navigation-map[data-map-mode=region] > .oro-button:last-child{flex:none;min-height:36px}
+
+/* Atlas Systèmes : carte directe, dimensionnée dans l'espace disponible. */
+#panel-body.navigation-map[data-map-mode=local] .map-field{flex:1;min-height:0;display:block;touch-action:none;cursor:grab;scrollbar-width:none;overscroll-behavior:contain}
+#panel-body.navigation-map[data-map-mode=local] .map-field::-webkit-scrollbar{display:none}
+#panel-body.navigation-map[data-map-mode=local] .map-stage{position:relative;width:calc(100% * var(--local-zoom,1));height:calc(100% * var(--local-zoom,1));min-height:0;max-height:none;max-width:none;aspect-ratio:auto;user-select:none;background:radial-gradient(ellipse at center,#102d4160,#050c1355),url(../../assets/space/backgrounds/premium-nebula.png) center/cover}
+#panel-body.navigation-map[data-map-mode=local] .map-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#panel-body.navigation-map[data-map-mode=local] .map-field[data-dragging=true]{cursor:grabbing}
+#panel-body.navigation-map[data-map-mode=local] .map-pin{background:transparent;box-shadow:none;text-shadow:0 0 5px var(--pin),0 1px 3px #01070c;cursor:pointer}
+#panel-body.navigation-map[data-map-mode=local] .map-pin[aria-pressed=true]{outline:1px solid var(--pin);outline-offset:2px}
+#panel-body.navigation-map[data-map-mode=local] :is(.map-legend,.map-actions,.map-destination){flex:none}
