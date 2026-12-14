@@ -15,7 +15,7 @@ try{
   await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.structures==="ready";});
   await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="active");
   const structureAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/structures/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/structures/")[1]))].sort());
-  assert.deepEqual(structureAssets,["derelict.png","gates/gate-local-onyx.png","gates/gate-local-oree.png","gates/gate-local-vesper.png","gates/gate-regional-onyx.png","gates/gate-regional-oree.png","gates/gate-regional-vesper.png","jump-gate.png","navigation-beacon.png"],"Les trois structures historiques et six portes régionales sont chargées");
+  assert.deepEqual(structureAssets,["derelict.png","gates/gate-local-onyx.png","gates/gate-local-oree.png","gates/gate-local-vesper.png","gates/gate-regional-onyx.png","gates/gate-regional-oree.png","gates/gate-regional-vesper.png","jump-gate.png","navigation-beacon.png","science/atlas-hd.png"],"Structures historiques, portes et atlas scientifique chargés");
   assert.equal(await page.locator("[data-structure]").count(),6);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),0);
   assert.equal(await page.locator(".unknown-blip").count(),46);assert.equal(await page.locator(".structure-ring,.structure-triangle,.structure-square,.station-blip,.rock-scanned").count(),0);assert.equal(await page.locator("[data-structure]").first().getAttribute("title"),"Contact inconnu");
   const depositAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/resources/deposits/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/resources/deposits/")[1]))].sort());
@@ -199,11 +199,27 @@ try{
  // Actual browser controls: scan, fly to the wreck, investigate, preserve through reload.
  const ec=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),ep=await ec.newPage();
  await positionAt(ep,"wreck",0,55,0);await ep.locator('[data-action="scan"]').tap();
+ await ep.waitForFunction(()=>document.querySelector("#world").dataset.scienceTiles?.split(",").includes("wreck"));
  await ep.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.mode==="explore"&&document.querySelector('[data-action="mine"]').dataset.ready==="true");assert.match(await ep.locator('[data-action="mine"] img').getAttribute("src"),/actions\/explore.png$/);await ep.locator('[data-action="mine"]').tap();
  await ep.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===15);
  await ep.waitForFunction(()=>document.querySelector('[data-structure="structure-3"]').dataset.identified==="false");
  await ep.locator('[data-window="inventory"]').tap();assert.equal(await ep.locator('[data-resource="wreck-archive"]').textContent(),"3");await ep.locator("#panel-close").tap();
  await ep.reload();await ep.locator("#play").tap();await ep.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===15);await ep.locator('[data-window="missions"]').tap();assert.match(await ep.locator("#panel-body").textContent(),/Données récupérées/);
+ const scienceDrawn=await ep.evaluate(async()=>{
+  const {createStructureRenderer}=await import("/src/render/structures.js"),{SCIENCE_SITE_TYPES}=await import("/src/world/science-sites.js");
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;const ctx=canvas.getContext("2d");const world={sectorId:"oree-a",structures:[]},renderer=createStructureRenderer(canvas,world);
+  for(let i=0;i<150&&canvas.dataset.structures==="loading";i++)await new Promise(r=>setTimeout(r,20));
+  if(canvas.dataset.structures!=="ready")throw Error("Atlas scientifique indisponible");
+  const results=[];
+  for(const t of SCIENCE_SITE_TYPES){
+   const s={type:t.family,siteKind:t.id,x:128,y:128,size:t.family==="anomaly"?80:96,scanned:false,explored:false};
+   world.structures=[s];ctx.clearRect(0,0,256,256);renderer.draw(ctx,{x:0,y:0},256,256);
+   if(canvas.dataset.scienceTiles!=="")throw Error("Contact non scanné révélé");
+   s.scanned=true;ctx.clearRect(0,0,256,256);renderer.draw(ctx,{x:0,y:0},256,256);
+   if(canvas.dataset.scienceTiles!==t.id||!ctx.getImageData(0,0,256,256).data.some((v,i)=>i%4===3&&v>0))throw Error("Site HD non rendu : "+t.id);
+   results.push(t.id);
+  }return results.sort();
+ });assert.deepEqual(scienceDrawn,["anomaly","gravimetric","lost-probe","wreck"]);
  await ec.close();console.log("Exploration : épave, données et reprise OK");
 
  // Autopilot through actual map controls, cap and manual override.
