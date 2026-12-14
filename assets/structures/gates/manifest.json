@@ -1,0 +1,36 @@
+{
+  "source": "Six sprites HD validés par Vekamel le 14 décembre 2026",
+  "canvas": [
+    256,
+    256
+  ],
+  "format": "PNG RGBA",
+  "variants": [
+    {
+      "file": "gate-local-oree.png",
+      "gitBlobSha": "0b9be72b80125ffc27145085bbfb30cc83acbe99"
+    },
+    {
+      "file": "gate-regional-oree.png",
+      "gitBlobSha": "6f5bc64d6370fab0e39f1cceb34928864ded9e77"
+    },
+    {
+      "file": "gate-regional-onyx.png",
+      "gitBlobSha": "6929ea6034c1d328dee0eb003a6daa48305d6ff8"
+    },
+    {
+      "file": "gate-local-vesper.png",
+      "gitBlobSha": "1f2236f938dd026a814a384be811d5ec1a1965fd"
+    },
+    {
+      "file": "gate-local-onyx.png",
+      "gitBlobSha": "4b86c5cad78214fdaa0a9bd5685b80f9adca7929"
+    },
+    {
+      "file": "gate-regional-vesper.png",
+      "gitBlobSha": "9e9ba22f5f364387a52f5bcb71ec4491e604b33a"
+    }
+  ],
+  "placement": "Palette de la région de départ. Type local si la destination appartient à la même région ; arche sinon. Taille logique 112 préservée.",
+  "archive": "https://drive.google.com/file/d/1TQsuFg8LGyVgmESdZQkwO7aoHMiULqrq/view"
+}
