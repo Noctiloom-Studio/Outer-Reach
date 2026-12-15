@@ -25,7 +25,7 @@ try{
   const shipAssets=await page.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/ships/fleet/")&&e.name.endsWith("-sheet.png")).length);assert.equal(shipAssets,4,"Atlas de vaisseaux chargés");
   assert.equal(await page.locator("[data-station]").count(),5);
   const stationAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/stations/")[1]))].sort());
-  assert.deepEqual(stationAssets,["orbital-hub.png","industrial-outpost.png","research-array.png","hubs/hub-oree-standard.png","hubs/hub-onyx-standard.png","hubs/hub-vesper-standard.png"].sort(),"Les 3 sprites historiques et les 3 hubs régionaux V2 sont chargés");
+  assert.deepEqual(stationAssets,["orbital-hub.png","industrial-outpost.png","research-array.png","hubs/hub-oree-standard.png","hubs/hub-onyx-standard.png","hubs/hub-vesper-standard.png","specialized/atlas-hd.png"].sort(),"Atlas spécialisé HD, trois sprites historiques et hubs V2 chargés");
   const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,5,"Textures chargées, fond Premium compris");
   await page.waitForFunction(()=>document.querySelector("#world").dataset.background==="premium");
   assert.ok(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/premium-nebula.png"))),"Fond Premium chargé");
@@ -220,6 +220,26 @@ try{
    results.push(t.id);
   }return results.sort();
  });assert.deepEqual(scienceDrawn,["anomaly","gravimetric","lost-probe","wreck"]);
+ const specializedDrawn=await ep.evaluate(async()=>{
+  const {createStationRenderer}=await import("/src/render/stations.js"),{createSector}=await import("/src/world/sectors.js");
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;const ctx=canvas.getContext("2d");const world={sectorId:"oree-a",stations:[]},renderer=createStationRenderer(canvas,world);
+  for(let i=0;i<150&&canvas.dataset.stations==="loading";i++)await new Promise(r=>setTimeout(r,20));
+  if(canvas.dataset.stations!=="ready")throw Error("Atlas stations indisponible");
+  const results=[];
+  for(const [sector,region] of [["oree-a","oree"],["onyx","onyx"],["vesper","vesper"]]){
+   world.sectorId=sector;const stations=createSector(sector).stations;
+   for(const [index,kind] of [[1,"industry"],[4,"refinery"],[2,"research"]]){
+    const st={...stations[index],x:128,y:128,scanned:false};world.stations=[st];
+    ctx.clearRect(0,0,256,256);renderer.draw(ctx,{x:0,y:0},256,256);
+    if(canvas.dataset.specializedStations!=="")throw Error("Station non scannée révélée");
+    st.scanned=true;ctx.clearRect(0,0,256,256);renderer.draw(ctx,{x:0,y:0},256,256);
+    if(canvas.dataset.specializedStations!==kind+"-"+region||!ctx.getImageData(0,0,256,256).data.some((v,i)=>i%4===3&&v>0))throw Error("Sprite station non rendu");
+    results.push(canvas.dataset.specializedStations);
+   }
+   world.stations=[{...stations[0],x:128,y:128,scanned:true}];ctx.clearRect(0,0,256,256);renderer.draw(ctx,{x:0,y:0},256,256);
+   if(canvas.dataset.specializedStations!==""||canvas.dataset.stationSprites!=="1")throw Error("Hub V2 modifié");
+  }return results.sort();
+ });assert.deepEqual(specializedDrawn,["industry-oree","industry-onyx","industry-vesper","refinery-oree","refinery-onyx","refinery-vesper","research-oree","research-onyx","research-vesper"].sort());
  await ec.close();console.log("Exploration : épave, données et reprise OK");
 
  // Autopilot through actual map controls, cap and manual override.

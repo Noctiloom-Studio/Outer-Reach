@@ -1,0 +1,20 @@
+{
+  "source": "Planche 19.4G.06 approuvée le 15 décembre 2026 ; extraction sans redessin, détourage alpha et centrage sans déformation",
+  "format": "PNG RGBA",
+  "width": 768,
+  "height": 768,
+  "tileSize": 256,
+  "columns": [
+    "oree",
+    "onyx",
+    "vesper"
+  ],
+  "rows": [
+    "industry",
+    "refinery",
+    "research"
+  ],
+  "sha": "e960ecc4b177b2b9c46456642a5a07dbc84279f8",
+  "archive": "https://drive.google.com/file/d/1DT1lrOoSYI6zcyIEfaBwIpOje3tK4a4L/view",
+  "placement": "Station research-array prioritaire, industrial-outpost selon role refinery ou industry ; hubs et anciennes images de secours conservés. Services, tailles logiques et sauvegardes inchangés."
+}
