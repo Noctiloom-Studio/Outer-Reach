@@ -1,0 +1,383 @@
+{
+  "lot": "19.4G.07",
+  "assets": [
+    {
+      "path": "fonds-regionaux/oree.png",
+      "width": 468,
+      "height": 1069,
+      "size": 447215,
+      "sha256": "f79a138e7134614d805c2dfe482a16e75577145311d27fec3b1730b062623be6",
+      "source": "fonds-regionaux",
+      "mode": "RGB"
+    },
+    {
+      "path": "fonds-regionaux/onyx.png",
+      "width": 471,
+      "height": 1069,
+      "size": 432296,
+      "sha256": "cf015d3d3e3e94db96add72f03cd571b8bed2fa391a140029db530f7a448604d",
+      "source": "fonds-regionaux",
+      "mode": "RGB"
+    },
+    {
+      "path": "fonds-regionaux/vesper.png",
+      "width": 466,
+      "height": 1069,
+      "size": 443934,
+      "sha256": "ac190469ee4e98ec6531e532ebbb77899dfab6d98d2845523e1af04672f60ed6",
+      "source": "fonds-regionaux",
+      "mode": "RGB"
+    },
+    {
+      "path": "ambiances-regionales/oree.png",
+      "width": 505,
+      "height": 1018,
+      "size": 598728,
+      "sha256": "c24d66bcf377b1ea5820debf1fc8c9a41d9b317b7ef45769d11f9c9221c57af7",
+      "source": "ambiances-regionales",
+      "mode": "RGB"
+    },
+    {
+      "path": "ambiances-regionales/onyx.png",
+      "width": 506,
+      "height": 1018,
+      "size": 599660,
+      "sha256": "d72486aef937c3085115bd6e6afe28c136403d8207cee2b42d28fd2c7120569c",
+      "source": "ambiances-regionales",
+      "mode": "RGB"
+    },
+    {
+      "path": "ambiances-regionales/vesper.png",
+      "width": 505,
+      "height": 1018,
+      "size": 618192,
+      "sha256": "74aef65214fb2414103f4814bbb3b68bd110df7d208cc8227b01612a15950d75",
+      "source": "ambiances-regionales",
+      "mode": "RGB"
+    },
+    {
+      "path": "nebuleuses/oree-azur.png",
+      "width": 487,
+      "height": 293,
+      "size": 181266,
+      "sha256": "3efc20e3f8400225ffe5e2e1760b77de392d8e5bdce24f66c73e96507bffb62d",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/oree-cyan.png",
+      "width": 497,
+      "height": 283,
+      "size": 205892,
+      "sha256": "d662beb6e79219043d4e78a23218f4c88d5cbea9a11a6226ebbdd06ddf5294d5",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/oree-or.png",
+      "width": 492,
+      "height": 273,
+      "size": 192537,
+      "sha256": "d6cb815041f61e36662392f5ebdef391c8c8780735955101267d301b33d175db",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/onyx-cuivre.png",
+      "width": 498,
+      "height": 339,
+      "size": 169405,
+      "sha256": "c37bf8363bce22c8672d2869f450307ed301cabcffbdcc3fe6c8ab9567b8a576",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/onyx-carmin.png",
+      "width": 512,
+      "height": 339,
+      "size": 224838,
+      "sha256": "ccafa6ec17d0ed6872450d2978febebc2adea6564ba20b9fc01040a1bfe2953b",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/onyx-cendre.png",
+      "width": 491,
+      "height": 339,
+      "size": 219238,
+      "sha256": "5468c79a8e3e10f9acb988bc7e979cad648a5a757ac22b41bbfa6bc25e433669",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/vesper-indigo.png",
+      "width": 477,
+      "height": 308,
+      "size": 228517,
+      "sha256": "a4a9b52a2e39c1e8c2b5827564e61001a135b47934c63c8abdf56bd23d694c3d",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/vesper-violet.png",
+      "width": 476,
+      "height": 307,
+      "size": 254418,
+      "sha256": "0a15be80fb2cf76f7e31b9d1e44f208955edca99c58799776e8a542acc155866",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "nebuleuses/vesper-turquoise.png",
+      "width": 500,
+      "height": 308,
+      "size": 229743,
+      "sha256": "b4192d0c4daa539ebb6c84deb35f1bc3b1f8c0eb21f0fe36b604288fcbcb6867",
+      "source": "nebuleuses",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/jaune.png",
+      "width": 455,
+      "height": 439,
+      "size": 310590,
+      "sha256": "4f6819b6b2b4761855be6308b0f508ae3ba2a0f908516da80f98a4bfec6a662c",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/orange.png",
+      "width": 459,
+      "height": 438,
+      "size": 320820,
+      "sha256": "8840af1fe31f8fc9de8e23065521b5fcf72b041b30cd1467c37c2fcf087727cc",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/bleue.png",
+      "width": 472,
+      "height": 440,
+      "size": 328443,
+      "sha256": "43df129e2b2a738763f3782b302f82149affa64c7eb1d39b22c72da5b035c7a4",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/blanche.png",
+      "width": 450,
+      "height": 444,
+      "size": 340950,
+      "sha256": "9e4bf18d4c965f3b28d71c092ef114bd761e9c7fc3a420de2d53698f923e4cc2",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/rouge.png",
+      "width": 442,
+      "height": 436,
+      "size": 334526,
+      "sha256": "6af87f7aecf8952d27c55c886757a97117868a64f6186529f5b14398269b8aa5",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "etoiles/cyan.png",
+      "width": 463,
+      "height": 447,
+      "size": 338382,
+      "sha256": "9a215c3dbfe2cf481cb62eeeb13e1f4d531970e8ef8a65e18696311cfc5582e6",
+      "source": "etoiles",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/grise.png",
+      "width": 382,
+      "height": 389,
+      "size": 261596,
+      "sha256": "769f02bf6c984f06b4ed4fd06c6fa5d438aaa19109f06de0a6254b650c146094",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/ocre.png",
+      "width": 383,
+      "height": 388,
+      "size": 259858,
+      "sha256": "1a07817d3a973c596f9d2070cea87d15d28336e7d9937d72f5a5b0443ac20d6d",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/lilas.png",
+      "width": 384,
+      "height": 387,
+      "size": 272522,
+      "sha256": "aff1b4fe981f27eb27dbcfb5fe14623c5eaf72e302e4fe58de8593e0f44909fa",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/ardoise.png",
+      "width": 385,
+      "height": 391,
+      "size": 273073,
+      "sha256": "397ac6546c7ac5e719a0b4d17a0ae901747ad5a1ef0f75abbe05a493b3079ae2",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/volcanique.png",
+      "width": 384,
+      "height": 391,
+      "size": 256728,
+      "sha256": "bbebe608e9fc07c0a6e16c7273744593524ce123e97366be9f43023f6a35621a",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "lunes/glace.png",
+      "width": 384,
+      "height": 391,
+      "size": 275012,
+      "sha256": "e6050fa540c29fbfd0acfefd7d11f4ce401a59393cbea7d464cdd22a6bc208b2",
+      "source": "lunes-V2",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/oree-terrestre.png",
+      "width": 271,
+      "height": 271,
+      "size": 146525,
+      "sha256": "cf81ff62281e27fe8d214c9a0267e91247147435ce0a4e3fd2ad6da8a7e72235",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/oree-oceanique.png",
+      "width": 270,
+      "height": 270,
+      "size": 150004,
+      "sha256": "387e452054af17cc47bc694f88a0924ba3e369cc659726b9014afa1b94ba0ca9",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/oree-tropicale.png",
+      "width": 272,
+      "height": 272,
+      "size": 144608,
+      "sha256": "22b36412270d31c5e60eac8bd04806e9d203d2725b215f2f1920c1950f7f54a6",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/oree-desertique.png",
+      "width": 269,
+      "height": 269,
+      "size": 142769,
+      "sha256": "f598bd00724f4f8d497705cfe814e2885ab58dda5afb8dcd8ecfca0cf562f8a0",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/oree-rocheuse.png",
+      "width": 272,
+      "height": 273,
+      "size": 152895,
+      "sha256": "785aab303ecf3c2f4f2d675415b378dd38ab953a11d1cebf2c0a4be29f021c51",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/onyx-lave.png",
+      "width": 270,
+      "height": 270,
+      "size": 136392,
+      "sha256": "5f516f90870d5e76d6174df0ac3366ad0ac19646a30589d5f254285610c5ed5d",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/onyx-rouge.png",
+      "width": 268,
+      "height": 271,
+      "size": 138652,
+      "sha256": "4aba90f03c65eaec2b5417c0fc6ba3399c6c1f7a9e346f15e91d8ca40633c96d",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/onyx-obscure.png",
+      "width": 271,
+      "height": 270,
+      "size": 139595,
+      "sha256": "95dcf960db38bbe1125bfdd55c64ff29df06f8ef7c69371e28297216b2ecb3b1",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/onyx-volcanique.png",
+      "width": 270,
+      "height": 270,
+      "size": 141399,
+      "sha256": "ea88fb4c25fbe2d90422040891a662ca51d121d4625b8b3272286a232f599530",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/onyx-minerale.png",
+      "width": 273,
+      "height": 271,
+      "size": 151774,
+      "sha256": "49d321eab6d44f02283668ec18512ffc5355d625c2de94b5d65ace8f32a152b0",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/vesper-anneaux.png",
+      "width": 316,
+      "height": 256,
+      "size": 122764,
+      "sha256": "52893b5944ede345828ffdb1db14f08946ca01dbe930f0bea15d75229946f639",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/vesper-gazeuse.png",
+      "width": 267,
+      "height": 270,
+      "size": 134263,
+      "sha256": "c0eba800ebda9e11fe490b58cf56abc35accbfe1a5f2497a61fbad73b189db2f",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/vesper-violette.png",
+      "width": 271,
+      "height": 273,
+      "size": 146953,
+      "sha256": "6221deb95014e15b44df72c758e045f990b440947c7746a814233166c47818ec",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/vesper-cristal.png",
+      "width": 271,
+      "height": 272,
+      "size": 145609,
+      "sha256": "7fd9b5d3680410334f51bf59ea32d606f6149a38dd583421b364bef4ce7cb992",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    },
+    {
+      "path": "planetes/vesper-glace.png",
+      "width": 274,
+      "height": 277,
+      "size": 151658,
+      "sha256": "4f8fad9934eb45cbb588d5234c14160da23993f817d54c564ed949ef6074cc1a",
+      "source": "planetes-15",
+      "mode": "RGBA"
+    }
+  ]
+}

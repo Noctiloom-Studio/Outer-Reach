@@ -1,6 +1,6 @@
 {
-  "version": "0.5.0",
-  "style": "pixel art procédural indexé, sans illustration de gameplay intégrée",
+  "version": "0.6.0",
+  "style": "pixel art procédural indexé, sans illustration de gameplay intégrée ; poussières stellaires Pixel Art HD détourées",
   "assets": [
     {
       "id": "blue-nebula",
@@ -46,6 +46,33 @@
       "size": 1565286,
       "sha": "316ee06db7c657048c9f34c7103cf87f2a13d65d",
       "usage": "Fond portrait HD validé, sans répétition, cadrage cover; anciens décors en secours"
+    },
+    {
+      "id": "stellar-dust-far",
+      "path": "assets/space/backgrounds/stellar-dust-far.png",
+      "width": 836,
+      "height": 470,
+      "size": 1474,
+      "sha": "e9d38d3c9e87db7cbacee129a9a02f4854b3f994",
+      "usage": "Calque transparent répétable, parallaxe 0.1"
+    },
+    {
+      "id": "stellar-dust-mid",
+      "path": "assets/space/backgrounds/stellar-dust-mid.png",
+      "width": 836,
+      "height": 470,
+      "size": 495,
+      "sha": "468c18805a6cbef6a301bc233f40acce7fa222c0",
+      "usage": "Calque transparent répétable, parallaxe 0.35"
+    },
+    {
+      "id": "stellar-dust-near",
+      "path": "assets/space/backgrounds/stellar-dust-near.png",
+      "width": 836,
+      "height": 470,
+      "size": 1112,
+      "sha": "56c4983667dbbccd3f2ea9c5d013ce01a9ff8337",
+      "usage": "Calque transparent répétable, parallaxe 0.75"
     }
   ],
   "validation": "aperçu en jeu à valider"

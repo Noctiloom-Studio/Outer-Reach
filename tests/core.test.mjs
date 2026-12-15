@@ -605,3 +605,17 @@ test("stations spécialisées HD : atlas original, neuf variantes, services pré
  assert.equal(specializedStationTile({type:"industrial-outpost"},"unknown"),null);
  assert.equal(specializedStationTile({type:"unknown"},"oree-a"),null);
 });
+
+import {regionalScene,regionalPaths,regionForSector,ambianceMix} from "../src/render/regional-environment.js";
+import {readFileSync as readRegionalFile} from "node:fs";
+import {createHash as regionalHash} from "node:crypto";
+test("Décors régionaux : les 42 fichiers du manifeste sont référencés, intacts et propres à chaque région",()=>{
+ const root=new URL("../assets/space/regional-hd/",import.meta.url),manifest=JSON.parse(readRegionalFile(new URL("manifest.json",root),"utf8"));
+ const paths=["oree-a","onyx","vesper"].flatMap(id=>regionalPaths(regionalScene(id)).map(p=>p+".png"));
+ assert.equal(paths.length,42);assert.equal(new Set(paths).size,42);
+ assert.deepEqual(paths.sort(),manifest.assets.map(a=>a.path).sort());
+ for(const a of manifest.assets){const bytes=readRegionalFile(new URL(a.path,root));assert.equal(bytes.length,a.size);assert.equal(regionalHash("sha256").update(bytes).digest("hex"),a.sha256);}
+ assert.equal(regionForSector("oree-b"),"oree");assert.equal(regionForSector("vesper"),"vesper");
+ assert.deepEqual(regionalPaths(regionalScene("oree-a")),regionalPaths(regionalScene("oree-b")));
+ assert.equal(ambianceMix(0,36000),0);assert.equal(ambianceMix(36000,36000),1);assert.ok(ambianceMix(32000,36000)>0&&ambianceMix(32000,36000)<1);
+});
