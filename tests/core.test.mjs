@@ -619,3 +619,18 @@ test("Décors régionaux : les 42 fichiers du manifeste sont référencés, inta
  assert.deepEqual(regionalPaths(regionalScene("oree-a")),regionalPaths(regionalScene("oree-b")));
  assert.equal(ambianceMix(0,36000),0);assert.equal(ambianceMix(36000,36000),1);assert.ok(ambianceMix(32000,36000)>0&&ambianceMix(32000,36000)<1);
 });
+
+import {backdropRect,spriteRect} from "../src/render/regional-environment.js";
+test("Décor HD : échelle écran, couverture sans vide, astres à taille native maximum et parallaxe",()=>{
+ const world={width:24000,height:36000};
+ for(const [w,h] of [[320,568],[390,844],[768,1024],[1080,1920]]){
+  for(const c of [{x:0,y:0},{x:12000,y:18000},{x:world.width-w,y:world.height-h}]){
+   const b=backdropRect(468,1069,w,h,c,world);
+   assert.ok(b.x<=0&&b.y<=0&&b.x+b.w>=w&&b.y+b.h>=h);
+   assert.ok(b.scale<3);
+  }
+  const s={x:.45,y:.49,size:250},c={x:10000,y:17000};
+  const a=spriteRect(271,271,s,c,w,h,world,.12),b=spriteRect(271,271,s,{...c,x:c.x+100},w,h,world,.12);
+  assert.ok(a.w<=250&&a.h<=250&&a.scale<=1);assert.ok(Math.abs(a.x-b.x-12)<1e-8);
+ }
+});

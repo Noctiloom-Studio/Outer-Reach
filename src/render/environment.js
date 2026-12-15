@@ -1,5 +1,5 @@
 import {ENVIRONMENTS,environmentBlend,tileOffset} from "./environment-model.js";
-import {regionalScene,regionalPaths,ambianceMix} from "./regional-environment.js";
+import {regionalScene,regionalPaths,ambianceMix,backdropRect,spriteRect} from "./regional-environment.js";
 const REGIONAL_ROOT=new URL("../../assets/space/regional-hd/",import.meta.url);
 const ROOT=new URL("../../assets/space/backgrounds/",import.meta.url);
 function seeded(n){let v=n>>>0;return ()=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296;};}
@@ -26,7 +26,7 @@ export function createEnvironment(canvas,world){
  const images=new Map(ENVIRONMENTS.map(id=>[id,loadImage(id)])),planet=loadImage("distant-world"),stars=starTile(471,260),near=starTile(1029,90);
  const premium=loadImage("premium-nebula"),dustFar=loadImage("stellar-dust-far"),dustMid=loadImage("stellar-dust-mid"),dustNear=loadImage("stellar-dust-near");
  const sun=celestial(128,[255,212,121],"sun"),gas=celestial(192,[125,181,226],"planet"),moon=celestial(80,[178,188,198],"moon"),rock=celestial(128,[198,148,119],"planet");
- const bodies=[{x:.43,y:.47,size:1800,img:gas},{x:.48,y:.44,size:390,img:moon},{x:.16,y:.13,size:1350,img:sun,glow:true},{x:.78,y:.73,size:1250,img:rock},{x:.82,y:.71,size:300,img:moon}];
+ const bodies=[{x:.37,y:.43,size:192,img:gas},{x:.40,y:.41,size:64,img:moon},{x:.16,y:.13,size:96,img:sun,glow:true},{x:.78,y:.73,size:128,img:rock},{x:.82,y:.71,size:52,img:moon}];
  const legacy=[...images.values(),planet,premium,dustFar,dustMid,dustNear],cache=new Map();
  let scene=regionalScene(world.sectorId),sectorId=world.sectorId,active=[];
  function status(){
@@ -41,16 +41,16 @@ export function createEnvironment(canvas,world){
   });status();
  }
  for(const img of legacy){img.addEventListener("load",status);img.addEventListener("error",status);}selectScene();
- function cover(ctx,img,c,opacity=1){
-  const scale=Math.max(world.width/img.naturalWidth,world.height/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
-  ctx.globalAlpha=opacity;ctx.drawImage(img,(world.width-dw)/2-c.x,(world.height-dh)/2-c.y,dw,dh);ctx.globalAlpha=1;
+ function cover(ctx,img,c,w,h,opacity=1){
+  const r=backdropRect(img.naturalWidth,img.naturalHeight,w,h,c,world);
+  ctx.save();ctx.imageSmoothingEnabled=r.scale>1;ctx.globalAlpha=opacity;ctx.drawImage(img,r.x,r.y,r.w,r.h);ctx.restore();
+  return r.scale;
  }
- function regionalSprite(ctx,s,c,w,h,opacity){
+ function regionalSprite(ctx,s,c,w,h,opacity,parallax){
   const img=cache.get(s.path);if(!ready(img)||opacity<=0)return false;
-  const scale=s.size/Math.max(img.naturalWidth,img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
-  const x=s.x*world.width-c.x-dw/2,y=s.y*world.height-c.y-dh/2;
-  if(x+dw<0||y+dh<0||x>w||y>h)return false;
-  ctx.globalAlpha=opacity;ctx.drawImage(img,Math.round(x),Math.round(y),dw,dh);ctx.globalAlpha=1;return true;
+  const r=spriteRect(img.naturalWidth,img.naturalHeight,s,c,w,h,world,parallax);
+  if(r.x+r.w<0||r.y+r.h<0||r.x>w||r.y>h)return false;
+  ctx.globalAlpha=opacity;ctx.drawImage(img,Math.round(r.x),Math.round(r.y),r.w,r.h);ctx.globalAlpha=1;return true;
  }
  function tile(ctx,img,c,w,h,size,parallax,opacity=1){if(opacity<=0)return;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,size),y=tileOffset(c.y,parallax,size);for(let top=y;top<h;top+=size)for(let left=x;left<w;left+=size)ctx.drawImage(img,left,top,size,size);ctx.globalAlpha=1;}
  // Rectangular transparent textures repeat independently without distortion.
@@ -62,27 +62,28 @@ export function createEnvironment(canvas,world){
   canvas.dataset.regionalDrawn="";canvas.dataset.regionalAmbiance="0";
   if(ready(bg)){
    const mix=ready(ambiance)?ambianceMix(c.y+h/2,world.height):0,drawn=[scene.background];
-   cover(ctx,bg,c);
-   if(mix>0){cover(ctx,ambiance,c,mix);drawn.push(scene.ambiance);}
+   canvas.dataset.backgroundScale=String(cover(ctx,bg,c,w,h));
+   if(mix>0){cover(ctx,ambiance,c,w,h,mix);drawn.push(scene.ambiance);}
+   // Atténuer le décor derrière le vaisseau et le HUD sans modifier les sprites de jeu.
+   ctx.fillStyle="rgba(3,8,18,.24)";ctx.fillRect(0,0,w,h);
    tile(ctx,stars,c,w,h,512,.35,.40);
-   for(const s of scene.nebulae)if(regionalSprite(ctx,s,c,w,h,.42*(1-mix)))drawn.push(s.path);
+   for(const s of scene.nebulae)if(regionalSprite(ctx,s,c,w,h,.36*(1-mix),.07))drawn.push(s.path);
    dust(ctx,dustFar,c,w,h,.10,.65);
-   for(const s of scene.bodies)if(regionalSprite(ctx,s,c,w,h,.86*(1-mix)))drawn.push(s.path);
+   for(const s of scene.bodies)if(regionalSprite(ctx,s,c,w,h,.78*(1-mix),.12))drawn.push(s.path);
    dust(ctx,dustMid,c,w,h,.35,.75);
    if(ready(dustNear))dust(ctx,dustNear,c,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.82,.70);
    canvas.dataset.regionalDrawn=drawn.join(",");canvas.dataset.regionalAmbiance=String(mix);
    canvas.dataset.background="regional-hd";canvas.dataset.backgroundAnchor="sector";canvas.dataset.backgroundCameraX=String(Math.round(c.x));canvas.dataset.backgroundCameraY=String(Math.round(c.y));return;
   }
   if(ready(premium)){
-   // One continuous backdrop covers the entire sector, not the viewport.
-   const scale=Math.max(world.width/premium.naturalWidth,world.height/premium.naturalHeight),dw=premium.naturalWidth*scale,dh=premium.naturalHeight*scale;
-   ctx.drawImage(premium,(world.width-dw)/2-c.x,(world.height-dh)/2-c.y,dw,dh);
+   // Même échelle de fenêtre pour le décor de secours.
+   canvas.dataset.backgroundScale=String(cover(ctx,premium,c,w,h));
    // Near stars are world-anchored; distant stars move with a slower parallax.
    tile(ctx,stars,c,w,h,512,.35,.50);
    dust(ctx,dustFar,c,w,h,.10,.65);
    const flipX=world.sectorId==="oree-b"||world.sectorId==="vesper",flipY=world.sectorId==="onyx"||world.sectorId==="vesper";
    for(const body of bodies){
-    const x=(flipX?1-body.x:body.x)*world.width-c.x,y=(flipY?1-body.y:body.y)*world.height-c.y,r=body.size/2,extent=body.glow?r*2:r;
+    const x=w/2+((flipX?1-body.x:body.x)*world.width-c.x-w/2)*.12,y=h/2+((flipY?1-body.y:body.y)*world.height-c.y-h/2)*.12,r=body.size/2,extent=body.glow?r*2:r;
     if(x+extent<0||y+extent<0||x-extent>w||y-extent>h)continue;
     ctx.save();ctx.globalAlpha=.72;
     if(body.glow){const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*2);halo.addColorStop(0,"#ffc77455");halo.addColorStop(1,"#ffc77400");ctx.fillStyle=halo;ctx.fillRect(x-extent,y-extent,extent*2,extent*2);}

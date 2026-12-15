@@ -247,7 +247,16 @@ try{
   const canvas=document.createElement("canvas");canvas.width=390;canvas.height=844;const ctx=canvas.getContext("2d");
   const world={sectorId:"oree-a",width:24000,height:36000,player:{y:18000}},renderer=createEnvironment(canvas,world),drawn=new Set();
   const actualDraw=ctx.drawImage.bind(ctx);
-  ctx.drawImage=(img,...args)=>{if(img.src?.includes("/assets/space/regional-hd/"))drawn.add(new URL(img.src).pathname.split("/regional-hd/")[1]);return actualDraw(img,...args);};
+  ctx.drawImage=(img,...args)=>{
+   if(img.src?.includes("/assets/space/regional-hd/")){
+    const path=new URL(img.src).pathname.split("/regional-hd/")[1];drawn.add(path);
+    if(args.length!==4)throw Error("Format de dessin inattendu "+path);
+    const [x,y,w,h]=args;
+    if(path.startsWith("fonds-regionaux/")||path.startsWith("ambiances-regionales/")){
+     if(w/img.naturalWidth>1.2||h/img.naturalHeight>1.2||x>0||y>0||x+w<390||y+h<844)throw Error("Fond démesuré ou incomplet "+path);
+    }else if(w>img.naturalWidth+1e-6||h>img.naturalHeight+1e-6)throw Error("Sprite agrandi "+path);
+   }return actualDraw(img,...args);
+  };
   const drawAt=(x,y)=>renderer.draw(ctx,{x:x*world.width-195,y:y*world.height-422},390,844);
   for(const id of ["oree-a","onyx","vesper","oree-b"]){
    world.sectorId=id;drawAt(.5,.5);
