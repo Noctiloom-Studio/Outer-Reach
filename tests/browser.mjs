@@ -26,7 +26,8 @@ try{
   assert.equal(await page.locator("[data-station]").count(),5);
   const stationAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/stations/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/stations/")[1]))].sort());
   assert.deepEqual(stationAssets,["orbital-hub.png","industrial-outpost.png","research-array.png","hubs/hub-oree-standard.png","hubs/hub-onyx-standard.png","hubs/hub-vesper-standard.png","specialized/atlas-hd.png"].sort(),"Atlas spécialisé HD, trois sprites historiques et hubs V2 chargés");
-  const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,5,"Textures chargées, fond Premium compris");
+  const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,8,"Textures chargées, fond Premium et trois couches de poussières compris");
+  assert.ok(await page.evaluate(()=>["far","mid","near"].every(layer=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/stellar-dust-"+layer+".png")))),"Trois couches de poussières chargées");
   await page.waitForFunction(()=>document.querySelector("#world").dataset.background==="premium");
   assert.ok(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/premium-nebula.png"))),"Fond Premium chargé");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight),"Débordement "+width+"x"+height);

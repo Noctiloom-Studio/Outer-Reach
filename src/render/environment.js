@@ -22,13 +22,15 @@ function celestial(size,base,kind){
 }
 export function createEnvironment(canvas,world){
  const images=new Map(ENVIRONMENTS.map(id=>[id,loadImage(id)])),planet=loadImage("distant-world"),stars=starTile(471,260),near=starTile(1029,90);
- const premium=loadImage("premium-nebula");
+ const premium=loadImage("premium-nebula"),dustFar=loadImage("stellar-dust-far"),dustMid=loadImage("stellar-dust-mid"),dustNear=loadImage("stellar-dust-near");
  const sun=celestial(128,[255,212,121],"sun"),gas=celestial(192,[125,181,226],"planet"),moon=celestial(80,[178,188,198],"moon"),rock=celestial(128,[198,148,119],"planet");
  const bodies=[{x:.43,y:.47,size:1800,img:gas},{x:.48,y:.44,size:390,img:moon},{x:.16,y:.13,size:1350,img:sun,glow:true},{x:.78,y:.73,size:1250,img:rock},{x:.82,y:.71,size:300,img:moon}];
- const all=[...images.values(),planet,premium];
+ const all=[...images.values(),planet,premium,dustFar,dustMid,dustNear];
  const status=()=>{canvas.dataset.environment=all.every(ready)?"ready":all.some(i=>i.complete&&!i.naturalWidth)?"fallback":"loading";};
  for(const img of all){img.addEventListener("load",status);img.addEventListener("error",status);}status();
  function tile(ctx,img,c,w,h,size,parallax,opacity=1){if(opacity<=0)return;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,size),y=tileOffset(c.y,parallax,size);for(let top=y;top<h;top+=size)for(let left=x;left<w;left+=size)ctx.drawImage(img,left,top,size,size);ctx.globalAlpha=1;}
+ // Rectangular transparent textures repeat independently without distortion.
+ function dust(ctx,img,c,w,h,parallax,opacity){if(!ready(img))return;const tw=img.naturalWidth,th=img.naturalHeight;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,tw),y=tileOffset(c.y,parallax,th);for(let top=y;top<h;top+=th)for(let left=x;left<w;left+=tw)ctx.drawImage(img,left,top,tw,th);ctx.globalAlpha=1;}
  return {draw(ctx,c,w,h){
   ctx.fillStyle="#090F1D";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
   if(ready(premium)){
@@ -37,6 +39,7 @@ export function createEnvironment(canvas,world){
    ctx.drawImage(premium,(world.width-dw)/2-c.x,(world.height-dh)/2-c.y,dw,dh);
    // Near stars are world-anchored; distant stars move with a slower parallax.
    tile(ctx,stars,c,w,h,512,.35,.50);
+   dust(ctx,dustFar,c,w,h,.10,.65);
    const flipX=world.sectorId==="oree-b"||world.sectorId==="vesper",flipY=world.sectorId==="onyx"||world.sectorId==="vesper";
    for(const body of bodies){
     const x=(flipX?1-body.x:body.x)*world.width-c.x,y=(flipY?1-body.y:body.y)*world.height-c.y,r=body.size/2,extent=body.glow?r*2:r;
@@ -45,7 +48,8 @@ export function createEnvironment(canvas,world){
     if(body.glow){const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*2);halo.addColorStop(0,"#ffc77455");halo.addColorStop(1,"#ffc77400");ctx.fillStyle=halo;ctx.fillRect(x-extent,y-extent,extent*2,extent*2);}
     ctx.drawImage(body.img,Math.round(x-r),Math.round(y-r),body.size,body.size);ctx.restore();
    }
-   tile(ctx,near,c,w,h,512,.82,.70);
+   dust(ctx,dustMid,c,w,h,.35,.75);
+   if(ready(dustNear))dust(ctx,dustNear,c,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.82,.70);
    canvas.dataset.background="premium";canvas.dataset.backgroundAnchor="sector";canvas.dataset.backgroundCameraX=String(Math.round(c.x));canvas.dataset.backgroundCameraY=String(Math.round(c.y));return;
   }
   canvas.dataset.background="fallback";
@@ -53,7 +57,9 @@ export function createEnvironment(canvas,world){
   if(ready(a))tile(ctx,a,c,w,h,768,.12);
   if(ready(b)&&mix>0)tile(ctx,b,c,w,h,768,.12,ready(a)?mix:1);
   tile(ctx,stars,c,w,h,512,.30,.80);
+  dust(ctx,dustFar,c,w,h,.10,.65);
   if(ready(planet)){const x=Math.round(390-c.x*.20),y=Math.round(600-c.y*.20);ctx.globalAlpha=.72;ctx.drawImage(planet,x-128,y-128,256,256);ctx.globalAlpha=1;}
-  tile(ctx,near,c,w,h,512,.62,.75);
+  dust(ctx,dustMid,c,w,h,.35,.75);
+  if(ready(dustNear))dust(ctx,dustNear,c,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.62,.75);
  }};
 }
