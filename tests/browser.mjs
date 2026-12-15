@@ -28,8 +28,9 @@ try{
   assert.deepEqual(stationAssets,["orbital-hub.png","industrial-outpost.png","research-array.png","hubs/hub-oree-standard.png","hubs/hub-onyx-standard.png","hubs/hub-vesper-standard.png","specialized/atlas-hd.png"].sort(),"Atlas spécialisé HD, trois sprites historiques et hubs V2 chargés");
   const backgroundAssets=await page.evaluate(()=>new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/space/backgrounds/")&&e.name.endsWith(".png")).map(e=>e.name)).size);assert.equal(backgroundAssets,8,"Textures chargées, fond Premium et trois couches de poussières compris");
   assert.ok(await page.evaluate(()=>["far","mid","near"].every(layer=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/stellar-dust-"+layer+".png")))),"Trois couches de poussières chargées");
-  await page.waitForFunction(()=>document.querySelector("#world").dataset.background==="premium");
-  assert.ok(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/premium-nebula.png"))),"Fond Premium chargé");
+  await page.waitForFunction(()=>document.querySelector("#world").dataset.background==="regional-hd");
+  assert.ok(await page.evaluate(()=>performance.getEntriesByType("resource").some(e=>e.name.endsWith("/assets/space/backgrounds/premium-nebula.png"))),"Fond de secours Premium chargé");
+  assert.equal(await page.locator("#world").getAttribute("data-regional-region"),"oree");assert.equal(await page.locator("#world").getAttribute("data-regional-assets"),"14");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight),"Débordement "+width+"x"+height);
   const bounds=await page.locator("#game").boundingBox();assert.ok(bounds.width<=width&&bounds.height<=height&&bounds.height>=bounds.width);
   const regions=await page.evaluate(()=>{const ids=["#location","#vitals","#radar","#cockpit","#module-rack","#actions","#stick","#nav"];const game=document.querySelector("#game").getBoundingClientRect();return ids.map(id=>{const r=document.querySelector(id).getBoundingClientRect();return {id,inside:r.left>=game.left-1&&r.right<=game.right+1&&r.top>=game.top-1&&r.bottom<=game.bottom+1,left:r.left,right:r.right,top:r.top,bottom:r.bottom};});});
@@ -241,6 +242,25 @@ try{
    if(canvas.dataset.specializedStations!==""||canvas.dataset.stationSprites!=="1")throw Error("Hub V2 modifié");
   }return results.sort();
  });assert.deepEqual(specializedDrawn,["industry-oree","industry-onyx","industry-vesper","refinery-oree","refinery-onyx","refinery-vesper","research-oree","research-onyx","research-vesper"].sort());
+ const regionalDrawn=await ep.evaluate(async()=>{
+  const {createEnvironment}=await import("/src/render/environment.js"),{regionalScene}=await import("/src/render/regional-environment.js");
+  const canvas=document.createElement("canvas");canvas.width=390;canvas.height=844;const ctx=canvas.getContext("2d");
+  const world={sectorId:"oree-a",width:24000,height:36000,player:{y:18000}},renderer=createEnvironment(canvas,world),drawn=new Set();
+  const actualDraw=ctx.drawImage.bind(ctx);
+  ctx.drawImage=(img,...args)=>{if(img.src?.includes("/assets/space/regional-hd/"))drawn.add(new URL(img.src).pathname.split("/regional-hd/")[1]);return actualDraw(img,...args);};
+  const drawAt=(x,y)=>renderer.draw(ctx,{x:x*world.width-195,y:y*world.height-422},390,844);
+  for(const id of ["oree-a","onyx","vesper","oree-b"]){
+   world.sectorId=id;drawAt(.5,.5);
+   for(let i=0;i<250&&canvas.dataset.environment==="loading";i++)await new Promise(r=>setTimeout(r,20));
+   if(canvas.dataset.environment!=="ready"||canvas.dataset.regionalAssets!=="14")throw Error("Décor régional incomplet "+id);
+   const scene=regionalScene(id);drawAt(.5,.5);
+   if(canvas.dataset.background!=="regional-hd"||canvas.dataset.regionalRegion!==scene.region)throw Error("Région incorrecte "+id);
+   for(const s of [...scene.nebulae,...scene.bodies]){drawAt(s.x,s.y);if(!canvas.dataset.regionalDrawn.split(",").includes(s.path))throw Error("Sprite non dessiné "+s.path);}
+   drawAt(.5,.96);if(canvas.dataset.regionalAmbiance!=="1"||!canvas.dataset.regionalDrawn.split(",").includes(scene.ambiance))throw Error("Ambiance non dessinée "+id);
+  }
+  return [...drawn].sort();
+ });
+ assert.equal(regionalDrawn.length,42,"Les 42 assets sont réellement dessinés par le moteur");
  await ec.close();console.log("Exploration : épave, données et reprise OK");
 
  // Autopilot through actual map controls, cap and manual override.

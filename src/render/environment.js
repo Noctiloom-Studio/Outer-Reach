@@ -1,7 +1,9 @@
 import {ENVIRONMENTS,environmentBlend,tileOffset} from "./environment-model.js";
+import {regionalScene,regionalPaths,ambianceMix} from "./regional-environment.js";
+const REGIONAL_ROOT=new URL("../../assets/space/regional-hd/",import.meta.url);
 const ROOT=new URL("../../assets/space/backgrounds/",import.meta.url);
 function seeded(n){let v=n>>>0;return ()=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296;};}
-function loadImage(name){const img=new Image();img.decoding="async";img.src=new URL(name+".png",ROOT).href;return img;}
+function loadImage(name,root=ROOT){const img=new Image();img.decoding="async";img.src=new URL(name+".png",root).href;return img;}
 function ready(img){return img.complete&&img.naturalWidth>0;}
 function starTile(seed,dense){
  const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");const random=seeded(seed);
@@ -25,14 +27,52 @@ export function createEnvironment(canvas,world){
  const premium=loadImage("premium-nebula"),dustFar=loadImage("stellar-dust-far"),dustMid=loadImage("stellar-dust-mid"),dustNear=loadImage("stellar-dust-near");
  const sun=celestial(128,[255,212,121],"sun"),gas=celestial(192,[125,181,226],"planet"),moon=celestial(80,[178,188,198],"moon"),rock=celestial(128,[198,148,119],"planet");
  const bodies=[{x:.43,y:.47,size:1800,img:gas},{x:.48,y:.44,size:390,img:moon},{x:.16,y:.13,size:1350,img:sun,glow:true},{x:.78,y:.73,size:1250,img:rock},{x:.82,y:.71,size:300,img:moon}];
- const all=[...images.values(),planet,premium,dustFar,dustMid,dustNear];
- const status=()=>{canvas.dataset.environment=all.every(ready)?"ready":all.some(i=>i.complete&&!i.naturalWidth)?"fallback":"loading";};
- for(const img of all){img.addEventListener("load",status);img.addEventListener("error",status);}status();
+ const legacy=[...images.values(),planet,premium,dustFar,dustMid,dustNear],cache=new Map();
+ let scene=regionalScene(world.sectorId),sectorId=world.sectorId,active=[];
+ function status(){
+  const all=[...legacy,...active];canvas.dataset.environment=all.every(ready)?"ready":all.some(i=>i.complete&&!i.naturalWidth)?"fallback":"loading";
+  canvas.dataset.regionalRegion=scene.region;canvas.dataset.regionalAssets=String(active.filter(ready).length);
+ }
+ function selectScene(){
+  sectorId=world.sectorId;scene=regionalScene(sectorId);
+  active=regionalPaths(scene).map(path=>{
+   if(!cache.has(path)){const img=loadImage(path,REGIONAL_ROOT);cache.set(path,img);img.addEventListener("load",status);img.addEventListener("error",status);}
+   return cache.get(path);
+  });status();
+ }
+ for(const img of legacy){img.addEventListener("load",status);img.addEventListener("error",status);}selectScene();
+ function cover(ctx,img,c,opacity=1){
+  const scale=Math.max(world.width/img.naturalWidth,world.height/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+  ctx.globalAlpha=opacity;ctx.drawImage(img,(world.width-dw)/2-c.x,(world.height-dh)/2-c.y,dw,dh);ctx.globalAlpha=1;
+ }
+ function regionalSprite(ctx,s,c,w,h,opacity){
+  const img=cache.get(s.path);if(!ready(img)||opacity<=0)return false;
+  const scale=s.size/Math.max(img.naturalWidth,img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+  const x=s.x*world.width-c.x-dw/2,y=s.y*world.height-c.y-dh/2;
+  if(x+dw<0||y+dh<0||x>w||y>h)return false;
+  ctx.globalAlpha=opacity;ctx.drawImage(img,Math.round(x),Math.round(y),dw,dh);ctx.globalAlpha=1;return true;
+ }
  function tile(ctx,img,c,w,h,size,parallax,opacity=1){if(opacity<=0)return;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,size),y=tileOffset(c.y,parallax,size);for(let top=y;top<h;top+=size)for(let left=x;left<w;left+=size)ctx.drawImage(img,left,top,size,size);ctx.globalAlpha=1;}
  // Rectangular transparent textures repeat independently without distortion.
  function dust(ctx,img,c,w,h,parallax,opacity){if(!ready(img))return;const tw=img.naturalWidth,th=img.naturalHeight;ctx.globalAlpha=opacity;const x=tileOffset(c.x,parallax,tw),y=tileOffset(c.y,parallax,th);for(let top=y;top<h;top+=th)for(let left=x;left<w;left+=tw)ctx.drawImage(img,left,top,tw,th);ctx.globalAlpha=1;}
  return {draw(ctx,c,w,h){
+  if(sectorId!==world.sectorId)selectScene();
   ctx.fillStyle="#090F1D";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
+  const bg=cache.get(scene.background),ambiance=cache.get(scene.ambiance);
+  canvas.dataset.regionalDrawn="";canvas.dataset.regionalAmbiance="0";
+  if(ready(bg)){
+   const mix=ready(ambiance)?ambianceMix(c.y+h/2,world.height):0,drawn=[scene.background];
+   cover(ctx,bg,c);
+   if(mix>0){cover(ctx,ambiance,c,mix);drawn.push(scene.ambiance);}
+   tile(ctx,stars,c,w,h,512,.35,.40);
+   for(const s of scene.nebulae)if(regionalSprite(ctx,s,c,w,h,.42*(1-mix)))drawn.push(s.path);
+   dust(ctx,dustFar,c,w,h,.10,.65);
+   for(const s of scene.bodies)if(regionalSprite(ctx,s,c,w,h,.86*(1-mix)))drawn.push(s.path);
+   dust(ctx,dustMid,c,w,h,.35,.75);
+   if(ready(dustNear))dust(ctx,dustNear,c,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.82,.70);
+   canvas.dataset.regionalDrawn=drawn.join(",");canvas.dataset.regionalAmbiance=String(mix);
+   canvas.dataset.background="regional-hd";canvas.dataset.backgroundAnchor="sector";canvas.dataset.backgroundCameraX=String(Math.round(c.x));canvas.dataset.backgroundCameraY=String(Math.round(c.y));return;
+  }
   if(ready(premium)){
    // One continuous backdrop covers the entire sector, not the viewport.
    const scale=Math.max(world.width/premium.naturalWidth,world.height/premium.naturalHeight),dw=premium.naturalWidth*scale,dh=premium.naturalHeight*scale;
