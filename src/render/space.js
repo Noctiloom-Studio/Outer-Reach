@@ -22,7 +22,7 @@ export function createRenderer(canvas,world,hudState){
   canvas.dataset.capacity=String(world.player.cargo.capacity);canvas.dataset.scanRange=String(shipStats(world.player).scanRange);canvas.dataset.miningYield=String(shipStats(world.player).miningYield);canvas.dataset.docked=world.docking.stationId||"";canvas.dataset.credits=String(world.player.credits);canvas.dataset.mining=world.mining.targetId?"active":"idle";canvas.dataset.cargo=String(cargoUsed(world.player.cargo));canvas.dataset.sector=world.sectorId;canvas.dataset.playerX=String(Math.round(world.player.x));canvas.dataset.playerY=String(Math.round(world.player.y));
   effects.update(elapsed,active,hudState.scanSerial,world.player);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
-  const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
+  const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height,effects.time,effects.reduced);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
   // Actual scanner range in world units; decorative ticks do not alter detection.
   if(hudState.markers){
