@@ -634,3 +634,19 @@ test("Décor HD : échelle écran, couverture sans vide, astres à taille native
   assert.ok(a.w<=250&&a.h<=250&&a.scale<=1);assert.ok(Math.abs(a.x-b.x-12)<1e-8);
  }
 });
+
+import {ambientFrame,stellarBrightness} from "../src/render/ambient-motion.js";
+test("Animation ambiante : bornée, cyclique et neutralisée en mouvement réduit",()=>{
+ const a=ambientFrame(0,true);
+ assert.deepEqual(a,{nebula:1,star:1,dustX:0,dustY:0,glint:0});
+ assert.deepEqual(ambientFrame(9,true),a);
+ for(let t=0;t<24;t+=.25){
+  const f=ambientFrame(t),next=ambientFrame(t+24);
+  assert.ok(f.nebula>=.92&&f.nebula<=1.08&&f.star>=.88&&f.star<=1.12);
+  assert.ok(Math.abs(f.dustX)<=9&&Math.abs(f.dustY)<=6);
+  assert.ok(Math.abs(f.nebula-next.nebula)<1e-10&&Math.abs(f.star-next.star)<1e-10);
+  const x=stellarBrightness("etoiles/jaune",t);assert.ok(x>=.88&&x<=1.12);
+ }
+ assert.equal(stellarBrightness("etoiles/jaune",10,true),1);
+ assert.notEqual(ambientFrame(0).nebula,ambientFrame(6).nebula);
+});
