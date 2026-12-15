@@ -582,3 +582,26 @@ test("sites scientifiques HD : quatre cellules, types existants, mouvement rédu
  assert.equal(scienceOpacity({type:"derelict",explored:true},10),1);
  for(const def of SECTOR_DEFS){const sites=createSector(def.id).structures.filter(s=>s.siteKind);assert.equal(sites.length,4);for(const s of sites){assert.ok(scienceTile(s));assert.equal(s.size,s.type==="anomaly"?80:96);}}
 });
+
+import {SPECIALIZED_TILE,SPECIALIZED_REGIONS,SPECIALIZED_ROLES,specializedStationTile} from "../src/world/station-art.js";
+test("stations spécialisées HD : atlas original, neuf variantes, services préservés",()=>{
+ const bytes=readFileSync(new URL("../assets/stations/specialized/atlas-hd.png",import.meta.url));
+ assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.equal(bytes.readUInt32BE(16),768);assert.equal(bytes.readUInt32BE(20),768);assert.equal(bytes[25],6);
+ assert.equal(hubHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),"e960ecc4b177b2b9c46456642a5a07dbc84279f8");
+ assert.equal(SPECIALIZED_TILE,256);
+ assert.deepEqual(SPECIALIZED_REGIONS,["oree","onyx","vesper"]);assert.deepEqual(SPECIALIZED_ROLES,["industry","refinery","research"]);
+ for(const [sector,region] of [["oree-a","oree"],["oree-b","oree"],["onyx","onyx"],["vesper","vesper"]]){
+  const col=SPECIALIZED_REGIONS.indexOf(region),s=createSector(sector);
+  const [hub,industry,research,hub2,refinery]=s.stations;
+  assert.equal(specializedStationTile(hub,sector),null);assert.equal(specializedStationTile(hub2,sector),null);
+  for(const [row,st] of [industry,refinery,research].entries())assert.deepEqual(specializedStationTile(st,sector),{id:SPECIALIZED_ROLES[row]+"-"+region,x:col*256,y:row*256,size:256});
+  assert.deepEqual(s.stations.map(st=>st.size),[224,144,144,224,160]);
+  assert.ok(stationSupports(industry,"craft")&&stationSupports(industry,"assembly"));
+  assert.ok(stationSupports(refinery,"refining")&&!stationSupports(refinery,"craft"));
+  assert.ok(stationSupports(research,"research")&&stationSupports(research,"craft"));
+  assert.equal(stationSpriteId(hub,sector),"hubs/hub-"+region+"-standard");
+ }
+ assert.equal(specializedStationTile({type:"industrial-outpost"},"unknown"),null);
+ assert.equal(specializedStationTile({type:"unknown"},"oree-a"),null);
+});
