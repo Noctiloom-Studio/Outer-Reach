@@ -1,5 +1,5 @@
 import {drawUnknownContact} from "./unknown-contact.js";
-import {RESOURCE_TYPES,depositVisible,allDeposits,getGasType} from "../world/resources.js";
+import {RESOURCE_TYPES,depositVisible,allDeposits,getGasType,GAS_VISUAL_SCALE} from "../world/resources.js";
 import {asteroidTile} from "../world/asteroid-art.js";
 import {gasTile,gasAppearance} from "../world/gas-art.js";
 const ROOT=new URL("../../assets/resources/deposits/",import.meta.url);
@@ -18,7 +18,7 @@ export function createResourceRenderer(canvas,world){
 
  // Deliberately pixelated procedural cloud, no external art or animated noise.
  function drawGas(ctx,d){
-  const type=getGasType(d.type),r=d.r;ctx.fillStyle=type.color;
+  const type=getGasType(d.type),r=d.r*GAS_VISUAL_SCALE;ctx.fillStyle=type.color;
   for(let y=-r;y<=r;y+=4)for(let x=-r;x<=r;x+=4){
    const q=Math.hypot(x/r,y/r),noise=Math.sin(x*.27+y*.17)*Math.cos(y*.31-x*.13);
    if(q>.95||q+noise*.17>.91)continue;
@@ -30,7 +30,7 @@ export function createResourceRenderer(canvas,world){
 
  // A single atlas draw plus five tiny particles per visible scanned cloud.
  function drawGasHD(ctx,d,atlas,tile,seconds,reduced){
-  const appearance=gasAppearance(d,seconds,reduced),size=Math.round(d.r*2/.90*appearance.scale);
+  const appearance=gasAppearance(d,seconds,reduced),size=Math.min(tile.size,Math.round(d.r*2/.90*appearance.scale*GAS_VISUAL_SCALE));
   ctx.globalAlpha=appearance.alpha;
   ctx.drawImage(atlas,tile.x,tile.y,tile.size,tile.size,Math.round(d.x-size/2),Math.round(d.y-size/2),size,size);
   const type=getGasType(d.type);
@@ -38,7 +38,7 @@ export function createResourceRenderer(canvas,world){
    ctx.fillStyle=type.color;ctx.globalAlpha=.40*appearance.fraction;
    for(let i=0;i<5;i++){
     const angle=i*2.39996+seconds*.12+(d.x||0)*.01;
-    const r=d.r*appearance.scale*(.68+.12*Math.sin(i+seconds*.35));
+    const r=d.r*GAS_VISUAL_SCALE*appearance.scale*(.68+.12*Math.sin(i+seconds*.35));
     ctx.fillRect(Math.round(d.x+Math.cos(angle)*r),Math.round(d.y+Math.sin(angle)*r),2,2);
    }
   }
