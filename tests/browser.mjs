@@ -15,6 +15,19 @@ try{
   await page.waitForFunction(()=>{const d=document.querySelector("#world").dataset;return d.structures==="ready";});
   await page.waitForFunction(()=>document.querySelector("#world").dataset.effects==="active");
   await page.waitForFunction(()=>document.querySelector("#world").dataset.ambientMotion==="active");
+  // 19.4G.09 : zoom/densité sans resize CSS, puis retour au DPR initial.
+  if(width===390&&height===844){
+   const initialRatio=await page.evaluate(()=>window.devicePixelRatio);
+   try{
+    for(const ratio of [1.25,1.5,3]){
+     await page.evaluate(r=>Object.defineProperty(window,"devicePixelRatio",{configurable:true,value:r}),ratio);
+     await page.waitForFunction(r=>{const c=document.querySelector("#world"),b=c.getBoundingClientRect(),d=Math.min(2,Math.max(1,r)),t=c.getContext("2d").getTransform();return c.width===Math.round(b.width*d)&&c.height===Math.round(b.height*d)&&Math.abs(t.a-c.width/b.width)<1e-6&&Math.abs(t.d-c.height/b.height)<1e-6;},ratio);
+    }
+   }finally{
+    await page.evaluate(r=>{delete window.devicePixelRatio;if(window.devicePixelRatio!==r)Object.defineProperty(window,"devicePixelRatio",{configurable:true,value:r});},initialRatio);
+   }
+   await page.waitForFunction(r=>{const c=document.querySelector("#world"),b=c.getBoundingClientRect();return c.width===Math.round(b.width*r)&&c.height===Math.round(b.height*r);},initialRatio);
+  }
   const structureAssets=await page.evaluate(()=>[...new Set(performance.getEntriesByType("resource").filter(e=>e.name.includes("/assets/structures/")&&e.name.endsWith(".png")).map(e=>new URL(e.name).pathname.split("/assets/structures/")[1]))].sort());
   assert.deepEqual(structureAssets,["derelict.png","gates/gate-local-onyx.png","gates/gate-local-oree.png","gates/gate-local-vesper.png","gates/gate-regional-onyx.png","gates/gate-regional-oree.png","gates/gate-regional-vesper.png","jump-gate.png","navigation-beacon.png","science/atlas-hd.png"],"Structures historiques, portes et atlas scientifique chargés");
   assert.equal(await page.locator("[data-structure]").count(),6);assert.equal(await page.locator("[data-structure]:not([hidden])").count(),0);

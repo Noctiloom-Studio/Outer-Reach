@@ -14,14 +14,18 @@ import {createEffects} from "./effects.js";
 export function createRenderer(canvas,world,hudState){
  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("Canvas 2D indisponible");
  let width=1,height=1,dpr=1;const environment=createEnvironment(canvas,world),stations=createStationRenderer(canvas,world),ships=createShipRenderer(canvas),resources=createResourceRenderer(canvas,world),structures=createStructureRenderer(canvas,world),effects=createEffects(canvas);
- function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
+ const pixelRatio=()=>Math.min(2,Math.max(1,window.devicePixelRatio||1));
+ function resize(){const r=canvas.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=pixelRatio();const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));if(canvas.width!==bw)canvas.width=bw;if(canvas.height!==bh)canvas.height=bh;}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  let previousNavigation=world.navigationSerial;
  function draw(elapsed=0,active=false){
+  // La densité peut changer sans redimensionnement CSS (zoom ou changement d’écran).
+  if(pixelRatio()!==dpr)resize();
   if(previousNavigation!==world.navigationSerial){previousNavigation=world.navigationSerial;effects.resetScan(hudState.scanSerial);}
   canvas.dataset.capacity=String(world.player.cargo.capacity);canvas.dataset.scanRange=String(shipStats(world.player).scanRange);canvas.dataset.miningYield=String(shipStats(world.player).miningYield);canvas.dataset.docked=world.docking.stationId||"";canvas.dataset.credits=String(world.player.credits);canvas.dataset.mining=world.mining.targetId?"active":"idle";canvas.dataset.cargo=String(cargoUsed(world.player.cargo));canvas.dataset.sector=world.sectorId;canvas.dataset.playerX=String(Math.round(world.player.x));canvas.dataset.playerY=String(Math.round(world.player.y));
   effects.update(elapsed,active,hudState.scanSerial,world.player);
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
+  // Couvrir exactement le tampon physique, y compris les arrondis de DPR fractionnaire.
+  ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);ctx.imageSmoothingEnabled=false;
   const c=cameraFor(world,width,height);environment.draw(ctx,c,width,height,effects.time,effects.reduced);ctx.save();ctx.translate(-Math.round(c.x),-Math.round(c.y));
   ctx.strokeStyle="#376685";ctx.lineWidth=2;ctx.strokeRect(1,1,world.width-2,world.height-2);
   // Actual scanner range in world units; decorative ticks do not alter detection.
