@@ -18,6 +18,8 @@ const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.se
 const devSandbox=document.querySelector('meta[name="oro-dev-sandbox"]')?.content==="1"&&!document.querySelector('meta[name="oro-build"]');
 const saveKey=devSandbox?DEV_SAVE_KEY:SAVE_KEY;
 const initial=readSave(storage,saveKey),world=initial.world||createWorld(),hudState=createHudState(),clock={accumulator:0};
+// Temporary, opt-in visual audit. Not serialized by snapshot().
+world.auditMap=new URLSearchParams(location.search).get("audit-map")==="1";
 if(devSandbox)prepareDevWorld(world);
 let localSave=createLocalSave(storage,initial,saveKey),activeKey=saveKey,cloudSession=null,started=false,paused=false;
 let accountUid=null,accountBusy=false,selection=null;
