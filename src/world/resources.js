@@ -25,7 +25,8 @@ export function createDeposits(types=["ferrite","cobalt"]){
  if(!Array.isArray(types)||types.length<1||types.length>2||new Set(types).size!==types.length||types.some(id=>!getResourceType(id)))throw new RangeError("Un secteur doit contenir un ou deux minerais valides");
  return placements.map((p,i)=>{const type=getResourceType(types[i%types.length]);return {...p,type:type.id,id:"deposit-"+(i+1),scanned:false,generation:0,remaining:type.stock,initial:type.stock};});
 }
-export function depositVisible(d,camera,w,h,margin=24){const r=d.r+margin;return d.x+r>=camera.x&&d.x-r<=camera.x+w&&d.y+r>=camera.y&&d.y-r<=camera.y+h;}
+export const GAS_VISUAL_SCALE=1.65;
+export function depositVisible(d,camera,w,h,margin=24){const r=d.r*(d.kind==="gas"?GAS_VISUAL_SCALE/.90:1)+margin;return d.x+r>=camera.x&&d.x-r<=camera.x+w&&d.y+r>=camera.y&&d.y-r<=camera.y+h;}
 
 export const RAW_TYPES=Object.freeze([...RESOURCE_TYPES,...GAS_TYPES]);
 export function getGasType(id){return GAS_TYPES.find(t=>t.id===id)||null;}
