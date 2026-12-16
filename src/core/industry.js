@@ -35,7 +35,7 @@ export function stockVolume(stock){return INDUSTRY_ITEMS.reduce((sum,t)=>sum+(st
 
 export function maxProcessBatches(world,id){
  const p=getProcessRecipe(id),stock=stationStock(world);if(!p||!stock||!stationSupports(dockedStation(world),p.kind))return 0;
- const current=stock[id]??0;if(!Number.isSafeInteger(current)||current<0)return 0;
+ const current=stock[p.output??p.id]??0;if(!Number.isSafeInteger(current)||current<0)return 0;
  return Math.min(Number.MAX_SAFE_INTEGER-current,...Object.entries(p.inputs).map(([key,n])=>Number.isSafeInteger(stock[key])&&stock[key]>=0?Math.floor(stock[key]/n):0));
 }
 export function processReadiness(world,id,batches=1){
@@ -45,7 +45,7 @@ export function processReadiness(world,id,batches=1){
  const inputs=Object.fromEntries(Object.entries(p.inputs).map(([key,n])=>[key,n*batches]));
  if(Object.values(inputs).some(n=>!Number.isSafeInteger(n)))return {ok:false,reason:"overflow"};
  const r=recipeReadiness(world,inputs);if(!r.ok)return r;
- const current=stationStock(world)?.[id]??0;if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(current+batches))return {ok:false,reason:"overflow"};
+ const current=stationStock(world)?.[p.output??p.id]??0;if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(current+batches))return {ok:false,reason:"overflow"};
  return {ok:true,reason:"ready",inputs};
 }
 // Read-only quote: the actual transaction still rechecks the local warehouse.
@@ -60,15 +60,15 @@ export function productionQuote(world,id,batches=1){
   materials.push({id:key,required,available,missing:Math.max(0,required-available)});
  }
  const inputVolume=materials.reduce((sum,m)=>sum+m.required*volumeUnits(getIndustryItem(m.id)),0);
- const outputVolume=batches*volumeUnits(getIndustryItem(id));
+ const outputVolume=batches*volumeUnits(getIndustryItem(p.output??p.id));
  return {...base,materials,inputVolume:Number.isSafeInteger(inputVolume)?inputVolume:null,outputVolume:Number.isSafeInteger(outputVolume)?outputVolume:null};
 }
 export function processMaterials(world,id,batches=1){
  const r=processReadiness(world,id,batches);if(!r.ok)return r;
  const stock=stationStock(world),p=getProcessRecipe(id);
  for(const [key,n] of Object.entries(r.inputs))stock[key]-=n;
- stock[id]=(stock[id]??0)+batches;
- return {ok:true,reason:p.kind==="refining"?"refined":"assembled",id,amount:batches};
+ const output=p.output??p.id;stock[output]=(stock[output]??0)+batches;
+ return {ok:true,reason:p.kind==="refining"?"refined":"assembled",id:output,amount:batches};
 }
 
 // Compatibility alias for previous callers.
