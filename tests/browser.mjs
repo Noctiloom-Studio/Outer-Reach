@@ -119,7 +119,7 @@ try{
  await positionAt(mp,"rock",0,160,0);
  await mp.locator('[data-action="scan"]').tap();assert.match(await mp.locator("#status").textContent(),/gisement/);
  await mp.waitForFunction(()=>document.querySelector("#world").dataset.asteroidTiles?.includes("ferrite:"));
- await mp.keyboard.down("ArrowLeft");await mp.waitForFunction(()=>Number(document.querySelector("#world").dataset.playerX)<=10525);await mp.keyboard.up("ArrowLeft");
+ const miningApproach=Number(await mp.locator("#world").getAttribute("data-player-x"))-115;await mp.keyboard.down("ArrowLeft");try{await mp.waitForFunction(limit=>Number(document.querySelector("#world").dataset.playerX)<=limit,miningApproach);}finally{await mp.keyboard.up("ArrowLeft");}
  
  const mine=mp.locator('[data-action="mine"]');await mp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");assert.equal(await mp.locator('[data-module-slot="mining"]').getAttribute("data-state"),"ready");
  await mp.locator('[data-module-slot="mining"]').tap();await mp.waitForFunction(()=>document.querySelector('[data-module-slot="mining"]').dataset.state==="active"&&!document.querySelector('[data-module-slot="mining"] .module-timer').hidden&&Number(document.querySelector('[data-ring="energy"]').dataset.current)<100);await mp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");
@@ -147,7 +147,7 @@ try{
  const tm=tp.locator('[data-action="mine"]');assert.equal(await tm.isVisible(),false);
  const cdp=await tc.newCDPSession(tp);
  async function steer(dx,dy,axis,limit){const b=await tp.locator("#stick").boundingBox();const x=b.x+b.width*(.5+dx*.32),y=b.y+b.height*(.5+dy*.32);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});try{await tp.waitForFunction(({axis,limit,dx,dy})=>{const n=Number(document.querySelector("#world").dataset[axis]);return (dx<0||dy<0)?n<=limit:n>=limit;},{axis,limit,dx,dy},{timeout:10000});}finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}}
- await steer(-1,0,"playerX",10525);assert.equal(await tm.isVisible(),false);assert.equal(await tp.locator("#world").getAttribute("data-cargo"),"0");await tp.locator('[data-action="scan"]').tap();
+ await steer(-1,0,"playerX",Number(await tp.locator("#world").getAttribute("data-player-x"))-115);assert.equal(await tm.isVisible(),false);assert.equal(await tp.locator("#world").getAttribute("data-cargo"),"0");await tp.locator('[data-action="scan"]').tap();
  await tp.waitForFunction(()=>document.querySelector('[data-action="mine"]').dataset.ready==="true");
  await tm.tap();await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="active");await tp.waitForFunction(()=>Number(document.querySelector("#world").dataset.cargo)===180,{},{timeout:25000});await tp.waitForFunction(()=>document.querySelector("#world").dataset.mining==="idle"&&document.querySelector('[data-rock="0"]').dataset.generation==="1");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("title"),"Contact inconnu");assert.equal(await tp.locator('[data-rock="0"]').getAttribute("data-identified"),"false");
  await tp.locator('[data-window="inventory"]').tap();assert.equal(await tp.locator('[data-resource="ferrite"]').textContent(),"18");
