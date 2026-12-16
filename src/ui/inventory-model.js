@@ -10,19 +10,19 @@ const descriptions=Object.freeze({
  aetherite:"Minerai brut. Sert à produire des cellules énergétiques après raffinage.",
  noctyrite:"Minerai brut rare utilisé sous forme raffinée dans la fabrication avancée.",
  vesperite:"Minerai brut légendaire utilisé sous forme raffinée dans la fabrication avancée.",
- hydrogen:"Gaz collecté dans les nuages spatiaux. Commercialisable en station.",
- helium:"Gaz collecté dans les nuages spatiaux. Commercialisable en station.",
+ hydrogen:"Gaz collecté dans les nuages spatiaux. Utilisé pour la synthèse de cellules énergétiques ou vendu aux hubs.",
+ helium:"Gaz collecté dans les nuages spatiaux. Utilisé pour la synthèse de cellules énergétiques ou vendu aux hubs.",
  xenon:"Gaz rare collecté dans les nuages spatiaux. Commercialisable en station.",
  "aether-gas":"Gaz très rare collecté dans les nuages spatiaux. Commercialisable en station.",
  nebulium:"Gaz épique collecté dans les nuages spatiaux. Commercialisable en station.",
  umbrium:"Gaz légendaire collecté dans les nuages spatiaux. Commercialisable en station.",
  "hull-plate":"Composant assemblé à partir de ferrite raffinée pour la fabrication.",
  "control-circuit":"Composant issu du cobalt raffiné, utilisé dans les recettes de fabrication.",
- "optical-array":"Composant issu de la silice raffinée, utilisé dans les recettes de fabrication.",
- "energy-cell":"Composant issu de l’aéthérite raffinée, utilisé dans les recettes de fabrication.",
+ "optical-array":"Composant obtenu par voie minérale ou étalonnage scientifique.",
+ "energy-cell":"Composant obtenu par voie minérale ou synthèse gazeuse.",
  telemetry:"Données brutes recueillies lors d’investigations. Analysables en station de recherche.",
  "wreck-archive":"Archives récupérées lors d’investigations. Analysables en station de recherche.",
- "scientific-data":"Données issues de l’analyse scientifique, commercialisables."
+ "scientific-data":"Données analysées au relais scientifique, utilisables pour produire des blocs optiques ou revendues."
 });
 export function inventoryModel(cargo){
  const used=cargoUsed(cargo),capacity=cargo.capacity,free=cargoFree(cargo);
