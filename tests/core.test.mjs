@@ -650,3 +650,6 @@ test("Animation ambiante : bornée, cyclique et neutralisée en mouvement rédui
  assert.equal(stellarBrightness("etoiles/jaune",10,true),1);
  assert.notEqual(ambientFrame(0).nebula,ambientFrame(6).nebula);
 });
+
+
+test("Carte de recette : révèle l’infrastructure sans modifier les découvertes ni la sauvegarde",()=>{const w=createWorld(),before=snapshot(w),s=w.stations[1],target={id:s.id,sector:w.sectorId,x:s.x,y:s.y};assert.deepEqual(sectorNavigation(w),[]);assert.equal(startAutopilot(w,target),false);w.auditMap=true;assert.equal(sectorNavigation(w).length,6);assert.ok(startAutopilot(w,target));assert.equal(s.scanned,false);assert.deepEqual(snapshot(w),before);const restored=restoreSnapshot(snapshot(w));assert.notEqual(restored.auditMap,true);assert.deepEqual(sectorNavigation(restored),[]);});

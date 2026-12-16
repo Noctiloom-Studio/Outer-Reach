@@ -5,10 +5,10 @@ import {sectorNavigation} from "../world/sector-layout.js";
 import {getSector} from "../world/sectors.js";
 import {atlasGraph,sectorRoute,routeHasEdge} from "../world/atlas.js";
 import {formatOrion,orionColor,getOrionGrade} from "../world/orion.js";
-const colors={station:"#84ddf0",gate:"#e9c57b",belt:"#d6ad82",gas:"#8ed5c9",science:"#b7a0ed"};
-const symbols={station:"◇",gate:"◎",belt:"◆",gas:"◌",science:"✧"};
+const colors={station:"#84ddf0",gate:"#e9c57b",belt:"#d6ad82",gas:"#8ed5c9",science:"#b7a0ed",beacon:"#a6e1be"};
+const symbols={station:"◇",gate:"◎",belt:"◆",gas:"◌",science:"✧",beacon:"△"};
 const atlasMemory=new WeakMap();
-const categories={all:"Tous les contacts",station:"Stations",gate:"Portes",belt:"Minerais",gas:"Gaz",science:"Exploration"};
+const categories={all:"Tous les contacts",station:"Stations",gate:"Portes",belt:"Minerais",gas:"Gaz",science:"Exploration",beacon:"Balises"};
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function button(text,action,cls="oro-button"){const e=node("button",text,cls);e.type="button";e.addEventListener("click",action);return e;}
 export function nextSectorOnRoute(from,to){return sectorRoute(from,to)[1]||null;}
@@ -29,11 +29,12 @@ function renderAtlas(graph,world,target,route,onSelect,zoom){
 export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}){
  const saved=atlasMemory.get(world);let tab=saved?.sector===world.sectorId?saved.tab:"local",filter="all",selected=current?.sector===world.sectorId?current.id:null,networkTarget=null,zoom=1,atlasScroll={left:0,top:0};const graph=atlasGraph();let regionId=liveSystem(world.sectorId)?.regionId||"oree",catalogTarget=liveSystem(world.sectorId)?.id||"oree-solearis";if(saved?.sector===world.sectorId&&saved.tab!=="network"){regionId=saved.regionId;catalogTarget=saved.catalogTarget;}else if(tab==="network")tab="region";
  const localView={scale:1,left:0,top:0};
- const p=world.player,sec=getSector(world.sectorId);
+ const p=world.player,sec=getSector(world.sectorId),audit=world.auditMap===true;
  const points=sectorNavigation(world).map(q=>{const gate=world.structures.find(s=>s.id===q.id&&s.type==="jump-gate"),target=gate?getSector(gate.destination):null;return {...q,label:target?"Porte : "+target.label:q.label,...(target?{destination:target.id,security:formatOrion(target.danger)}:{})};});
  const point=(o,label,kind)=>({id:o.id,label,kind,x:o.x,y:o.y,distance:Math.round(Math.hypot(o.x-p.x,o.y-p.y))});
- for(const d of allDeposits(world))if(d.scanned&&d.remaining>0)points.push(point(d,getCargoType(d.type).label+" · "+d.remaining+" u",d.kind==="gas"?"gas":"belt"));
- for(const s of world.structures)if(isScientificSite(s)&&s.scanned&&!s.explored)points.push(point(s,s.label,"science"));
+ for(const d of allDeposits(world))if((d.scanned||audit)&&d.remaining>0)points.push(point(d,getCargoType(d.type).label+" · "+d.remaining+" u",d.kind==="gas"?"gas":"belt"));
+ for(const s of world.structures)if(isScientificSite(s)&&(s.scanned||audit)&&!s.explored)points.push(point(s,s.label,"science"));
+ if(audit)for(const s of world.structures)if(s.type==="navigation-beacon")points.push(point(s,s.label,"beacon"));
  const sorted=points.slice().sort((a,b)=>a.distance-b.distance);if(!points.some(q=>q.id===selected))selected=null;
  function draw(){
   const previous=body.querySelector(".atlas-frame");if(previous)atlasScroll={left:previous.scrollLeft,top:previous.scrollTop};const previousLocal=body.querySelector(".map-field");if(previousLocal){localView.left=previousLocal.scrollLeft;localView.top=previousLocal.scrollTop;}
@@ -43,6 +44,7 @@ export function renderNavigationMap(world,body,{onManual,onAuto,onClear,current}
   if(tab==="universe"||tab==="region"){catalog();return;}
   if(tab==="local"){
    const visible=sorted;
+   if(audit){const note=node("small","MODE TEST · Carte révélée · Scannez à l’arrivée pour afficher les sprites HD.","map-audit-note");note.dataset.auditMap="true";body.append(note);const pick=node("select");pick.setAttribute("aria-label","Contact de test");pick.dataset.auditContact="true";pick.style.width="100%";const empty=node("option","Choisir un contact · "+points.length);empty.value="";pick.append(empty);for(const kind of Object.keys(symbols)){const group=node("optgroup");group.label=categories[kind];for(const q of sorted.filter(q=>q.kind===kind)){const option=node("option",q.label+" · "+q.distance.toLocaleString("fr-FR")+" u");option.value=q.id;group.append(option);}if(group.children.length)pick.append(group);}pick.value=selected||"";pick.addEventListener("change",()=>{selected=pick.value||null;draw();});body.append(pick);}
    const map=node("div",undefined,"map-field"),stage=node("div",undefined,"map-stage");map.append(stage);stage.style.setProperty("--local-zoom",String(localView.scale));map.setAttribute("aria-label","Carte du système · zoom et déplacement tactile");
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 240 360");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","map-grid");
    const add=(name,attrs)=>{const e=document.createElementNS(svg.namespaceURI,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));svg.append(e);};

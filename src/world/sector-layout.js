@@ -42,8 +42,8 @@ export function expandSector(legacy,def){
  const gasClouds=gasPositions.map((pos,i)=>{const t=getGasType(def.gases[i%def.gases.length]);return {id:prefix+"gas-"+(i+1),kind:"gas",type:t.id,...transform(pos),r:42,scanned:false,generation:0,remaining:t.stock,initial:t.stock};});
  return {...legacy,width:SECTOR_WIDTH,height:SECTOR_HEIGHT,layoutVersion:LAYOUT_VERSION,stations,rocks,gasClouds,structures,spawn:{...transform([10800,17500])}};
 }
-// The navigation chart only exposes permanent infrastructure the pilot has identified.
+// Normal navigation shows identified infrastructure; opt-in audit reveals positions without scanning.
 export function sectorNavigation(world){
  const p=world.player,point=(o,label,kind)=>({id:o.id,label,kind,x:o.x,y:o.y,approx:false,distance:Math.round(Math.hypot(o.x-p.x,o.y-p.y))});
- return [...world.stations.filter(s=>s.scanned).map(s=>point(s,s.label,"station")),...world.structures.filter(s=>s.type==="jump-gate"&&s.scanned).map(s=>point(s,"Porte : "+s.destination,"gate"))];
+ return [...world.stations.filter(s=>s.scanned||world.auditMap===true).map(s=>point(s,s.label,"station")),...world.structures.filter(s=>s.type==="jump-gate"&&(s.scanned||world.auditMap===true)).map(s=>point(s,"Porte : "+s.destination,"gate"))];
 }
