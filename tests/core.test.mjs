@@ -170,8 +170,8 @@ import {RAW_SHIP_COSTS,RAW_MODULE_COSTS,rawEquivalent,PROCESS_RECIPES,getIndustr
 test("raffinerie : coûts bruts conservés pour chaque coque et module",()=>{
  for(const [id,cost] of Object.entries(SHIP_RECIPES))assert.deepEqual(rawEquivalent(cost),RAW_SHIP_COSTS[id]);
  for(const [id,cost] of Object.entries(MODULE_RECIPES))assert.deepEqual(rawEquivalent(cost),RAW_MODULE_COSTS[id]);
- assert.equal(PROCESS_RECIPES.length,10);
- for(const p of PROCESS_RECIPES){assert.ok(getIndustryItem(p.id));assert.ok(Object.keys(p.inputs).every(id=>getIndustryItem(id)));}
+ assert.equal(PROCESS_RECIPES.length,12);
+ for(const p of PROCESS_RECIPES){assert.ok(getIndustryItem(p.output??p.id));assert.ok(Object.keys(p.inputs).every(id=>getIndustryItem(id)));}
 });
 test("industrie : raffinage puis assemblage atomiques et locaux",()=>{
  const w=createWorld(),p=w.player;for(const st of w.stations)delete st.role;assert.equal(processMaterials(w,"refined-ferrite",1).reason,"not-docked");
@@ -679,4 +679,24 @@ test("IND-01 : devis de lot exact, stock local et refus sans mutation",()=>{
  const plate=productionQuote(w,"hull-plate",3);assert.equal(plate.max,3);assert.equal(plate.inputVolume,60);assert.equal(plate.outputVolume,60);assert.ok(plate.ok);
  assert.ok(processMaterials(w,"hull-plate",3).ok);assert.equal(stationStock(w)["hull-plate"],3);assert.equal(stationStock(w)["refined-ferrite"],1);assert.equal(stock.ferrite,11);
  assert.equal(productionQuote(w,"hull-plate",Number.MAX_SAFE_INTEGER).reason,"overflow");
+});
+
+test("IND-02 : deux routes multifilières, même produit, coûts et stocks locaux",()=>{
+ const w=createWorld(),p=w.player,at=role=>{if(w.docking.stationId)undock(w);const s=w.stations.find(t=>t.role===role);Object.assign(p,{x:s.x,y:s.y});scanContacts(w);assert.ok(dock(w).ok);};
+ at("refinery");assert.equal(processMaterials(w,"energy-cell-gas",1).reason,"service");assert.equal(stationStock(w),null);
+ at("industry");p.cargo.items.hydrogen=20;p.cargo.items.helium=20;p.cargo.items["refined-ferrite"]=7;p.cargo.items["scientific-data"]=1;
+ for(const [id,n] of [["hydrogen",20],["helium",20],["refined-ferrite",7],["scientific-data",1]])assert.ok(moveCargo(w,id,n).ok);
+ const stock=stationStock(w),before={...stock};const q=productionQuote(w,"energy-cell-gas",1);
+ assert.ok(q.ok);assert.equal(q.max,1);assert.equal(q.inputVolume,160);assert.equal(q.outputVolume,40);assert.deepEqual(stock,before);
+ assert.equal(processMaterials(w,"energy-cell-gas",2).reason,"materials");assert.deepEqual(stock,before);
+ assert.deepEqual(processMaterials(w,"energy-cell-gas",1),{ok:true,reason:"assembled",id:"energy-cell",amount:1});
+ assert.equal(stock["energy-cell"],1);assert.equal(stock.hydrogen,0);assert.equal(stock.helium,0);assert.equal(stock["refined-ferrite"],3);assert.ok(!Object.hasOwn(stock,"energy-cell-gas"));
+ const science=productionQuote(w,"optical-array-science",1);assert.ok(science.ok);assert.equal(science.inputVolume,35);assert.equal(science.outputVolume,30);
+ assert.ok(processMaterials(w,"optical-array-science",1).ok);assert.equal(stock["optical-array"],1);assert.equal(stock["scientific-data"],0);assert.equal(stock["refined-ferrite"],0);assert.ok(!Object.hasOwn(stock,"optical-array-science"));
+ for(const recipe of PROCESS_RECIPES.filter(r=>r.output)){
+  const cost=Object.entries(recipe.inputs).reduce((sum,[id,n])=>sum+RESOURCE_PRICES[id]*n,0);
+  assert.ok(cost<RESOURCE_PRICES[recipe.output]);assert.ok(Object.values(recipe.inputs).every(Number.isSafeInteger));
+ }
+ assert.ok(moveCargo(w,"energy-cell",1,false).ok);assert.ok(moveCargo(w,"optical-array",1,false).ok);assert.equal(p.cargo.items["energy-cell"],1);assert.equal(p.cargo.items["optical-array"],1);
+ at("market");assert.equal(processMaterials(w,"optical-array-science",1).reason,"service");assert.equal(sellAll(w).value,222);
 });
