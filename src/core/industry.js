@@ -48,6 +48,21 @@ export function processReadiness(world,id,batches=1){
  const current=stationStock(world)?.[id]??0;if(!Number.isSafeInteger(current)||current<0||!Number.isSafeInteger(current+batches))return {ok:false,reason:"overflow"};
  return {ok:true,reason:"ready",inputs};
 }
+// Read-only quote: the actual transaction still rechecks the local warehouse.
+export function productionQuote(world,id,batches=1){
+ const p=getProcessRecipe(id),ready=processReadiness(world,id,batches),max=maxProcessBatches(world,id);
+ const base={ok:ready.ok,reason:ready.reason,max,batches,materials:[],inputVolume:null,outputVolume:null};
+ if(!p||!Number.isSafeInteger(batches)||batches<=0)return base;
+ const stock=stationStock(world)||{},materials=[];
+ for(const [key,n] of Object.entries(p.inputs)){
+  const required=n*batches;if(!Number.isSafeInteger(required))return base;
+  const available=Number.isSafeInteger(stock[key])&&stock[key]>=0?stock[key]:0;
+  materials.push({id:key,required,available,missing:Math.max(0,required-available)});
+ }
+ const inputVolume=materials.reduce((sum,m)=>sum+m.required*volumeUnits(getIndustryItem(m.id)),0);
+ const outputVolume=batches*volumeUnits(getIndustryItem(id));
+ return {...base,materials,inputVolume:Number.isSafeInteger(inputVolume)?inputVolume:null,outputVolume:Number.isSafeInteger(outputVolume)?outputVolume:null};
+}
 export function processMaterials(world,id,batches=1){
  const r=processReadiness(world,id,batches);if(!r.ok)return r;
  const stock=stationStock(world),p=getProcessRecipe(id);
