@@ -1,6 +1,6 @@
 import {FLEET_ART} from "./fleet-art.js";
 import {RESOURCE_TYPES,CARGO_TYPES,REFINED_TYPES,COMPONENT_TYPES,getResourceType} from "./resources.js";
-// Provisional raw-equivalent costs; gases are collected but not yet used in recipes.
+// Provisional ship/module costs; alternative process routes use gas and science data.
 const ore=(ferrite,cobalt=0,silica=0,aetherite=0,noctyrite=0,vesperite=0)=>Object.freeze(Object.fromEntries(Object.entries({ferrite,cobalt,silica,aetherite,noctyrite,vesperite}).filter(([,n])=>n>0)));
 const recipes={
  astrion:[null,ore(42,14,8),ore(150,45,24,10,5),ore(480,140,80,32,20,8)],
@@ -23,7 +23,12 @@ export const ASSEMBLY_RECIPES=freeze([
  recipe("optical-array",{"refined-silica":1},"assembly"),
  recipe("energy-cell",{"refined-aetherite":1},"assembly")
 ]);
-export const PROCESS_RECIPES=freeze([...REFINING_RECIPES,...ASSEMBLY_RECIPES]);
+// Alternative recipes consume different inputs, but produce the same existing cargo item.
+export const ALTERNATIVE_RECIPES=freeze([
+ freeze({...recipe("energy-cell-gas",{"hydrogen":20,"helium":20,"refined-ferrite":4},"assembly"),output:"energy-cell",label:"Synthèse gazeuse"}),
+ freeze({...recipe("optical-array-science",{"scientific-data":1,"refined-ferrite":3},"assembly"),output:"optical-array",label:"Étalonnage scientifique"})
+]);
+export const PROCESS_RECIPES=freeze([...REFINING_RECIPES,...ASSEMBLY_RECIPES,...ALTERNATIVE_RECIPES]);
 export function getProcessRecipe(id){return PROCESS_RECIPES.find(p=>p.id===id)||null;}
 function industrialCost(raw){
  const out={};const add=(id,n)=>{if(n>0)out[id]=n;};
