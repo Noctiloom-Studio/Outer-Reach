@@ -4,7 +4,7 @@ export const RESOURCE_INFRA_CLEARANCE=1800,BELT_RELOCATION=4500,BELT_PLAYER_CLEA
 export const BELT_SIZE=8,BELT_RADIUS=480;
 const legacyOffsets=Array.from({length:BELT_SIZE},(_,i)=>({x:Math.round(Math.cos(i*Math.PI/4)*BELT_RADIUS),y:Math.round(Math.sin(i*Math.PI/4)*BELT_RADIUS)}));
 // Eight unevenly spaced deposits in an open, flattened half-ellipse. Center the arc on its centroid.
-const arc=[[-620,-35],[-558,-158],[-390,-325],[-125,-380],[125,-350],[390,-310],[565,-160],[620,15]];
+const arc=[[-700,0],[-610,-190],[-420,-350],[-145,-410],[140,-385],[415,-350],[610,-175],[700,20]];
 const meanY=Math.round(arc.reduce((sum,p)=>sum+p[1],0)/BELT_SIZE);
 export const beltOffsets=Object.freeze(arc.map(([x,y])=>Object.freeze({x,y:y-meanY})));
 const offsets=beltOffsets;
