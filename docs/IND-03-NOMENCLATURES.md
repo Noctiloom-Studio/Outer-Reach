@@ -20,6 +20,22 @@ Sept nouveaux composants proposés, à produire en station industrielle (noms et
 
 Les six gaz ont ainsi une utilisation proposée. Les quatre pièces spécialisées se combinent avec le tronc commun ; pas de doublons par taille. Préférer des quantités croissantes à quatre versions presque identiques de chaque pièce. Les modules spécialisés et leurs stats sont un lot ultérieur ; aucune mécanique de défense ou d'armement créée ici.
 
+### IND-03b — Catalogue actif sur DEV, valeurs d'essai
+
+Les sept pièces sont produisibles en assemblage, stockables, transportables et revendables. Les valeurs suivantes sont choisies pour comprimer modérément le volume et conserver une marge positive par rapport à la valeur de revente immédiate des intrants. Le bénéfice net, les durées et les prix futurs d'achat PNJ ne sont pas encore équilibrés. Les recettes des coques restent historiques ; les nouvelles pièces sont facultatives jusqu'au raccordement des plans, du combat et de la reprise sûre.
+
+| Composant | ID stable | Volume m³ | Revente cr |
+| --- | --- | ---: | ---: |
+| Cœur de capteurs | `sensor-core` | 0,45 | 120 |
+| Tête d’extraction | `extraction-head` | 0,35 | 65 |
+| Châssis de fret | `cargo-frame` | 0,50 | 92 |
+| Unité de défense | `defense-unit` | 0,50 | 100 |
+| Coupleur de propulsion | `propulsion-coupler` | 0,55 | 240 |
+| Renfort d’alliage | `alloy-brace` | 0,90 | 450 |
+| Noyau haute densité | `density-core` | 1,40 | 1000 |
+
+Icônes de travail originales en pixel art isométrique, PNG RGBA 128 × 128 ; générateur reproductible dans `tools/generate-industry-icons.mjs`. Qualité artistique et rendu en jeu à confirmer. Les 25 objets historiques conservent leurs identifiants, valeurs et images. Les anciennes sauvegardes attribuent zéro aux sept nouveaux identifiants absents ; aucun changement de version de sauvegarde. Ne pas rétrograder un build ayant enregistré les nouvelles marchandises.
+
 ## 2. Nomenclatures de construction (une coque)
 
 P = plaques ; C = circuits ; O = blocs optiques ; Sp = composant spécialisé indiqué ; Pr = coupleurs ; D = données scientifiques ; R = renforts ; N = noyaux. Les données sont obtenues via investigation et analyse. Les plans sont une condition distincte, non des unités de fret. Le Vega gratuit est exclu des recettes : au départ, ou lorsque la flotte est vide après une destruction (canon).

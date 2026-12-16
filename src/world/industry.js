@@ -1,5 +1,5 @@
 import {FLEET_ART} from "./fleet-art.js";
-import {RESOURCE_TYPES,CARGO_TYPES,REFINED_TYPES,COMPONENT_TYPES,getResourceType} from "./resources.js";
+import {RAW_TYPES,CARGO_TYPES,REFINED_TYPES,COMPONENT_TYPES,getCargoType} from "./resources.js";
 // Provisional ship/module costs; alternative process routes use gas and science data.
 const ore=(ferrite,cobalt=0,silica=0,aetherite=0,noctyrite=0,vesperite=0)=>Object.freeze(Object.fromEntries(Object.entries({ferrite,cobalt,silica,aetherite,noctyrite,vesperite}).filter(([,n])=>n>0)));
 const recipes={
@@ -21,7 +21,14 @@ export const ASSEMBLY_RECIPES=freeze([
  recipe("hull-plate",{"refined-ferrite":2},"assembly"),
  recipe("control-circuit",{"refined-cobalt":1},"assembly"),
  recipe("optical-array",{"refined-silica":1},"assembly"),
- recipe("energy-cell",{"refined-aetherite":1},"assembly")
+ recipe("energy-cell",{"refined-aetherite":1},"assembly"),
+ recipe("sensor-core",{"control-circuit":1,"optical-array":1},"assembly"),
+ recipe("extraction-head",{"hull-plate":1,"control-circuit":1},"assembly"),
+ recipe("cargo-frame",{"hull-plate":2,"control-circuit":1},"assembly"),
+ recipe("defense-unit",{"hull-plate":1,"control-circuit":2},"assembly"),
+ recipe("propulsion-coupler",{"energy-cell":1,"xenon":2,"aether-gas":2},"assembly"),
+ recipe("alloy-brace",{"hull-plate":2,"refined-noctyrite":1,"nebulium":2},"assembly"),
+ recipe("density-core",{"energy-cell":1,"refined-vesperite":1,"umbrium":2},"assembly")
 ]);
 // Alternative recipes consume different inputs, but produce the same existing cargo item.
 export const ALTERNATIVE_RECIPES=freeze([
@@ -41,7 +48,7 @@ const convert=raw=>freeze(Object.fromEntries(Object.entries(raw).map(([id,cost])
 export const SHIP_RECIPES=convert(RAW_SHIP_COSTS),MODULE_RECIPES=convert(RAW_MODULE_COSTS);
 export function rawEquivalent(cost){
  const total={};
- function expand(id,n){if(getResourceType(id)){total[id]=(total[id]||0)+n;return;}const p=getProcessRecipe(id);if(!p)throw new RangeError("Unknown industrial item: "+id);for(const [k,v] of Object.entries(p.inputs))expand(k,v*n);}
+ function expand(id,n){if(RAW_TYPES.some(t=>t.id===id)||getCargoType(id)?.kind==="data"){total[id]=(total[id]||0)+n;return;}const p=getProcessRecipe(id);if(!p)throw new RangeError("Unknown industrial item: "+id);for(const [k,v] of Object.entries(p.inputs))expand(k,v*n);}
  for(const [id,n] of Object.entries(cost||{}))expand(id,n);
  return total;
 }

@@ -170,7 +170,7 @@ import {RAW_SHIP_COSTS,RAW_MODULE_COSTS,rawEquivalent,PROCESS_RECIPES,getIndustr
 test("raffinerie : coûts bruts conservés pour chaque coque et module",()=>{
  for(const [id,cost] of Object.entries(SHIP_RECIPES))assert.deepEqual(rawEquivalent(cost),RAW_SHIP_COSTS[id]);
  for(const [id,cost] of Object.entries(MODULE_RECIPES))assert.deepEqual(rawEquivalent(cost),RAW_MODULE_COSTS[id]);
- assert.equal(PROCESS_RECIPES.length,12);
+ assert.equal(PROCESS_RECIPES.length,19);
  for(const p of PROCESS_RECIPES){assert.ok(getIndustryItem(p.output??p.id));assert.ok(Object.keys(p.inputs).every(id=>getIndustryItem(id)));}
 });
 test("industrie : raffinage puis assemblage atomiques et locaux",()=>{
@@ -208,7 +208,7 @@ import {stopMining} from "../src/core/mining.js";
 import {CARGO_TYPES,CARGO_GROUPS} from "../src/world/resources.js";
 import {moveCargo} from "../src/core/industry.js";
 test("logistique : catalogue commun, volumes et transfert industriel entre stations",()=>{
- assert.equal(CARGO_TYPES.length,25);assert.equal(new Set(CARGO_TYPES.map(t=>t.id)).size,25);assert.equal(CARGO_GROUPS.flatMap(g=>g.items).length,25);
+ assert.equal(CARGO_TYPES.length,32);assert.equal(new Set(CARGO_TYPES.map(t=>t.id)).size,32);assert.equal(CARGO_GROUPS.flatMap(g=>g.items).length,32);
  const w=createWorld(),p=w.player;for(const st of w.stations)delete st.role;assert.equal(moveCargo(w,"hull-plate",1,false).reason,"not-docked");
  Object.assign(p,{x:w.stations[1].x,y:w.stations[1].y});scanContacts(w);assert.ok(dock(w).ok);
  p.cargo.items.ferrite=18;assert.ok(moveCargo(w,"ferrite",18).ok);assert.ok(processMaterials(w,"refined-ferrite",18).ok);assert.ok(processMaterials(w,"hull-plate",9).ok);
@@ -443,7 +443,7 @@ test("17.8A : inventaire limité aux piles réelles, volumes et raretés",()=>{
  assert.equal(model.stacks[1].total,4);assert.equal(model.stacks[2].rarityLabel,"Non classé");
  assert.ok(model.stacks.every(s=>s.description&&s.icon));
  const all=createCargo();all.capacity=18000;for(const type of CARGO_TYPES)all.items[type.id]=1;
- const full=inventoryModel(all);assert.equal(full.stacks.length,25);assert.equal(full.used,cargoUsed(all));assert.equal(full.stacks.reduce((sum,s)=>sum+s.total,0),full.used);
+ const full=inventoryModel(all);assert.equal(full.stacks.length,32);assert.equal(full.used,cargoUsed(all));assert.equal(full.stacks.reduce((sum,s)=>sum+s.total,0),full.used);
  assert.equal(full.stacks.find(s=>s.id==="vesperite").rarityLabel,"Légendaire");assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").rarityLabel,"Non classé");
  assert.equal(full.stacks.find(s=>s.id==="refined-vesperite").icon,"hd/refined-vesperite.png");
 });
@@ -473,7 +473,7 @@ test("17.7B : certifications consultatives, progression uniquement après action
 import {readFileSync,readdirSync} from "node:fs";
 import {resourceIcon} from "../src/world/resources.js";
 test("18.2F : catalogue graphique HD complet, PNG RGBA 128x128 et navigation autonome",()=>{
- const resources=CARGO_TYPES.map(t=>resourceIcon(t));assert.equal(resources.length,25);assert.equal(new Set(resources).size,25);
+ const resources=CARGO_TYPES.map(t=>resourceIcon(t));assert.equal(resources.length,32);assert.equal(new Set(resources).size,32);
  const eqDir=new URL("../assets/ui/icons/equipment/",import.meta.url),equipment=readdirSync(eqDir).filter(n=>n.endsWith(".png"));assert.equal(equipment.length,24);
  for(const url of [...resources.map(n=>new URL("../assets/resources/icons/"+n,import.meta.url)),...equipment.map(n=>new URL(n,eqDir))]){const data=readFileSync(url);assert.equal(data.subarray(0,8).toString("hex"),"89504e470d0a1a0a",url.pathname);assert.equal(data.readUInt32BE(16),128,url.pathname);assert.equal(data.readUInt32BE(20),128,url.pathname);assert.equal(data[25],6,url.pathname);}
  for(const id of ["map","ship","inventory","journal","comms","dock","jump","stop"]){const svg=readFileSync(new URL("../assets/ui/icons/navigation/"+id+".svg",import.meta.url),"utf8");assert.match(svg,/viewBox="0 0 32 32"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.doesNotMatch(svg,/<image|<script|https?:\/\/(?!www.w3.org\/2000\/svg)/);}
@@ -700,4 +700,21 @@ test("IND-02 : deux routes multifilières, même produit, coûts et stocks locau
  const key=w.sectorId+"/"+w.docking.stationId,restored=restoreSnapshot(JSON.parse(JSON.stringify(snapshot(w))));assert.equal(restored.player.hangar.warehouses[key]["energy-cell"],1);assert.equal(restored.player.hangar.warehouses[key]["optical-array"],1);assert.ok(!Object.hasOwn(restored.player.hangar.warehouses[key],"energy-cell-gas"));
  assert.ok(moveCargo(w,"energy-cell",1,false).ok);assert.ok(moveCargo(w,"optical-array",1,false).ok);assert.equal(p.cargo.items["energy-cell"],1);assert.equal(p.cargo.items["optical-array"],1);
  at("market");assert.equal(processMaterials(w,"optical-array-science",1).reason,"service");assert.equal(sellAll(w).value,222);
+});
+
+
+test("IND-03b : sept composants, devis, marge, refus atomiques et persistance",()=>{
+ const ids=["sensor-core","extraction-head","cargo-frame","defense-unit","propulsion-coupler","alloy-brace","density-core"];
+ for(const id of ids){
+  const w=createWorld(),s=w.stations.find(t=>t.role==="industry");Object.assign(w.player,{x:s.x,y:s.y});scanContacts(w);assert.ok(dock(w).ok);
+  const r=PROCESS_RECIPES.find(p=>p.id===id),stock=stationStock(w,true),item=getIndustryItem(id);assert.ok(r&&item&&item.kind==="component");
+  for(const [key,n] of Object.entries(r.inputs))stock[key]=n;
+  const before={...stock},quote=productionQuote(w,id,1);assert.ok(quote.ok);assert.equal(quote.max,1);assert.deepEqual(stock,before);
+  const inputPrice=Object.entries(r.inputs).reduce((sum,[key,n])=>sum+getIndustryItem(key).price*n,0);assert.ok(item.price>inputPrice);assert.ok(quote.outputVolume<quote.inputVolume);assert.equal(quote.outputVolume,volumeUnits(item));
+  assert.equal(processMaterials(w,id,2).reason,"materials");assert.deepEqual(stock,before);assert.ok(processMaterials(w,id,1).ok);assert.equal(stock[id],1);for(const key of Object.keys(r.inputs))assert.equal(stock[key],0);
+  const key=w.sectorId+"/"+s.id,restored=restoreSnapshot(JSON.parse(JSON.stringify(snapshot(w))));assert.equal(restored.player.hangar.warehouses[key][id],1);
+  assert.ok(moveCargo(w,id,1,false).ok);assert.equal(cargoUsed(w.player.cargo),volumeUnits(item));assert.ok(undock(w).ok);const hub=w.stations.find(t=>t.role==="market");Object.assign(w.player,{x:hub.x,y:hub.y});scanContacts(w);assert.ok(dock(w).ok);assert.equal(sellResource(w,id,1).value,item.price);assert.equal(cargoUsed(w.player.cargo),0);
+ }
+ const legacy=snapshot(createWorld());for(const id of ids)delete legacy.player.cargo[id];const restored=restoreSnapshot(legacy);for(const id of ids)assert.equal(restored.player.cargo.items[id],0);
+ assert.deepEqual(rawEquivalent({"propulsion-coupler":1}),{aetherite:1,xenon:2,"aether-gas":2});assert.deepEqual(rawEquivalent({"density-core":1}),{aetherite:1,vesperite:1,umbrium:2});
 });
