@@ -3,7 +3,7 @@ import {energyMilli,energyMaxMilli} from "./energy.js";
 import {isScientificSite} from "../world/science-sites.js";
 import {createWorld} from "./simulation.js";
 import {cargoUsed} from "./mining.js";
-import {LAYOUT_VERSION,SECTOR_WIDTH,SECTOR_HEIGHT,infrastructureClear} from "../world/sector-layout.js";
+import {LAYOUT_VERSION,SECTOR_WIDTH,SECTOR_HEIGHT,infrastructureClear,reflowLegacyBelts} from "../world/sector-layout.js";
 import {createSector,createLegacySector,SECTOR_DEFS} from "../world/sectors.js";
 import {CARGO_TYPES} from "../world/resources.js";
 import {SHIP_SPECS,getModule,shipStats} from "../world/ship-config.js";
@@ -55,6 +55,7 @@ export function restoreSnapshot(data){
  for(const a of target.structures){const b=old.structures.find(x=>x.id===a.id);if(b){if(isScientificSite(a)){a.generation=b.generation||0;a.explored=!!b.explored;a.scanned=a.explored;}else a.scanned=b.scanned;}}
  for(const a of [...target.rocks,...target.gasClouds]){const b=[...old.rocks,...old.gasClouds].find(x=>x.id===a.id);if(b){a.remaining=b.remaining;a.generation=b.generation||0;}}
  }else{restoreContacts(target.stations,s.stations);restoreContacts(target.structures,s.structures);restoreContacts(target.rocks,s.rocks,true);restoreContacts(target.gasClouds,s.gasClouds,true);for(const d of [...target.rocks,...target.gasClouds,...target.structures.filter(isScientificSite)])check(infrastructureClear(target,d),"Ressource trop proche d’une infrastructure");}
+ if(!legacy)reflowLegacyBelts(target,id===data.sectorId?d:null);
  sectors[id]=target;}
  check(Object.hasOwn(sectors,data.sectorId)&&Object.hasOwn(sectors,"oree-a"),"Position inconnue");
  const sector=sectors[data.sectorId];check(finite(d.x,16,(legacy?2400:sector.width)-16)&&finite(d.y,16,(legacy?3600:sector.height)-16),"Position invalide");
