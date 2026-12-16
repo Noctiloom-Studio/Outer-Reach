@@ -154,6 +154,39 @@ Dimensions multipliées par dix : 24 000 × 36 000 unités (surface ×100), vite
 Équilibrage de travail : quatre ceintures de huit, trois nuages, quatre sites scientifiques, 1 800 u de marge autour des infrastructures, 4 500 u de déplacement minimal d'une ceinture. La recherche est un service d'une station industrielle pour conserver la chaîne scientifique sans ajouter une sixième station. Hangar, équipement et entrepôt disponibles partout ; fabrication réservée aux stations industrielles. Carte de navigation et signaux approximatifs, scan local nécessaire. Les positions et les seuils sont provisoires. Préparer les métiers de transport et futurs contrats entre joueurs sans introduire de multijoueur ni promettre une capacité serveur. Le solo doit rester accessible avec le Vega, sans obligation de posséder un transporteur ; le transporteur réduit fortement les rotations.
 Migration : préserver propriété, crédits, cargaison, entrepôts et historique scientifique, replacer les anciens pilotes près de leur station historique la plus proche ; repositionner les ressources, réinitialiser leurs découvertes et conserver les stocks historiques correspondants. Prix et illustrations définitifs reportés.
 
+### 8.2a. Refonte industrielle solo — IND-02 (16/12/2026)
+
+Vekamel confirme être le seul joueur actuellement et autorise la révision globale de l'industrie. L'objectif est une économie complète et autonome, pas une simulation dépendant de la population du futur MMO. Préserver la partie et les identifiants autant que possible ; aucune réinitialisation n'est nécessaire pour le premier incrément. Les principes validés des §8 à 8.2 restent applicables, notamment la construction et la reprise avec un Vega en cas de perte de toute la flotte.
+
+**Architecture cible de travail (propositions, chiffres à équilibrer) :**
+
+| Filière | Entrants | Produits et usages cibles |
+| --- | --- | --- |
+| Extraction minière | Six minerais, selon ORION | Raffinés, structure, blindage, circuits et optique |
+| Collecte gazeuse | Six gaz, selon ORION | Énergie, propulsion, systèmes avancés |
+| Exploration | Télémétrie et archives, puis données analysées | Optique, électronique, plans et recherche |
+| Récupération | Futur butin de combat, épaves | Composants militaires, pièces récupérées ; source de secours non combattante à étudier |
+| Assemblage | Composants intermédiaires | Coques, modules, remplacement après perte |
+| Commerce / transport | Stocks locaux et marchandises | Vente aux hubs, achats de ressources PNJ et contrats à concevoir ; jamais d'achat direct de coque |
+
+Les stations conservent leurs rôles et entrepôts : raffinage minier, assemblage en station industrielle, analyse au relais scientifique, commerce aux hubs. Une recette ne peut consommer ni le stock d'une autre station ni le fret en vol. Le joueur peut tout produire seul ; une future spécialisation, un marché partagé ou des contrats entre joueurs ne doivent pas être nécessaires. Les composants communs restent utiles jusqu'au XL ; les filières avancées et ressources rares augmentent progressivement. Aucune attente réelle ou hors ligne obligatoire au premier palier. Afficher les prérequis, quantités, sources, disponibilité et coût logistique avant fabrication. L'industrie doit récompenser le transport et la transformation, sans rotations artificiellement interminables.
+
+**Premier incrément DEV — deux routes alternatives, valeurs de test :**
+- Cellule énergétique : voie minérale actuelle conservée ; synthèse gazeuse = 20 hydrogène + 20 hélium + 4 ferrites raffinées → 1 cellule. Intrants 1,60 m³ / 120 crédits à la revente ; produit 0,40 m³ / 150 crédits. Tous les intrants sont accessibles dans le secteur initial.
+- Bloc optique : voie minérale actuelle conservée ; étalonnage scientifique = 1 donnée scientifique + 3 ferrites raffinées → 1 bloc. Intrants 0,35 m³ / 62 crédits ; produit 0,30 m³ / 72 crédits. Données obtenues par investigation puis analyse au relais.
+- Les deux routes fabriquent les objets existants, pas de nouveau SKU, sauvegarde, sprite, prix ou recette de coque. La production à quantité choisie (IND-01) s'applique à chaque route. Les coûts bruts historiques des coques restent la référence de compatibilité, non le coût unique de tous les chemins.
+- Les autres gaz sont encore commercialisables, pas encore intégrés à des recettes. Les volumes, prix et temps de parcours restent à mesurer en jeu.
+
+**Progression et lots suivants :**
+1. Premier objectif accessible avec le Vega : extraction, raffinage et construction d'une coque S de minage ; plan S garanti par progression proposée. Aucun combat obligatoire avant d'avoir une coque et un équipement adaptés.
+2. Filières par grade : S ressources courantes, M gaz/données et transports entre secteurs, L/XL matières rares, technologies et récupération. Concevoir les quinze nomenclatures de construction et les coûts par spécialité. Mesurer les rotations de fret et les temps réels, pas uniquement la valeur en crédits.
+3. Plans appris durablement proposés (pas encore imposés), acquisition explicite par progression, recherche et missions ; aucune dépendance à un tirage rare pour la première coque. Conservation des plans, pertes des modules et du fret à arbitrer.
+4. Marché PNJ de ressources proposé, limité aux ressources pertinentes localement, prix d'achat au-dessus de la revente et du produit transformé pour prévenir les boucles d'arbitrage sans activité. Contrats de transport et de recherche ensuite ; pas de marché joueur en V1.
+5. Intégrer le combat, la récupération et la reconstruction avec reprise sûre conforme au §8.1. Tester les recettes multifilières, les anciennes sauvegardes, zéro coque, le Vega de secours et la persistance avant d'activer les verrous définitifs.
+6. Équilibrage complet solo et contrôles mobile/PC avant une promotion sur main demandée séparément.
+
+Suivi : [Nexus nº 24](https://github.com/Noctiloom-Studio/Noctiloom-Nexus/issues/24). Cette conception est une base de travail et n'établit pas le canon de tous les chiffres ni les règles non implémentées.
+
 ### 8.3. Pilotage automatique — décision validée le 10/12/2026
 Le pilotage automatique doit être plus lent que le pilotage manuel afin de valoriser les joueurs actifs. Réglage initial provisoire : plafond à 60 % de la vitesse maximale actuelle de chaque coque, appliqué au moteur, non seulement à l'affichage. Sélection explicite d'un repère depuis la carte ; arrêt à proximité, sans extraction, scan, amarrage, saut ou combat automatiques. Reprise manuelle immédiate à toute commande de direction, arrêt explicite disponible. L'ouverture d'un panneau suspend le vol solo ; la mise en arrière-plan annule le pilotage automatique. Aucune reprise automatique après rechargement. Les obstacles et menaces restent à intégrer avec les systèmes futurs ; l'autopilote ne confère aucune protection.
 Le développeur est seul testeur à ce stade et accepte un éventuel reset de progression pour les changements structurels nécessaires. Cette autorisation n'impose pas de reset systématique ; la sauvegarde existante est conservée lorsque possible.
