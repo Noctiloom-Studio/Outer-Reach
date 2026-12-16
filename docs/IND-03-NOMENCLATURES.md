@@ -72,6 +72,28 @@ Volumes et valeurs calculés par expansion récursive des recettes ci-dessus, av
 - Ne pas augmenter arbitrairement la longueur des trajets ni imposer d'attente hors ligne. Mesurer extraction, recherche, transport et assemblage ; viser une première coque S sur une session raisonnable, ajuster selon mesure réelle.
 - La récupération de combat est une dépendance non jouable. Avant activation définitive, compléter les nomenclatures avec les ressources de récupération et leur source réelle, conformément à §8.1 ; proposer une acquisition non combattante garantie (mission/épave) pour le premier palier. Ne pas imposer maintenant de coût fictif ou inventer du butin dans le code.
 
+### Minimum théorique de chargements complets
+
+| Modèle cible | Soute du modèle précédent (m³, Vega pour les S) | Avec Vega (3 m³) | Avec modèle précédent | Avec Relay (12 m³) |
+| --- | ---: | ---: | ---: | ---: |
+| Kepler | 3 | 3 | 3 | 1 |
+| Pulsar | 7 | 6 | 3 | 2 |
+| Odyssey | 15 | 16 | 4 | 4 |
+| Bore | 3 | 1 | 1 | 1 |
+| Stratum | 6 | 2 | 1 | 1 |
+| Mantle | 14 | 7 | 2 | 2 |
+| Titanis | 32 | 17 | 2 | 5 |
+| Relay | 3 | 1 | 1 | 1 |
+| Transit | 12 | 3 | 1 | 1 |
+| Caravan | 30 | 8 | 1 | 2 |
+| Monolith | 75 | 20 | 1 | 5 |
+| Raven | 3 | 1 | 1 | 1 |
+| Spectre | 2 | 3 | 4 | 1 |
+| Nemesis | 5 | 8 | 5 | 2 |
+| Oblivion | 10 | 19 | 6 | 5 |
+
+Ce sont des bornes mathématiques de volume, pas des rotations réellement mesurées. Pour le transport de ressources rares, la segmentation par secteur peut imposer davantage de trajets.
+
 ## 4. Plans de fabrication — proposition fonctionnelle
 
 Un plan par modèle (15), associé à l'identifiant de profil existant ; aucun plan pour le Vega gratuit. Plan appris et conservé durablement, matériaux consommés à chaque fabrication, possiblement mêmes exigences pour reconstruction. Aucun plan perdu au changement de coque ; conservation après destruction à valider explicitement. Les plans ne sont pas des coques achetées. Une progression/mission réussie délivre un plan garanti, pas de hasard bloquant.
