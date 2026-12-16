@@ -165,7 +165,7 @@ test("progression : capacité et coût croissants par corporation",()=>{
  for(const corp of ["astrion","karvex","meridian","vanth"]){let cap=0,cost=0;for(const a of FLEET_ART.filter(x=>x.corp===corp)){const s=SHIP_SPECS[a.profileId],n=Object.values(RAW_SHIP_COSTS[a.profileId]||{}).reduce((x,y)=>x+y,0);assert.ok(s.capacity>cap);assert.ok(n>cost||a.profileId==="pathfinder");cap=s.capacity;cost=n;}}
 });
 
-import {processMaterials,maxProcessBatches,stockVolume} from "../src/core/industry.js";
+import {processMaterials,maxProcessBatches,stockVolume,productionQuote} from "../src/core/industry.js";
 import {RAW_SHIP_COSTS,RAW_MODULE_COSTS,rawEquivalent,PROCESS_RECIPES,getIndustryItem} from "../src/world/industry.js";
 test("raffinerie : coûts bruts conservés pour chaque coque et module",()=>{
  for(const [id,cost] of Object.entries(SHIP_RECIPES))assert.deepEqual(rawEquivalent(cost),RAW_SHIP_COSTS[id]);
@@ -659,3 +659,24 @@ import {beltOffsets,reflowLegacyBelts} from "../src/world/sector-layout.js";
 import {GAS_VISUAL_SCALE} from "../src/world/resources.js";
 test("Recette : ceintures ouvertes et conversion sûre des anciens anneaux",()=>{const w=createWorld(),group=beltGroups(w)[0],center=beltCenter(group);assert.equal(beltOffsets.length,8);assert.ok(group.every((d,i)=>Math.abs(d.x-center.x-beltOffsets[i].x)<=2&&Math.abs(d.y-center.y-beltOffsets[i].y)<=2));assert.ok(beltOffsets[0].x<0&&beltOffsets[7].x>0&&beltOffsets[3].y<beltOffsets[0].y);for(const d of group)for(const o of group.filter(x=>x!==d))assert.ok(Math.hypot(d.x-o.x,d.y-o.y)>=d.r+o.r+100);for(const [i,d] of group.entries()){d.x=center.x+Math.round(Math.cos(i*Math.PI/4)*480);d.y=center.y+Math.round(Math.sin(i*Math.PI/4)*480);}group[0].scanned=true;group[0].remaining--;const stock=group[0].remaining;const restored=restoreSnapshot(snapshot(w)),g=beltGroups(restored)[0];assert.equal(g[0].remaining,stock);assert.equal(g[0].scanned,true);assert.ok(g[0].x<g[7].x);assert.deepEqual(snapshot(restoreSnapshot(snapshot(restored))),snapshot(restored));});
 test("Recette : gaz agrandi mais rayon logique inchangé",()=>{const d=createWorld().gasClouds[0];assert.equal(d.r,42);assert.ok(GAS_VISUAL_SCALE>1&&d.r*2/.90*GAS_VISUAL_SCALE<192);});
+
+test("IND-01 : devis de lot exact, stock local et refus sans mutation",()=>{
+ const w=createWorld(),p=w.player;
+ const at=role=>{if(w.docking.stationId)undock(w);const s=w.stations.find(t=>t.role===role);Object.assign(p,{x:s.x,y:s.y});scanContacts(w);assert.ok(dock(w).ok);};
+ assert.equal(productionQuote(w,"refined-ferrite",1).reason,"not-docked");
+ at("refinery");assert.equal(stationStock(w),null);assert.equal(productionQuote(w,"refined-ferrite",3).max,0);assert.equal(stationStock(w),null);
+ p.cargo.items.ferrite=18;assert.ok(moveCargo(w,"ferrite",18).ok);
+ const stock=stationStock(w),before={...stock};
+ const q=productionQuote(w,"refined-ferrite",7);
+ assert.deepEqual(q,{ok:true,reason:"ready",max:18,batches:7,materials:[{id:"ferrite",required:7,available:18,missing:0}],inputVolume:70,outputVolume:70});
+ const lacking=productionQuote(w,"refined-ferrite",19);assert.equal(lacking.reason,"materials");assert.equal(lacking.materials[0].missing,1);
+ for(const n of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])assert.equal(productionQuote(w,"refined-ferrite",n).reason,"quantity");
+ assert.equal(productionQuote(w,"hull-plate",1).reason,"service");assert.equal(productionQuote(w,"__proto__",1).reason,"unknown");assert.deepEqual(stock,before);
+ assert.ok(processMaterials(w,"refined-ferrite",7).ok);assert.equal(stock.ferrite,11);assert.equal(stock["refined-ferrite"],7);
+ assert.equal(productionQuote(w,"refined-ferrite",12).materials[0].missing,1);
+ assert.ok(moveCargo(w,"refined-ferrite",7,false).ok);at("industry");
+ assert.equal(productionQuote(w,"hull-plate",3).materials[0].missing,6);assert.ok(moveCargo(w,"refined-ferrite",7).ok);
+ const plate=productionQuote(w,"hull-plate",3);assert.equal(plate.max,3);assert.equal(plate.inputVolume,60);assert.equal(plate.outputVolume,60);assert.ok(plate.ok);
+ assert.ok(processMaterials(w,"hull-plate",3).ok);assert.equal(stationStock(w)["hull-plate"],3);assert.equal(stationStock(w)["refined-ferrite"],1);assert.equal(stock.ferrite,11);
+ assert.equal(productionQuote(w,"hull-plate",Number.MAX_SAFE_INTEGER).reason,"overflow");
+});
