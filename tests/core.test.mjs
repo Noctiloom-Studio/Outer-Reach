@@ -653,3 +653,9 @@ test("Animation ambiante : bornée, cyclique et neutralisée en mouvement rédui
 
 
 test("Carte de recette : révèle l’infrastructure sans modifier les découvertes ni la sauvegarde",()=>{const w=createWorld(),before=snapshot(w),s=w.stations[1],target={id:s.id,sector:w.sectorId,x:s.x,y:s.y};assert.deepEqual(sectorNavigation(w),[]);assert.equal(startAutopilot(w,target),false);w.auditMap=true;assert.equal(sectorNavigation(w).length,6);assert.ok(startAutopilot(w,target));assert.equal(s.scanned,false);assert.deepEqual(snapshot(w),before);const restored=restoreSnapshot(snapshot(w));assert.notEqual(restored.auditMap,true);assert.deepEqual(sectorNavigation(restored),[]);});
+
+
+import {beltOffsets,reflowLegacyBelts} from "../src/world/sector-layout.js";
+import {GAS_VISUAL_SCALE} from "../src/world/resources.js";
+test("Recette : ceintures ouvertes et conversion sûre des anciens anneaux",()=>{const w=createWorld(),group=beltGroups(w)[0],center=beltCenter(group);assert.equal(beltOffsets.length,8);assert.ok(group.every((d,i)=>Math.abs(d.x-center.x-beltOffsets[i].x)<=2&&Math.abs(d.y-center.y-beltOffsets[i].y)<=2));assert.ok(beltOffsets[0].x<0&&beltOffsets[7].x>0&&beltOffsets[3].y<beltOffsets[0].y);for(const [i,d] of group.entries()){d.x=center.x+Math.round(Math.cos(i*Math.PI/4)*480);d.y=center.y+Math.round(Math.sin(i*Math.PI/4)*480);}group[0].scanned=true;group[0].remaining--;const stock=group[0].remaining;const restored=restoreSnapshot(snapshot(w)),g=beltGroups(restored)[0];assert.equal(g[0].remaining,stock);assert.equal(g[0].scanned,true);assert.ok(g[0].x<g[7].x);assert.deepEqual(snapshot(restoreSnapshot(snapshot(restored))),snapshot(restored));});
+test("Recette : gaz agrandi mais rayon logique inchangé",()=>{const d=createWorld().gasClouds[0];assert.equal(d.r,42);assert.ok(GAS_VISUAL_SCALE>1&&d.r*2/.90*GAS_VISUAL_SCALE<192);});
