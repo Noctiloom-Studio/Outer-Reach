@@ -1,4 +1,4 @@
-import {beltGroups,beltCenter,infrastructureClear,BELT_RELOCATION,BELT_PLAYER_CLEARANCE} from "./sector-layout.js";
+import {beltGroups,beltCenter,beltOffsets,infrastructureClear,BELT_RELOCATION,BELT_PLAYER_CLEARANCE} from "./sector-layout.js";
 import {isScientificSite} from "./science-sites.js";
 import {allDeposits} from "./resources.js";
 // Replacement deposits retain the resource distribution, not the discovery.
@@ -40,7 +40,7 @@ export function respawnBelt(world,group,random=Math.random){
  const old=beltCenter(group),members=new Set(group),obstacles=[...allDeposits(world),...world.stations,...world.structures].filter(o=>!members.has(o));
  const tryPlace=(x,y)=>{
  if(Math.hypot(x-old.x,y-old.y)<BELT_RELOCATION||Math.hypot(x-world.player.x,y-world.player.y)<BELT_PLAYER_CLEARANCE+600)return false;
- const placements=group.map(d=>({d,x:x+d.x-old.x,y:y+d.y-old.y}));
+ const placements=group.map((d,i)=>({d,x:x+(group.length===beltOffsets.length?beltOffsets[i].x:d.x-old.x),y:y+(group.length===beltOffsets.length?beltOffsets[i].y:d.y-old.y)}));
  if(placements.some(({d,x,y})=>x<RESPAWN_EDGE+d.r||y<RESPAWN_EDGE+d.r||x>world.width-RESPAWN_EDGE-d.r||y>world.height-RESPAWN_EDGE-d.r||!infrastructureClear(world,d,x,y)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<d.r+(o.r??o.size/2)+RESPAWN_CLEARANCE)))return false;
  const generation=Math.max(...group.map(d=>d.generation||0))+1;if(!Number.isSafeInteger(generation))return false;
  for(const {d,x,y} of placements)Object.assign(d,{x,y,remaining:d.initial,scanned:false,generation});return true;

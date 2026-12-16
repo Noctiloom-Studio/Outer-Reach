@@ -1,5 +1,5 @@
 import {ENVIRONMENTS,environmentBlend,tileOffset} from "./environment-model.js";
-import {regionalScene,regionalPaths,ambianceMix,backdropRect,spriteRect} from "./regional-environment.js";
+import {regionalScene,regionalPaths,backdropRect,spriteRect} from "./regional-environment.js";
 import {ambientFrame,stellarBrightness} from "./ambient-motion.js";
 const REGIONAL_ROOT=new URL("../../assets/space/regional-hd/",import.meta.url);
 const ROOT=new URL("../../assets/space/backgrounds/",import.meta.url);
@@ -61,21 +61,21 @@ export function createEnvironment(canvas,world){
   canvas.dataset.ambientMotion=reduced?"reduced":"active";canvas.dataset.ambientPhase=String(motion.glint.toFixed(3));
   if(sectorId!==world.sectorId)selectScene();
   ctx.fillStyle="#090F1D";ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
-  const bg=cache.get(scene.background),ambiance=cache.get(scene.ambiance);
+  const bg=cache.get(scene.background);
   canvas.dataset.regionalDrawn="";canvas.dataset.regionalAmbiance="0";
   if(ready(bg)){
-   const mix=ready(ambiance)?ambianceMix(c.y+h/2,world.height):0,drawn=[scene.background];
+   const drawn=[scene.background];
    canvas.dataset.backgroundScale=String(cover(ctx,bg,c,w,h));
-   if(mix>0){cover(ctx,ambiance,c,w,h,mix);drawn.push(scene.ambiance);}
    // Atténuer le décor derrière le vaisseau et le HUD sans modifier les sprites de jeu.
    ctx.fillStyle="rgba(3,8,18,.24)";ctx.fillRect(0,0,w,h);
    tile(ctx,stars,c,w,h,512,.35,.40*motion.star);
-   for(const s of scene.nebulae)if(regionalSprite(ctx,s,c,w,h,.36*motion.nebula*(1-mix),.07))drawn.push(s.path);
+   for(const s of scene.nebulae)if(regionalSprite(ctx,s,c,w,h,.36*motion.nebula,.07))drawn.push(s.path);
    dust(ctx,dustFar,drift,w,h,.10,.65);
-   for(const s of scene.bodies)if(regionalSprite(ctx,s,c,w,h,.78*(1-mix)*(s.path.startsWith("etoiles/")?stellarBrightness(s.path,time,reduced):1),.12))drawn.push(s.path);
+   // Opaque planets first, opaque moons last; stellar luminosity alone can vary.
+   for(const s of scene.bodies)if(regionalSprite(ctx,s,c,w,h,s.path.startsWith("etoiles/")?Math.min(1,stellarBrightness(s.path,time,reduced)):1,.12))drawn.push(s.path);
    dust(ctx,dustMid,drift,w,h,.35,.75);
    if(ready(dustNear))dust(ctx,dustNear,drift,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.82,.70);
-   canvas.dataset.regionalDrawn=drawn.join(",");canvas.dataset.regionalAmbiance=String(mix);
+   canvas.dataset.regionalDrawn=drawn.join(",");
    canvas.dataset.background="regional-hd";canvas.dataset.backgroundAnchor="sector";canvas.dataset.backgroundCameraX=String(Math.round(c.x));canvas.dataset.backgroundCameraY=String(Math.round(c.y));return;
   }
   if(ready(premium)){
@@ -88,7 +88,7 @@ export function createEnvironment(canvas,world){
    for(const body of bodies){
     const x=w/2+((flipX?1-body.x:body.x)*world.width-c.x-w/2)*.12,y=h/2+((flipY?1-body.y:body.y)*world.height-c.y-h/2)*.12,r=body.size/2,extent=body.glow?r*2:r;
     if(x+extent<0||y+extent<0||x-extent>w||y-extent>h)continue;
-    ctx.save();ctx.globalAlpha=.72;
+    ctx.save();ctx.globalAlpha=1;
     if(body.glow){const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*2);halo.addColorStop(0,"#ffc77455");halo.addColorStop(1,"#ffc77400");ctx.fillStyle=halo;ctx.fillRect(x-extent,y-extent,extent*2,extent*2);}
     ctx.drawImage(body.img,Math.round(x-r),Math.round(y-r),body.size,body.size);ctx.restore();
    }
@@ -102,7 +102,7 @@ export function createEnvironment(canvas,world){
   if(ready(b)&&mix>0)tile(ctx,b,c,w,h,768,.12,ready(a)?mix:1);
   tile(ctx,stars,c,w,h,512,.30,.80);
   dust(ctx,dustFar,drift,w,h,.10,.65);
-  if(ready(planet)){const x=Math.round(390-c.x*.20),y=Math.round(600-c.y*.20);ctx.globalAlpha=.72;ctx.drawImage(planet,x-128,y-128,256,256);ctx.globalAlpha=1;}
+  if(ready(planet)){const x=Math.round(390-c.x*.20),y=Math.round(600-c.y*.20);ctx.globalAlpha=1;ctx.drawImage(planet,x-128,y-128,256,256);ctx.globalAlpha=1;}
   dust(ctx,dustMid,drift,w,h,.35,.75);
   if(ready(dustNear))dust(ctx,dustNear,drift,w,h,.75,.80);else tile(ctx,near,c,w,h,512,.62,.75);
  }};

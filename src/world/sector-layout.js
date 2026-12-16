@@ -2,7 +2,13 @@ import {getResourceType,getGasType} from "./resources.js";
 export const SECTOR_WIDTH=24000,SECTOR_HEIGHT=36000,LAYOUT_VERSION=2;
 export const RESOURCE_INFRA_CLEARANCE=1800,BELT_RELOCATION=4500,BELT_PLAYER_CLEARANCE=2000;
 export const BELT_SIZE=8,BELT_RADIUS=480;
-const offsets=Array.from({length:BELT_SIZE},(_,i)=>({x:Math.round(Math.cos(i*Math.PI/4)*BELT_RADIUS),y:Math.round(Math.sin(i*Math.PI/4)*BELT_RADIUS)}));
+const legacyOffsets=Array.from({length:BELT_SIZE},(_,i)=>({x:Math.round(Math.cos(i*Math.PI/4)*BELT_RADIUS),y:Math.round(Math.sin(i*Math.PI/4)*BELT_RADIUS)}));
+// Eight unevenly spaced deposits in an open, flattened half-ellipse. Center the arc on its centroid.
+const arc=[[-700,0],[-610,-190],[-420,-350],[-145,-410],[140,-385],[415,-350],[610,-175],[700,20]];
+const meanY=Math.round(arc.reduce((sum,p)=>sum+p[1],0)/BELT_SIZE);
+export const beltOffsets=Object.freeze(arc.map(([x,y])=>Object.freeze({x,y:y-meanY})));
+const offsets=beltOffsets;
+
 const stationPositions=[[10500,17500],[15300,19500],[6000,26000],[18500,28500],[7500,12500]];
 const beltPositions=[[10000,10500],[19500,13000],[4500,21000],[14000,32000]];
 const gasPositions=[[4000,5000],[18000,5500],[20000,21000]];
@@ -22,6 +28,18 @@ export function beltGroups(sector){
  return [...groups.values()];
 }
 export function beltCenter(group){return {x:Math.round(group.reduce((sum,d)=>sum+d.x,0)/group.length),y:Math.round(group.reduce((sum,d)=>sum+d.y,0)/group.length)};}
+// Convert only an exact old ring (including translated respawn rings); preserve stock, IDs and scans.
+export function reflowLegacyBelts(sector,player=null){
+ for(const group of beltGroups(sector)){
+  if(group.length!==BELT_SIZE)continue;
+  const center=beltCenter(group);
+  if(!group.every((d,i)=>d.x-center.x===legacyOffsets[i].x&&d.y-center.y===legacyOffsets[i].y))continue;
+  const members=new Set(group),obstacles=[...sector.rocks,...sector.gasClouds,...sector.stations,...sector.structures].filter(o=>!members.has(o));
+  const placements=group.map((d,i)=>({d,x:center.x+beltOffsets[i].x,y:center.y+beltOffsets[i].y}));
+  if(placements.some(({d,x,y})=>x<120+d.r||y<120+d.r||x>sector.width-120-d.r||y>sector.height-120-d.r||!infrastructureClear(sector,d,x,y)||obstacles.some(o=>Math.hypot(x-o.x,y-o.y)<d.r+(o.r??o.size/2)+100)||(player&&Math.hypot(x-player.x,y-player.y)<d.r+32)))continue;
+  for(const {d,x,y} of placements)Object.assign(d,{x,y});
+ }
+}
 export function infrastructureClear(sector,obj,x=obj.x,y=obj.y){
  const radius=obj.r??obj.size/2;
  return [...sector.stations,...sector.structures.filter(s=>s.type==="jump-gate")].every(o=>Math.hypot(x-o.x,y-o.y)>=radius+o.size/2+RESOURCE_INFRA_CLEARANCE);
