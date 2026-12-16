@@ -697,6 +697,7 @@ test("IND-02 : deux routes multifilières, même produit, coûts et stocks locau
   const cost=Object.entries(recipe.inputs).reduce((sum,[id,n])=>sum+RESOURCE_PRICES[id]*n,0);
   assert.ok(cost<RESOURCE_PRICES[recipe.output]);assert.ok(Object.values(recipe.inputs).every(Number.isSafeInteger));
  }
+ const key=w.sectorId+"/"+w.docking.stationId,restored=restoreSnapshot(JSON.parse(JSON.stringify(snapshot(w))));assert.equal(restored.player.hangar.warehouses[key]["energy-cell"],1);assert.equal(restored.player.hangar.warehouses[key]["optical-array"],1);assert.ok(!Object.hasOwn(restored.player.hangar.warehouses[key],"energy-cell-gas"));
  assert.ok(moveCargo(w,"energy-cell",1,false).ok);assert.ok(moveCargo(w,"optical-array",1,false).ok);assert.equal(p.cargo.items["energy-cell"],1);assert.equal(p.cargo.items["optical-array"],1);
  at("market");assert.equal(processMaterials(w,"optical-array-science",1).reason,"service");assert.equal(sellAll(w).value,222);
 });
